@@ -54,11 +54,14 @@ header {
   padding: 20px 16px 4px 24px;
 }
 
+/* A long word (an address, a name without spaces) breaks rather than widening the dialog past the window. */
 .titles {
   display: grid;
   flex: 1;
   gap: 4px;
+  min-width: 0;
   padding-top: 4px;
+  overflow-wrap: anywhere;
 }
 
 h2 {
