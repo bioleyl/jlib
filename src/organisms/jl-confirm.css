@@ -4,6 +4,7 @@
 
 .text {
   color: var(--jl-text-2);
+  overflow-wrap: anywhere;
 }
 
 .text:empty {

@@ -47,6 +47,7 @@ import type { JlTimeline } from '../src/molecules/jl-timeline';
 import type { JlToast } from '../src/molecules/jl-toast';
 import type { JlTooltip } from '../src/molecules/jl-tooltip';
 import type { JlCommandPalette } from '../src/organisms/jl-command-palette';
+import type { JlConfirm } from '../src/organisms/jl-confirm';
 import type { JlDialog } from '../src/organisms/jl-dialog';
 import type { JlFlow } from '../src/organisms/jl-flow';
 import type { JlPageOutlet } from '../src/organisms/jl-page-outlet';
@@ -101,6 +102,8 @@ const BACKDROP_CORNER = 5;
 // More Escapes in a row than a browser lets a page refuse by cancelling the dialog's cancel event.
 const ESCAPE_PRESSES = 4;
 const ESCAPE_GAP_MS = 150;
+// Wider than any window the suite opens, with no place to break.
+const LONG_WORD = 400;
 // How far into a row a press lands, from its left edge.
 const ROW_PRESS_INSET = 30;
 // A point of the window with room for a menu under it and beside it.
@@ -3050,6 +3053,40 @@ describe('the dialog', () => {
       await page.waitForTimeout(ESCAPE_GAP_MS);
     }
     expect(await isOpen(page)).toBe(true);
+    expect(state.errors).toEqual([]);
+  });
+
+  it('breaks a long word of its heading, description or question rather than growing past the window', async () => {
+    const page = await open('/components/dialog');
+    const word = 'w'.repeat(LONG_WORD);
+    await mount(
+      page,
+      `<jl-dialog heading="${word}" description="${word}"><p>A form.</p></jl-dialog>`
+        + `<jl-confirm heading="${word}" text="${word}"></jl-confirm>`
+    );
+    const overflows = (hosts: readonly string[], selector: string) =>
+      page.evaluate(
+        ({ path, shown }) => {
+          const root = path.reduce<ParentNode | null | undefined>(
+            (parent, host) => parent?.querySelector(host)?.shadowRoot,
+            document
+          );
+          const element = root?.querySelector(shown);
+          if (!element) {
+            throw new Error(`No ${shown} drawn in ${path.join(' > ')}`);
+          }
+          return (
+            element.getBoundingClientRect().right > window.innerWidth || element.scrollWidth > element.clientWidth
+          );
+        },
+        { path: hosts, shown: selector }
+      );
+    await page.evaluate(() => (document.querySelector('#test-area jl-dialog') as JlDialog).show());
+    expect(await overflows(['#test-area > jl-dialog'], 'dialog')).toBe(false);
+    await page.evaluate(() => (document.querySelector('#test-area jl-dialog') as JlDialog).close());
+    await page.evaluate(() => void (document.querySelector('#test-area jl-confirm') as JlConfirm).ask());
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await overflows(['#test-area jl-confirm'], '.text')).toBe(false);
     expect(state.errors).toEqual([]);
   });
 });
