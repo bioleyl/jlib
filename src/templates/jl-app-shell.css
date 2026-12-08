@@ -13,6 +13,7 @@
   grid-template:
     "top top top" auto
     "nav main aside" minmax(0, 1fr)
+    "nav status status" auto
     / auto minmax(0, 1fr) auto;
   height: 100%;
   overflow: hidden;
@@ -99,6 +100,26 @@
   display: none;
 }
 
+/* A status bar along the foot of the main area and the panel: one quiet row of facts. */
+.status {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 28px;
+  padding: 0 16px;
+  overflow: hidden;
+  border-top: 1px solid var(--jl-line);
+  background: var(--jl-surface-2);
+  color: var(--jl-muted);
+  font-size: var(--jl-font-xs);
+  white-space: nowrap;
+}
+
+:host(:not([has-status])) .status {
+  display: none;
+}
+
 /* The bottom bar is for narrow screens: wide ones have the sidebar. */
 .tabs {
   display: none;
@@ -178,6 +199,10 @@
   :host([nav-open]) .scrim {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  .status {
+    display: none;
   }
 
   .aside {

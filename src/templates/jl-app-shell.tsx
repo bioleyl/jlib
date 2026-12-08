@@ -27,7 +27,9 @@ const followsLink = (event: Event): boolean =>
  * The frame of an app: a top bar (`header`), a sidebar (`nav`), the main area (the default slot), which scrolls
  * on its own, and an optional panel on the right (`aside`). Narrower than 960 pixels, the sidebar becomes a drawer
  * over the content, opened by a menu button in the top bar (or `nav-open`, or `toggleNav()`), the panel hides, and
- * a bar along the bottom shows (`tabs`, such as a `jl-tab-bar`, whose `more` opens the drawer).
+ * a bar along the bottom shows (`tabs`, such as a `jl-tab-bar`, whose `more` opens the drawer). A wide shell can
+ * also hold a status bar along its foot (`status`): short facts about the app's state, under the main area and the
+ * panel; narrow, it hides, as the panel does.
  * It takes the height of its container: give that one a height (`100dvh` for a whole page). A shell that fills the
  * window writes the height of its tab bar, while it shows, as `--jl-shell-bottom` on the document: toasts keep
  * above it, and a page's floating bars can (`bottom: calc(var(--jl-shell-bottom, 0px) + 16px)`).
@@ -70,6 +72,7 @@ export class JlAppShell extends JlElement {
     nav: ref('.nav'),
     navSlot: ref<HTMLSlotElement>('slot[name="nav"]'),
     scrim: ref('.scrim'),
+    statusSlot: ref<HTMLSlotElement>('slot[name="status"]'),
     tabs: ref('.tabs'),
     tabsSlot: ref<HTMLSlotElement>('slot[name="tabs"]'),
   }));
@@ -97,6 +100,9 @@ export class JlAppShell extends JlElement {
         <aside class="aside" attrs={{ part: 'aside' }}>
           <slot name="aside" />
         </aside>
+        <footer class="status" attrs={{ part: 'status' }}>
+          <slot name="status" />
+        </footer>
         <div class="tabs" attrs={{ part: 'tabs' }}>
           <slot name="tabs" />
         </div>
@@ -126,7 +132,14 @@ export class JlAppShell extends JlElement {
     this.on(this, 'keydown', (event) => this.onKey(event));
     // The first slotchange can come before onConnect: read the slots now, then follow them.
     this.renderSlots();
-    for (const slot of [this._refs.headerSlot, this._refs.navSlot, this._refs.asideSlot, this._refs.tabsSlot]) {
+    const slots = [
+      this._refs.headerSlot,
+      this._refs.navSlot,
+      this._refs.asideSlot,
+      this._refs.statusSlot,
+      this._refs.tabsSlot,
+    ];
+    for (const slot of slots) {
       this.on(slot, 'slotchange', () => this.renderSlots());
     }
   }
@@ -215,6 +228,7 @@ export class JlAppShell extends JlElement {
   private renderSlots(): void {
     this.reflect('has-header', this._refs.headerSlot.assignedElements().length > 0);
     this.reflect('has-aside', this._refs.asideSlot.assignedElements().length > 0);
+    this.reflect('has-status', this._refs.statusSlot.assignedElements().length > 0);
     const tabElements = this._refs.tabsSlot.assignedElements();
     this.reflect('has-tabs', tabElements.length > 0);
     this._state.tabsListeners.abort();

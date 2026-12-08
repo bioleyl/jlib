@@ -8,7 +8,7 @@ The frame of an app: top bar, sidebar, scrolling main area and side panel, with 
 - On the site: https://bioleyl.github.io/jlib/components/app-shell
 
 The frame of an app: a top bar across (slot header), a sidebar (slot nav), the main area (the default
-slot) and an optional panel on the right (slot aside). Only the main area scrolls; the bars stay. The shell takes
+slot), an optional panel on the right (slot aside) and an optional status bar along its foot (slot status). Only the main area scrolls; the bars stay. The shell takes
 the height of its container, so give that one a height: 100dvh for a whole page, a fixed height in a preview.
 
 The shell measures its own width, not the window's (a container query): narrower than 960 pixels, the sidebar
@@ -110,6 +110,7 @@ In JSX, the `on…` prop, its handler given the detail; in code, `events.registe
 - `nav`: The sidebar, such as a jl-side-nav; a drawer when narrow.
 - The default slot: The main area, which scrolls.
 - `aside`: A panel on the right, for details; hidden when narrow.
+- `status`: A status bar along the foot of the main area and the panel: short facts; hidden when narrow.
 - `tabs`: A bar along the bottom, such as a jl-tab-bar; shown only when narrow.
 
 ## Methods
@@ -125,6 +126,7 @@ In JSX, the `on…` prop, its handler given the detail; in code, `events.registe
 - `nav` (part, `::part(nav)`): The sidebar, or the drawer.
 - `main` (part, `::part(main)`): The main area.
 - `aside` (part, `::part(aside)`): The right panel.
+- `status` (part, `::part(status)`): The status bar.
 - `tabs` (part, `::part(tabs)`): The bottom bar.
 
 ## Examples
@@ -133,7 +135,7 @@ HTML as the site renders it, with its layout classes (`row`, `stack`, `narrow`, 
 
 ### An app
 
-Top bar, side nav, content and a details panel. The preview is drawn at 80%, so the shell is wide enough for its sidebar.
+Top bar, side nav, content, a details panel and a status bar along the foot. The preview is drawn at 80%, so the shell is wide enough for its sidebar.
 
 ```html
       <div style="height: 420px; border: 1px solid var(--jl-line); border-radius: var(--jl-radius-lg); overflow: hidden">
@@ -165,6 +167,11 @@ Top bar, side nav, content and a details panel. The preview is drawn at 80%, so 
   <span style="color: var(--jl-muted)">Owner: Ada Lovelace</span>
   <span style="color: var(--jl-muted)">Region: Zurich</span>
   <jl-badge tone="ok" dot label="Healthy" style="justify-self: start"></jl-badge>
+</div>
+<div slot="status" style="display: contents">
+  <jl-badge tone="ok" dot label="All systems up"></jl-badge>
+  <span>main · 2 ahead</span>
+  <span style="margin-left: auto">Saved 2 min ago</span>
 </div>
           </jl-app-shell>
         </div>

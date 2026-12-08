@@ -41,6 +41,7 @@ import type { JlNumberInput } from '../src/molecules/jl-number-input';
 import type { JlPagination } from '../src/molecules/jl-pagination';
 import type { JlSegmented } from '../src/molecules/jl-segmented';
 import type { JlSteps } from '../src/molecules/jl-steps';
+import type { JlTabStrip } from '../src/molecules/jl-tab-strip';
 import type { JlTabs } from '../src/molecules/jl-tabs';
 import type { JlTagInput } from '../src/molecules/jl-tag-input';
 import type { JlTimeline } from '../src/molecules/jl-timeline';
@@ -4707,6 +4708,36 @@ describe('a control with a native box, list or picker', () => {
       [tag, native] as const
     );
     expect(heard).toEqual([]);
+    expect(state.errors).toEqual([]);
+  });
+});
+
+describe('the tab strip', () => {
+  const Items = JSON.stringify([
+    { id: 'a', label: 'First' },
+    { description: 'Shop', id: 'b', label: 'Second' },
+  ]);
+
+  it('selects a tab by its press, and tells a close by its button or a middle click', async () => {
+    const page = await open('/components/tab-strip');
+    await mount(page, `<jl-tab-strip closable value="a" items='${Items}'></jl-tab-strip>`);
+    await page.evaluate(() => {
+      const heard: string[] = [];
+      Object.assign(window, { heard });
+      const strip = document.querySelector('#test-area jl-tab-strip') as JlTabStrip;
+      strip.events.register('select', (id) => heard.push(`select ${id}`));
+      strip.events.register('close', (id) => heard.push(`close ${id}`));
+    });
+    const strip = page.locator('#test-area jl-tab-strip');
+    await strip.getByRole('button', { name: 'Second · Shop' }).click();
+    await strip.getByRole('button', { name: 'Close First' }).click();
+    await strip.getByRole('button', { name: 'Second · Shop' }).click({ button: 'middle' });
+    expect(await page.evaluate(() => (window as unknown as { heard: string[] }).heard)).toEqual([
+      'select b',
+      'close a',
+      'close b',
+    ]);
+    expect(await strip.getByRole('button', { name: 'Second · Shop' }).getAttribute('aria-current')).toBe('page');
     expect(state.errors).toEqual([]);
   });
 });

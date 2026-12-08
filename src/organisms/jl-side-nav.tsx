@@ -14,7 +14,7 @@ import { jlText } from '../lib/texts';
 import { BASE_STYLES } from '../styles/shared';
 import styles from './jl-side-nav.css?inline';
 
-import type { SideNavCollapsible, SideNavItem, SideNavSection } from '../types/jl-side-nav.types';
+import type { SideNavAction, SideNavCollapsible, SideNavItem, SideNavSection } from '../types/jl-side-nav.types';
 
 // The icons it draws itself: a page registers only the names it writes.
 registerIcons({
@@ -27,6 +27,9 @@ export const SIDE_NAV_COLLAPSIBLES: readonly SideNavCollapsible[] = ['none', 'bu
 
 const ICON_SIZE = 16;
 const CHEVRON_SIZE = 14;
+const ACTION_ICON_SIZE = 14;
+// The mark's colour, set on the row for its CSS.
+const MARK_COLOR = '--jl-mark-color';
 const COLLAPSE_ICON = 'panel-left-close';
 const EXPAND_ICON = 'panel-left-open';
 const FOLD_BUTTON = 'fold-button';
@@ -84,8 +87,11 @@ const isReachable = (row: HTMLElement): boolean => row.closest('[hidden]') === n
 export class JlSideNav<Id extends string = string> extends JlElement {
   static readonly selector = 'jl-side-nav';
 
-  /** `collapse`: people folded the side nav into its rail (true) or unfolded it (false), for the app to remember. */
-  readonly events = this.useEvents<{ select: Id; collapse: boolean }>();
+  /**
+   * `collapse`: people folded the side nav into its rail (true) or unfolded it (false), for the app to remember;
+   * `action`: the button of a row's `action` without an `href` was pressed, with the row's id.
+   */
+  readonly events = this.useEvents<{ select: Id; collapse: boolean; action: Id }>();
 
   readonly sections = this.useChange<SideNavSection<Id>[]>([], () => this.schedule(), {
     attribute: 'sections',
@@ -222,6 +228,11 @@ export class JlSideNav<Id extends string = string> extends JlElement {
 
   private onClick(event: MouseEvent): void {
     const target = event.target as Element;
+    const action = target.closest<HTMLElement>('.action');
+    if (action !== null) {
+      this.pressAction(action);
+      return;
+    }
     const expander = target.closest<HTMLElement>('.expander');
     if (expander !== null) {
       this.toggleItem(expander.dataset.id ?? '');
@@ -238,6 +249,15 @@ export class JlSideNav<Id extends string = string> extends JlElement {
     }
     // In the rail, a parent leads to its first leaf.
     this.choose(findItem(this.sections.get(), row?.dataset.target ?? '')?.id ?? item.id);
+  }
+
+  /** A row's own button: a link follows itself; a button fires `action` with its row's id. */
+  private pressAction(action: HTMLElement): void {
+    const item = findItem(this.sections.get(), action.dataset.id ?? '');
+    if (item === null || item.action?.href !== undefined) {
+      return;
+    }
+    this.events.emit('action', item.id);
   }
 
   /** Whether it shows as the rail now: folded, and not in a drawer. */
@@ -493,6 +513,7 @@ export class JlSideNav<Id extends string = string> extends JlElement {
             <JlIcon name="chevron-right" size={CHEVRON_SIZE} />
           </button>
         ) : null}
+        {item.action === undefined || this.isRail() ? null : this.actionNode(item.id, item.action)}
         {parent ? (
           // biome-ignore lint/a11y/noRedundantRoles: a list drawn without bullets loses its role in Safari
           <ul class="children" id={childrenId} role="list" hidden>
@@ -500,6 +521,20 @@ export class JlSideNav<Id extends string = string> extends JlElement {
           </ul>
         ) : null}
       </li>
+    );
+  }
+
+  /** A row's own button, beside its chevron: a link with an `href`, else a button that fires `action`. */
+  private actionNode(id: Id, action: SideNavAction): Node {
+    const content = <JlIcon name={action.icon} size={ACTION_ICON_SIZE} />;
+    return action.href === undefined ? (
+      <button class="action" type="button" data-id={id} title={action.label} aria-label={action.label}>
+        {content}
+      </button>
+    ) : (
+      <a class="action" href={action.href} data-id={id} title={action.label} aria-label={action.label}>
+        {content}
+      </a>
     );
   }
 
@@ -521,6 +556,20 @@ export class JlSideNav<Id extends string = string> extends JlElement {
       'data-target': target.id,
       title: collapsed ? item.label : undefined,
     };
+    const row = this.rowElement(target, attributes, content, toggles ? childrenId : undefined);
+    // Through the CSSOM, which a page's content security policy allows where a style attribute is refused.
+    if (item.color !== undefined) {
+      row.style.setProperty(MARK_COLOR, item.color);
+    }
+    return row;
+  }
+
+  private rowElement(
+    target: SideNavItem<Id>,
+    attributes: Record<string, string | undefined>,
+    content: Node[],
+    controls: string | undefined
+  ): HTMLElement {
     if (target.href !== undefined) {
       return (
         <a
@@ -535,8 +584,8 @@ export class JlSideNav<Id extends string = string> extends JlElement {
     return (
       <button
         type="button"
-        aria-expanded={toggles ? 'false' : undefined}
-        aria-controls={toggles ? childrenId : undefined}
+        aria-expanded={controls === undefined ? undefined : 'false'}
+        aria-controls={controls}
         {...attributes}>
         {content}
       </button>
@@ -546,17 +595,33 @@ export class JlSideNav<Id extends string = string> extends JlElement {
   private rowContent(item: SideNavItem<Id>, toggles: boolean): Node[] {
     const badge = item.badge === undefined ? '' : String(item.badge);
     return [
-      item.icon === undefined ? (
-        <span class="item-initial" aria-hidden="true">
-          {item.label.charAt(0)}
-        </span>
-      ) : (
-        <JlIcon class="item-icon" name={item.icon} size={ICON_SIZE} />
-      ),
-      <span class="item-label">{item.label}</span>,
+      this.leadNode(item),
+      <span class="item-label">
+        <span class="item-text">{item.label}</span>
+        {item.description === undefined ? null : <span class="item-description">{item.description}</span>}
+      </span>,
+      item.meta === undefined ? null : <span class="item-meta">{item.meta}</span>,
       badge === '' ? null : <span class="item-badge">{badge}</span>,
       toggles ? <JlIcon class="chevron" name="chevron-right" size={CHEVRON_SIZE} /> : null,
     ].filter((node): node is Node => node !== null);
+  }
+
+  /** What stands before the label: the item's mark, else its icon, else its first letter (shown in the rail only). */
+  private leadNode(item: SideNavItem<Id>): Node {
+    if (item.mark !== undefined) {
+      return (
+        <span class="item-mark" aria-hidden="true">
+          {item.mark}
+        </span>
+      );
+    }
+    return item.icon === undefined ? (
+      <span class="item-initial" aria-hidden="true">
+        {item.label.charAt(0)}
+      </span>
+    ) : (
+      <JlIcon class="item-icon" name={item.icon} size={ICON_SIZE} />
+    );
   }
 
   /** Shows the children of open parents, and says so on their chevrons. */

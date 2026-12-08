@@ -236,6 +236,7 @@ there on a component alone: `mount(page, html)` puts it in the page of its own d
   scrolls or hides overflow: `jl-app-shell` lets its side nav's column overflow (`has-side-nav`).
 - The shoot script's Vite server reloads when files change: an `--eval` failing with "Execution context was
   destroyed" just needs a rerun.
+- **A row that scrolls sideways keeps its items' size** (`flex: none`, `jl-tab-strip`): items that shrink go under axe's 24px `target-size`, which the every-page test fails on.
 - The SyWare logo SVGs in `site/public/` are the designer's paths, cropped. Shown small (under 64px), the site uses
   the PNGs that `node scripts/logo-png.mjs` renders from them (`site-logo`): the browser's smoothing filter blends
   about a quarter more edge pixels than the vector drawn at size, which on a standard screen shows steps.

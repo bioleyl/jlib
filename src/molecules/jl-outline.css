@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One entry per section, along a line: the section read marks its stretch of it. */
+.entry {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: var(--jl-space-1) var(--jl-space-3);
+  border: none;
+  border-left: 2px solid var(--jl-line);
+  background: none;
+  color: var(--jl-muted);
+  font: inherit;
+  font-size: var(--jl-font-sm);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--jl-fast) var(--jl-ease),
+    border-color var(--jl-fast) var(--jl-ease);
+}
+
+.entry:hover {
+  color: var(--jl-text);
+}
+
+.entry:focus-visible {
+  outline: none;
+  box-shadow: var(--jl-focus-ring);
+}
+
+.entry[aria-current] {
+  border-left-color: var(--jl-accent);
+  color: var(--jl-accent);
+  font-weight: 600;
+}

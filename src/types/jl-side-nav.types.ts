@@ -13,7 +13,33 @@ export type SideNavItem<Id extends string = string> = {
   target?: string;
   /** A count or a short word beside the label: `3`, `New`. */
   badge?: string | number;
+  /**
+   * A quieter second line under the label: where the item is, or its state (`Shop · Needs you`). Read with the label
+   * by screen readers; the rail leaves it out.
+   */
+  description?: string;
+  /**
+   * Short letters drawn in a square of `color` in place of an icon (`SW` for a project): what tells many look-alike
+   * items apart at a glance. The rail shows it too.
+   */
+  mark?: string;
+  /** The colour of the mark, any CSS colour dark enough to carry white letters; the accent when left out. */
+  color?: string;
+  /** Quiet words at the row's end, such as how long ago: `2m`, `yesterday`. The rail leaves them out. */
+  meta?: string;
+  /** A button of the row's own at its end, shown while the row is pointed at or focused (always on a touch screen). */
+  action?: SideNavAction;
   children?: SideNavItem<Id>[];
+};
+
+/**
+ * What a row's own button does: follows `href`, or fires the side nav's `action` with the row's id. Its `label` names
+ * it for screen readers and as its tooltip (`New session in Shop`).
+ */
+export type SideNavAction = {
+  icon: string;
+  label: string;
+  href?: string;
 };
 
 /**

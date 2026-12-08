@@ -61,6 +61,13 @@ const ASIDE = `
     <jl-badge tone="ok" dot label="Healthy" style="justify-self: start"></jl-badge>
   </div>`;
 
+const STATUS = `
+  <div slot="status" style="display: contents">
+    <jl-badge tone="ok" dot label="All systems up"></jl-badge>
+    <span>main · 2 ahead</span>
+    <span style="margin-left: auto">Saved 2 min ago</span>
+  </div>`;
+
 const TABS = `
   <jl-tab-bar slot="tabs" value="home" more="More" items='${JSON.stringify([
     { href: '#home', icon: 'house', id: 'home', label: 'Home' },
@@ -74,7 +81,7 @@ const FRAME =
 export const doc: ComponentDoc = {
   className: 'JlAppShell',
   description: `The frame of an app: a top bar across (slot header), a sidebar (slot nav), the main area (the default
-slot) and an optional panel on the right (slot aside). Only the main area scrolls; the bars stay. The shell takes
+slot), an optional panel on the right (slot aside) and an optional status bar along its foot (slot status). Only the main area scrolls; the bars stay. The shell takes
 the height of its container, so give that one a height: 100dvh for a whole page, a fixed height in a preview.
 
 The shell measures its own width, not the window's (a container query): narrower than 960 pixels, the sidebar
@@ -96,11 +103,11 @@ bottom: calc(var(--jl-shell-bottom, 0px) + 16px).`,
   examples: [
     {
       description:
-        'Top bar, side nav, content and a details panel. The preview is drawn at 80%, so the shell is wide enough for its sidebar.',
+        'Top bar, side nav, content, a details panel and a status bar along the foot. The preview is drawn at 80%, so the shell is wide enough for its sidebar.',
       html: `
         <div style="${FRAME}">
           <div style="zoom: 0.8; height: 525px">
-            <jl-app-shell>${HEADER}${NAV}${MAIN}${ASIDE}
+            <jl-app-shell>${HEADER}${NAV}${MAIN}${ASIDE}${STATUS}
             </jl-app-shell>
           </div>
         </div>`,
@@ -175,6 +182,10 @@ bottom: calc(var(--jl-shell-bottom, 0px) + 16px).`,
     { description: 'The sidebar, such as a jl-side-nav; a drawer when narrow.', name: 'nav' },
     { description: 'The main area, which scrolls.', name: '' },
     { description: 'A panel on the right, for details; hidden when narrow.', name: 'aside' },
+    {
+      description: 'A status bar along the foot of the main area and the panel: short facts; hidden when narrow.',
+      name: 'status',
+    },
     { description: 'A bar along the bottom, such as a jl-tab-bar; shown only when narrow.', name: 'tabs' },
   ],
   styling: [
@@ -185,6 +196,7 @@ bottom: calc(var(--jl-shell-bottom, 0px) + 16px).`,
     { description: 'The sidebar, or the drawer.', name: 'nav' },
     { description: 'The main area.', name: 'main' },
     { description: 'The right panel.', name: 'aside' },
+    { description: 'The status bar.', name: 'status' },
     { description: 'The bottom bar.', name: 'tabs' },
   ],
   summary:

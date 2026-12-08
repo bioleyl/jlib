@@ -3,6 +3,29 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
+## Unreleased
+
+### Added
+
+- **`jl-tab-strip`**, a row of tabs over a page, one per page people opened and keep coming back to (documents,
+  records, conversations), as an editor or a browser has them. Tabs are links or buttons, with an optional icon, a
+  quieter `description` after the label and a `hint` read in place of both; `closable` gives each a close button,
+  which fires `close` as a middle click does, and the app takes the tab out. More tabs than fit scroll sideways, the
+  one shown kept in view. Not `jl-tabs` (panels of one page) nor `jl-tab-bar` (a phone's main places).
+- **A side nav item's `description`**: a quieter second line under its label (`Shop · Needs you`), read with it by
+  screen readers and left out of the rail. The label's own words are a span of their own (`.item-text`), so each line
+  is cut short on its own and a test finds a row by its exact label.
+- **A side nav item's `mark` and `color`** (letters on a coloured square in place of its icon, shown in the rail
+  too), **`meta`** (quiet words at the row's end, such as an age) and **`action`** (`{ icon, label, href? }`: a
+  button of the row's own, beside its chevron, shown while the row is pointed at or focused, always on a touch
+  screen; without an `href` it fires the side nav's new `action` event with the row's id).
+- **`jl-outline`**, the outline of a long page beside it: one entry per section, the one read marked. An entry fires
+  `select` for the app to scroll to its section; `watch(sections)` follows the page's scroll and fires `change`. It
+  takes the place of tabs on a settings page whose parts are short. An entry pressed, or set by the app, stays marked while the page scrolls to it, until the person scrolls
+  themselves: a section near the page's end may never reach the read line.
+- **`jl-app-shell`'s `status` slot**: a status bar along the foot of the main area and the panel, for short facts
+  about the app's state; hidden when narrow.
+
 ## 0.19.2 (2026-12-02)
 
 ### Fixed

@@ -36,14 +36,14 @@ import { JlSideNav } from '@syware/jlib';
 
 ```tsx
 <JlSideNav
-  sections={[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]}
+  sections={[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"description":"Live · deployed 2 h ago","id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]}
   value="website"
 />
 ```
 
 ```html
 <jl-side-nav
-  sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'
+  sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"description":"Live · deployed 2 h ago","id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'
   value="website"
 ></jl-side-nav>
 ```
@@ -52,7 +52,7 @@ import { JlSideNav } from '@syware/jlib';
 
 Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes the attribute (lists and objects as JSON).
 
-- `sections` (attribute `sections`): `SideNavSection<Id>[]`, default `[]`. The sections: an optional label, and items with id, label, icon, href (and target: _blank for a new tab), badge and children.
+- `sections` (attribute `sections`): `SideNavSection<Id>[]`, default `[]`. The sections: an optional label, and items with id, label, icon, href (and target: _blank for a new tab), badge, description (a quieter second line under the label), mark and color (letters on a coloured square in place of the icon), meta (quiet words at the end: an age), action ({ icon, label, href? }: a button of the row’s own) and children.
 - `value` (attribute `value`): `Id | ''`, default `''`. The id of the active item.
 - `collapsed` (attribute `collapsed`): `boolean`, default `false`. A narrow rail of icons, with the labels as tooltips.
 - `collapsible` (attribute `collapsible`): `'none' | 'button' | 'handle' | 'knob'`, default `'none'`. What people fold the side nav into its rail with: none (the app sets collapsed itself), an icon button at its bottom, a handle along its edge, or a round knob on its edge line under the header. The attribute written bare gives the handle.
@@ -67,6 +67,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 In JSX, the `on…` prop, its handler given the detail; in code, `events.register(name, (detail) => …)`. They do not bubble.
 
 - `select` (`onSelect` in JSX), detail `Id`: An item was chosen: its id.
+- `action` (`onAction` in JSX), detail `Id`: The button of a row's action, one without an href, was pressed: the row's id.
 - `collapse` (`onCollapse` in JSX), detail `boolean`: People folded the side nav into its rail (true) or unfolded it (false), with its handle or its keys.
 
 ## Slots
@@ -152,11 +153,21 @@ HTML as the site renders it, with its layout classes (`row`, `stack`, `narrow`, 
 
 ### Sections and nesting
 
-Badges, a nested group, and the active item inside it; a label too long for the nav ends in “…”.
+Badges, a nested group, and the active item inside it; an item with a second line; a label too long for the nav ends in “…”.
 
 ```html
 <div style="height: 540px; border: 1px solid var(--jl-line); border-radius: var(--jl-radius-lg); width: 260px">
-  <jl-side-nav value="mobile-app" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'></jl-side-nav>
+  <jl-side-nav value="mobile-app" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"description":"Live · deployed 2 h ago","id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'></jl-side-nav>
+</div>
+```
+
+### Marks, meta and row actions
+
+Items with a mark (letters on their colour) in place of an icon, a second line, quiet words at the end (meta), and an action: the + shows while the row is pointed at, and fires action when it has no href.
+
+```html
+<div style="height: 540px; border: 1px solid var(--jl-line); border-radius: var(--jl-radius-lg); height: 300px; width: 260px">
+  <jl-side-nav value="home-page" sections='[{"items":[{"action":{"icon":"plus","label":"New page in Website"},"children":[{"id":"home-page","label":"Home page","meta":"2m"},{"id":"pricing","label":"Pricing","meta":"yesterday"}],"color":"#0072B3","description":"1 working","id":"website","label":"Website","mark":"WE"},{"action":{"icon":"plus","label":"New page in Shop"},"color":"#7A2E9E","id":"shop","label":"Shop","mark":"SH","meta":"3d"},{"color":"#067647","id":"docs","label":"Docs","mark":"DO","meta":"2w"}],"label":"Projects"}]'></jl-side-nav>
 </div>
 ```
 
@@ -174,21 +185,21 @@ collapsible="handle" with hotkey="mod+b": a drag of its edge, or Ctrl+B, folds i
 </style>
 <div class="row" style="align-items: start">
   <div style="height: 540px; border: 1px solid var(--jl-line); border-radius: var(--jl-radius-lg)">
-    <jl-side-nav collapsible="handle" hotkey="mod+b" collapsed value="inbox" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'>
+    <jl-side-nav collapsible="handle" hotkey="mod+b" collapsed value="inbox" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"description":"Live · deployed 2 h ago","id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'>
       <div slot="header" class="brand">
         <jl-icon name="rocket" size="18"></jl-icon><span class="brand-name">Launchpad</span>
       </div>
     </jl-side-nav>
   </div>
   <div style="height: 540px; border: 1px solid var(--jl-line); border-radius: var(--jl-radius-lg)">
-    <jl-side-nav collapsible="button" value="inbox" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'>
+    <jl-side-nav collapsible="button" value="inbox" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"description":"Live · deployed 2 h ago","id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'>
       <div slot="header" class="brand">
         <jl-icon name="rocket" size="18"></jl-icon><span class="brand-name">Launchpad</span>
       </div>
     </jl-side-nav>
   </div>
   <div style="height: 540px; border: 1px solid var(--jl-line); border-radius: var(--jl-radius-lg)">
-    <jl-side-nav collapsible="knob" value="inbox" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'>
+    <jl-side-nav collapsible="knob" value="inbox" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"description":"Live · deployed 2 h ago","id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'>
       <div slot="header" class="brand">
         <jl-icon name="rocket" size="18"></jl-icon><span class="brand-name">Launchpad</span>
       </div>
@@ -204,7 +215,7 @@ A brand in the header slot, the account in the footer slot; the sentence listens
 ```html
 <div class="row" style="align-items: start">
   <div style="height: 540px; border: 1px solid var(--jl-line); border-radius: var(--jl-radius-lg); width: 260px">
-    <jl-side-nav class="demo-select" value="home" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'>
+    <jl-side-nav class="demo-select" value="home" sections='[{"items":[{"icon":"house","id":"home","label":"Home"},{"badge":12,"icon":"inbox","id":"inbox","label":"Inbox"},{"icon":"bell","id":"activity","label":"Activity"}]},{"items":[{"children":[{"description":"Live · deployed 2 h ago","id":"website","label":"Website"},{"badge":"New","id":"mobile-app","label":"Mobile app"},{"id":"design-system","label":"Design system and its documentation site"}],"icon":"folder","id":"projects","label":"Projects"},{"icon":"chart","id":"reports","label":"Reports"},{"icon":"users","id":"team","label":"Team"}],"label":"Workspace"},{"items":[{"icon":"settings","id":"settings","label":"Settings"},{"icon":"credit-card","id":"billing","label":"Billing"}],"label":"Account"}]'>
       <div slot="header" class="row" style="gap: 8px; padding: 4px 10px 8px; font-weight: 700">
         <jl-icon name="rocket" size="18"></jl-icon> Launchpad
       </div>

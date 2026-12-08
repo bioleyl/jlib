@@ -315,6 +315,13 @@
     "tag": "jl-number-input"
   },
   {
+    "className": "JlOutline",
+    "level": "molecule",
+    "name": "Outline",
+    "summary": "The outline of a long page: one entry per section, the one read marked.",
+    "tag": "jl-outline"
+  },
+  {
     "className": "JlPagination",
     "level": "molecule",
     "name": "Pagination",
@@ -376,6 +383,13 @@
     "name": "Tab panel",
     "summary": "One panel of a jl-tabs: its content, and the label, icon and badge of its tab.",
     "tag": "jl-tab-panel"
+  },
+  {
+    "className": "JlTabStrip",
+    "level": "molecule",
+    "name": "Tab strip",
+    "summary": "A row of tabs over a page, one per page people opened: documents, records, conversations.",
+    "tag": "jl-tab-strip"
   },
   {
     "className": "JlTabs",

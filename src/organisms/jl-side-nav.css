@@ -336,6 +336,30 @@ nav {
   font-weight: 700;
 }
 
+/* An item's mark: its letters on its colour, at every depth and in the rail. */
+.item-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--jl-radius-xs);
+  background: var(--jl-mark-color, var(--jl-accent));
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.item-meta {
+  flex: none;
+  color: var(--jl-muted);
+  font-size: var(--jl-font-xs);
+  font-weight: 400;
+}
+
 /* Nested items without an icon line their labels up under their parent's label. */
 .item:not([data-depth="0"]) .item-initial {
   display: none;
@@ -345,6 +369,27 @@ nav {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The label's own words, apart from the line under them, so each is cut short on its own. */
+.item-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A second line under the label: quieter, and the row grows to hold it. */
+.item-description {
+  display: block;
+  overflow: hidden;
+  color: var(--jl-muted);
+  font-size: var(--jl-font-sm);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.item:has(.item-description) {
+  padding-block: 6px;
 }
 
 .item-badge {
@@ -445,6 +490,10 @@ nav {
   display: inline-flex;
 }
 
+:host([rail]) .item-meta {
+  display: none;
+}
+
 :host([rail]) .item-badge {
   position: absolute;
   top: 5px;
@@ -460,4 +509,68 @@ nav {
 
 :host([rail]) .children {
   display: none;
+}
+
+/*
+ * A row's own button, before its chevron (or at the end without one): it shows while the row is pointed at or focused,
+ * always on a touch screen, which points at nothing; the label gives way to it.
+ */
+.action {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--jl-radius-xs);
+  background: none;
+  color: var(--jl-faint);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.entry:has(> .expander) > .action {
+  right: 32px;
+}
+
+.action:hover {
+  background: var(--jl-surface-3);
+  color: var(--jl-text);
+}
+
+.entry:has(> .item:hover, > .item:focus-visible, > .expander:hover, > .action:hover, > .action:focus-visible)
+  > .action {
+  opacity: 1;
+}
+
+.entry:has(> .action):has(> .item:hover, > .action:hover, > .action:focus-visible) > .item {
+  padding-right: 36px;
+}
+
+.entry:has(> .action):has(> .expander):has(
+    > .item:hover,
+    > .expander:hover,
+    > .action:hover,
+    > .action:focus-visible
+  )
+  > .item {
+  padding-right: 62px;
+}
+
+@media (hover: none) {
+  .action {
+    opacity: 1;
+  }
+
+  .entry:has(> .action) > .item {
+    padding-right: 36px;
+  }
+
+  .entry:has(> .action):has(> .expander) > .item {
+    padding-right: 62px;
+  }
 }

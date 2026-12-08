@@ -1,0 +1,120 @@
+:host {
+  display: block;
+}
+
+nav {
+  border-bottom: 1px solid var(--jl-line);
+  background: var(--jl-surface-2);
+}
+
+/* One row; more tabs than fit scroll sideways rather than wrap, so the page under them never moves. */
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 0;
+  padding: var(--jl-space-2) var(--jl-space-3) 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  contain: inline-size;
+}
+
+/* A tab keeps its size, its long label cut at its widest: the row scrolls rather than squeeze tabs past pressing. */
+.tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+  max-width: 260px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--jl-radius-sm) var(--jl-radius-sm) 0 0;
+  color: var(--jl-muted);
+  transition:
+    background var(--jl-fast) var(--jl-ease),
+    color var(--jl-fast) var(--jl-ease);
+}
+
+.tab:hover {
+  background: var(--jl-surface-3);
+  color: var(--jl-text);
+}
+
+/* The tab shown joins the page under it: its ground, its edges, and over the row's bottom line. */
+.tab[data-current] {
+  margin-bottom: -1px;
+  border-color: var(--jl-line);
+  background: var(--jl-surface);
+  color: var(--jl-text);
+}
+
+.open {
+  display: flex;
+  align-items: center;
+  gap: var(--jl-space-2);
+  min-width: 0;
+  min-height: var(--jl-control-sm);
+  padding: 0 var(--jl-space-3);
+  border: none;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--jl-font-sm);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* With a close button, the tab's own end is the button's. */
+.tab:has(.close) .open {
+  padding-right: var(--jl-space-1);
+}
+
+.icon {
+  flex: none;
+}
+
+.label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab[data-current] .label {
+  font-weight: 600;
+}
+
+/* On a tab too narrow for both, the description gives way first: the label is what tells tabs apart. */
+.description {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--jl-muted);
+  font-size: var(--jl-font-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: var(--jl-space-1);
+  padding: 0;
+  border: none;
+  border-radius: var(--jl-radius-xs);
+  background: none;
+  color: var(--jl-faint);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--jl-surface-3);
+  color: var(--jl-text);
+}

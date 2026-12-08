@@ -2,7 +2,7 @@
 
 # jlib's components
 
-77 components, by level. Each links to its reference: properties, events, slots, methods, styling and
+79 components, by level. Each links to its reference: properties, events, slots, methods, styling and
 examples. In an app, the declarations of the installed version are the last word:
 `node_modules/@syware/jlib/dist/<level>/<tag>.d.ts`. One missing from `dist` is newer than the installed jlib.
 
@@ -56,6 +56,7 @@ examples. In an app, the declarations of the installed version are the last word
 - **Menu** ([`JlMenu`, `jl-menu`](components/jl-menu.md)): A list of actions that opens from a button, driven by the pointer or entirely by the keyboard.
 - **Multi-combobox** ([`JlMultiCombobox`, `jl-multi-combobox`](components/jl-multi-combobox.md)): A combobox that holds several values as chips, from a list or from what the server finds.
 - **Number input** ([`JlNumberInput`, `jl-number-input`](components/jl-number-input.md)): A number field with − and + buttons, arrow keys and bounds.
+- **Outline** ([`JlOutline`, `jl-outline`](components/jl-outline.md)): The outline of a long page: one entry per section, the one read marked.
 - **Pagination** ([`JlPagination`, `jl-pagination`](components/jl-pagination.md)): Moves through pages of results, with the current page, its neighbours and the ends a click away.
 - **Popover** ([`JlPopover`, `jl-popover`](components/jl-popover.md)): A floating panel that opens from a button: a small form, settings or details, closed by a click outside.
 - **Radio group** ([`JlRadioGroup`, `jl-radio-group`](components/jl-radio-group.md)): One choice among a few, all in view, as radios or as cards.
@@ -65,6 +66,7 @@ examples. In an app, the declarations of the installed version are the last word
 - **Stat** ([`JlStat`, `jl-stat`](components/jl-stat.md)): A key figure with its label, its change and a sparkline of recent values.
 - **Steps** ([`JlSteps`, `jl-steps`](components/jl-steps.md)): The steps of a process and where people are: done, current, and still to come.
 - **Tab panel** ([`JlTabPanel`, `jl-tab-panel`](components/jl-tab-panel.md)): One panel of a jl-tabs: its content, and the label, icon and badge of its tab.
+- **Tab strip** ([`JlTabStrip`, `jl-tab-strip`](components/jl-tab-strip.md)): A row of tabs over a page, one per page people opened: documents, records, conversations.
 - **Tabs** ([`JlTabs`, `jl-tabs`](components/jl-tabs.md)): Tabs over panels of content: one panel shows at a time, the others a click or an arrow key away.
 - **Tag input** ([`JlTagInput`, `jl-tag-input`](components/jl-tag-input.md)): A field that collects short texts as removable chips.
 - **Timeline** ([`JlTimeline`, `jl-timeline`](components/jl-timeline.md)): What happened, in order, along a vertical line with markers coloured by tone.

@@ -18,7 +18,7 @@ const SECTIONS = JSON.stringify([
     items: [
       {
         children: [
-          { id: 'website', label: 'Website' },
+          { description: 'Live · deployed 2 h ago', id: 'website', label: 'Website' },
           { badge: 'New', id: 'mobile-app', label: 'Mobile app' },
           { id: 'design-system', label: 'Design system and its documentation site' },
         ],
@@ -37,6 +37,36 @@ const SECTIONS = JSON.stringify([
       { icon: 'credit-card', id: 'billing', label: 'Billing' },
     ],
     label: 'Account',
+  },
+]);
+
+// Projects told apart by a coloured mark, each with what goes on in it, its age, and its own + to start something.
+const PROJECTS = JSON.stringify([
+  {
+    items: [
+      {
+        action: { icon: 'plus', label: 'New page in Website' },
+        children: [
+          { id: 'home-page', label: 'Home page', meta: '2m' },
+          { id: 'pricing', label: 'Pricing', meta: 'yesterday' },
+        ],
+        color: '#0072B3',
+        description: '1 working',
+        id: 'website',
+        label: 'Website',
+        mark: 'WE',
+      },
+      {
+        action: { icon: 'plus', label: 'New page in Shop' },
+        color: '#7A2E9E',
+        id: 'shop',
+        label: 'Shop',
+        mark: 'SH',
+        meta: '3d',
+      },
+      { color: '#067647', id: 'docs', label: 'Docs', mark: 'DO', meta: '2w' },
+    ],
+    label: 'Projects',
   },
 ]);
 
@@ -73,6 +103,11 @@ stay in place.`,
   events: [
     { description: 'An item was chosen: its id.', detail: 'Id', name: 'select' },
     {
+      description: "The button of a row's action, one without an href, was pressed: the row's id.",
+      detail: 'Id',
+      name: 'action',
+    },
+    {
       description:
         'People folded the side nav into its rail (true) or unfolded it (false), with its handle or its keys.',
       detail: 'boolean',
@@ -82,12 +117,21 @@ stay in place.`,
   examples: [
     {
       description:
-        'Badges, a nested group, and the active item inside it; a label too long for the nav ends in “…”.',
+        'Badges, a nested group, and the active item inside it; an item with a second line; a label too long for the nav ends in “…”.',
       html: `
         <div style="${FRAME}; width: 260px">
           <jl-side-nav value="mobile-app" sections='${SECTIONS}'></jl-side-nav>
         </div>`,
       title: 'Sections and nesting',
+    },
+    {
+      description:
+        'Items with a mark (letters on their colour) in place of an icon, a second line, quiet words at the end (meta), and an action: the + shows while the row is pointed at, and fires action when it has no href.',
+      html: `
+        <div style="${FRAME}; height: 300px; width: 260px">
+          <jl-side-nav value="home-page" sections='${PROJECTS}'></jl-side-nav>
+        </div>`,
+      title: 'Marks, meta and row actions',
     },
     {
       description:
@@ -164,7 +208,7 @@ stay in place.`,
       control: { kind: 'json' },
       default: '[]',
       description:
-        'The sections: an optional label, and items with id, label, icon, href (and target: _blank for a new tab), badge and children.',
+        'The sections: an optional label, and items with id, label, icon, href (and target: _blank for a new tab), badge, description (a quieter second line under the label), mark and color (letters on a coloured square in place of the icon), meta (quiet words at the end: an age), action ({ icon, label, href? }: a button of the row’s own) and children.',
       name: 'sections',
       type: 'SideNavSection<Id>[]',
     },
