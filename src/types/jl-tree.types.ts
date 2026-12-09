@@ -1,3 +1,4 @@
+import type { Tone } from './options.types';
 import type { PressButton } from './press.types';
 
 export type TreeItem = {
@@ -5,6 +6,10 @@ export type TreeItem = {
   label: string;
   /** An icon name; folders get a folder and the rest a file when absent. */
   icon?: string;
+  /** The icon's colour; the muted default when absent. */
+  iconTone?: Tone;
+  /** A short code before the label, in monospace: a reference, a status. */
+  code?: string;
   /** Present, even empty, the item is a folder that opens. */
   children?: TreeItem[];
   /** A folder whose children the tree's `loader` brings, the first time it opens. */
@@ -13,6 +18,8 @@ export type TreeItem = {
   href?: string;
   /** The row's tooltip, such as the whole name of an item whose label is short. */
   hint?: string;
+  /** A secondary text after the label, in muted type: a date, a path. */
+  secondary?: string;
   /** A count or a short word after the label: how many items a folder holds. */
   badge?: string | number;
 };
@@ -56,6 +63,15 @@ export type VisibleTreeItem = {
   level: number;
   parent: string | null;
 };
+
+/** How a press changes the selection: the item alone, the item added or taken away, the range from the anchor. */
+export type TreeSelectionMode = 'single' | 'toggle' | 'range';
+
+/** What the selection holds, and the item a Shift press counts from. */
+export type TreeSelection = { ids: readonly string[]; anchor: string };
+
+/** An item chosen, and how. */
+export type TreeChoice = { id: string; mode: TreeSelectionMode };
 
 /** What a key does in the tree: move the focus, open or close a folder, or select an item. */
 export type TreeAction =

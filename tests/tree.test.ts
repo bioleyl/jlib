@@ -4,8 +4,13 @@ import {
   ancestorsOf,
   childrenOf,
   isFolder,
+  isSelectAll,
+  nextSelection,
+  selectionInTreeOrder,
+  selectionModeOf,
   treeKeyAction,
   visibleItems,
+  visibleRange,
   withExpanded,
   withExtraRows,
   withPage,
@@ -85,6 +90,84 @@ describe('treeKeyAction', () => {
     expect(treeKeyAction(TREE, open, 'index', 'Enter')).toEqual({ id: 'index', kind: 'select' });
     expect(treeKeyAction(TREE, open, 'index', ' ')).toEqual({ id: 'index', kind: 'select' });
     expect(treeKeyAction(TREE, open, 'index', 'a')).toBeNull();
+  });
+});
+
+describe('selectionInTreeOrder', () => {
+  it('gives the ids held, in the order the tree gives them, whatever order they were chosen in', () => {
+    expect(selectionInTreeOrder(TREE, new Set(['readme', 'button', 'src']))).toEqual(['src', 'button', 'readme']);
+    expect(selectionInTreeOrder(TREE, new Set())).toEqual([]);
+    expect(selectionInTreeOrder(TREE, new Set(['gone']))).toEqual([]);
+  });
+});
+
+describe('visibleRange', () => {
+  const opened = new Set(['src']);
+
+  it('takes the items that show from the anchor to the item, both included, in the order they show', () => {
+    expect(visibleRange(TREE, opened, 'src', 'empty')).toEqual(['src', 'atoms', 'index', 'empty']);
+    expect(visibleRange(TREE, opened, 'readme', 'atoms')).toEqual(['atoms', 'index', 'empty', 'readme']);
+    expect(visibleRange(TREE, opened, 'index', 'index')).toEqual(['index']);
+  });
+
+  it('ends at a folder, closed or open, without its children', () => {
+    expect(visibleRange(TREE, opened, 'readme', 'empty')).toEqual(['empty', 'readme']);
+    expect(visibleRange(TREE, opened, 'index', 'atoms')).toEqual(['atoms', 'index']);
+    expect(visibleRange(TREE, new Set(), 'readme', 'src')).toEqual(['src', 'empty', 'readme']);
+  });
+
+  it('counts a hidden anchor from the closed folder around it, and a missing one as the item alone', () => {
+    expect(visibleRange(TREE, new Set(), 'button', 'empty')).toEqual(['src', 'empty']);
+    expect(visibleRange(TREE, opened, 'button', 'readme')).toEqual(['atoms', 'index', 'empty', 'readme']);
+    expect(visibleRange(TREE, opened, 'missing', 'index')).toEqual(['index']);
+    expect(visibleRange(TREE, opened, '', 'index')).toEqual(['index']);
+  });
+
+  it('gives nothing for an item that does not show', () => {
+    expect(visibleRange(TREE, new Set(), 'src', 'index')).toEqual([]);
+  });
+});
+
+describe('selectionModeOf', () => {
+  const press = { ctrlKey: false, metaKey: false, shiftKey: false };
+
+  it('takes a range with Shift, adds or removes with Ctrl or Cmd, and the item alone otherwise', () => {
+    expect(selectionModeOf(press)).toBe('single');
+    expect(selectionModeOf({ ...press, ctrlKey: true })).toBe('toggle');
+    expect(selectionModeOf({ ...press, metaKey: true })).toBe('toggle');
+    expect(selectionModeOf({ ...press, shiftKey: true })).toBe('range');
+    expect(selectionModeOf({ ...press, ctrlKey: true, shiftKey: true })).toBe('range');
+  });
+});
+
+describe('isSelectAll', () => {
+  it('is Ctrl+A or Cmd+A, whatever the case, and no other key', () => {
+    expect(isSelectAll({ ctrlKey: true, key: 'a', metaKey: false })).toBe(true);
+    expect(isSelectAll({ ctrlKey: false, key: 'A', metaKey: true })).toBe(true);
+    expect(isSelectAll({ ctrlKey: false, key: 'a', metaKey: false })).toBe(false);
+    expect(isSelectAll({ ctrlKey: true, key: 'b', metaKey: false })).toBe(false);
+  });
+});
+
+describe('nextSelection', () => {
+  const opened = new Set(['src']);
+  const held = { anchor: 'atoms', ids: ['readme', 'atoms'] };
+
+  it('holds the item alone after a plain press', () => {
+    expect(nextSelection(TREE, opened, held, { id: 'index', mode: 'single' })).toEqual(['index']);
+  });
+
+  it('adds an item with Ctrl, or takes it away, keeping tree order', () => {
+    expect(nextSelection(TREE, opened, held, { id: 'src', mode: 'toggle' })).toEqual(['src', 'atoms', 'readme']);
+    expect(nextSelection(TREE, opened, held, { id: 'readme', mode: 'toggle' })).toEqual(['atoms']);
+    expect(nextSelection(TREE, opened, { anchor: '', ids: [] }, { id: 'index', mode: 'toggle' })).toEqual([
+      'index',
+    ]);
+  });
+
+  it('replaces the selection with the range from the anchor with Shift', () => {
+    expect(nextSelection(TREE, opened, held, { id: 'empty', mode: 'range' })).toEqual(['atoms', 'index', 'empty']);
+    expect(nextSelection(TREE, opened, held, { id: 'src', mode: 'range' })).toEqual(['src', 'atoms']);
   });
 });
 

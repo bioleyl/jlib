@@ -5,12 +5,25 @@ import { JlIcon } from '../atoms/jl-icon';
 import { JlSpinner } from '../atoms/jl-spinner';
 import { JlElement } from '../base/jl-element';
 import { jsonOf } from '../lib/attributes';
-import { isModifiedClick, setOrRemove, uniqueId } from '../lib/dom';
+import { sameValues } from '../lib/combobox';
+import { isModifiedClick, setAriaFlag, setOrRemove, uniqueId } from '../lib/dom';
 import { registerIcons } from '../lib/icons';
 import { pageLocale } from '../lib/locale';
 import { PRESS_EVENTS, pressButtonOf, tellPress } from '../lib/press';
 import { jlTemplate, jlText } from '../lib/texts';
-import { allItems, childrenOf, isFolder, treeKeyAction, withExpanded, withExtraRows, withPage } from '../lib/tree';
+import {
+  allItems,
+  childrenOf,
+  isFolder,
+  isSelectAll,
+  nextSelection,
+  selectionModeOf,
+  treeKeyAction,
+  visibleItems,
+  withExpanded,
+  withExtraRows,
+  withPage,
+} from '../lib/tree';
 import { BASE_STYLES } from '../styles/shared';
 import styles from './jl-tree.css?inline';
 
@@ -22,6 +35,7 @@ import type {
   TreeLoader,
   TreePage,
   TreePress,
+  TreeSelectionMode,
 } from '../types/jl-tree.types';
 import type { PressButton } from '../types/press.types';
 
@@ -67,8 +81,10 @@ const rowsIn = (nodes: readonly Node[]): Rows =>
  * `value` is the selected item. With a `loader`, the tree loads itself a level at a time and a page at a time, so a
  * large archive opens without loading everything: the roots first, a `lazy` folder's children when it opens, and
  * the next page of a level from the button that ends it. The keyboard follows the tree pattern: Up and Down move,
- * Right opens or enters a folder, Left closes it or goes to the parent, Home and End jump, Enter selects. Emits
- * `select` and `toggle`; an item with an `href` is a link instead. A press on an item fires `press` first, with
+ * Right opens or enters a folder, Left closes it or goes to the parent, Home and End jump, Enter selects. With
+ * `multiple`, a Ctrl press (Cmd) adds an item to the `selection` or takes it away, a Shift press or Shift with an
+ * arrow takes the range from `value`, and Ctrl+A every item that shows. Emits `select`, `selection`, `focused`
+ * and `toggle`; an item with an `href` is a link instead. `marked` rows show the page's mark (a cut). A press on an item fires `press` first, with
  * the item, the button and the browser's event, which a page cancels to refuse it: its own menu on a right click.
  */
 export class JlTree extends JlElement {
@@ -76,6 +92,10 @@ export class JlTree extends JlElement {
 
   readonly events = this.useEvents<{
     select: string;
+    /** The selection changed: the ids it holds, in tree order. */
+    selection: string[];
+    /** The focus moved to another item: its id. */
+    focused: string;
     toggle: { id: string; open: boolean };
     press: TreePress;
   }>();
@@ -93,8 +113,27 @@ export class JlTree extends JlElement {
     },
     { attribute: 'expanded', parse: jsonOf<string[]>([]) }
   );
-  /** The id of the selected item. */
-  readonly value = this.useChange('', () => this.drawSelection(this._rows), { attribute: 'value' });
+  /** Whether a Ctrl press (Cmd) and a Shift press hold several items; one at a time without it. */
+  readonly multiple = this.useChange(false, (on) => setAriaFlag(this._refs.tree, 'aria-multiselectable', on), {
+    attribute: 'multiple',
+  });
+  /**
+   * The selected item: the one a press chose last, which a Shift press counts from. Set from outside, an id the
+   * selection does not hold is selected alone.
+   */
+  readonly value = this.useChange('', (id, before) => this.followValue(id, before), { attribute: 'value' });
+  /** The ids the selection holds, in tree order: `value` alone, or several with `multiple`. */
+  readonly selection = this.useChange<string[]>([], () => this.drawSelection(this._rows), {
+    attribute: 'selection',
+    parse: jsonOf<string[]>([]),
+  });
+  /** The ids of the rows the page marks (a cut, a match): dimmed, with a dashed outline, apart from the selection. */
+  readonly marked = this.useChange<string[]>([], () => this.drawMarks(this._rows), {
+    attribute: 'marked',
+    parse: jsonOf<string[]>([]),
+  });
+  /** The item that holds the Tab stop, and the focus while the tree has it; `focused` tells when the focus moves. */
+  readonly focused = this.useChange('', (id) => this.focusTo(id), { attribute: 'focused' });
   /** The tree's name for screen readers. */
   readonly label = this.useChange('', (value) => setOrRemove(this._refs.tree, 'aria-label', value), {
     attribute: 'label',
@@ -113,7 +152,8 @@ export class JlTree extends JlElement {
   // A function cannot be a useChange input: its set() would call it as an updater.
   private readonly _source: { loader: TreeLoader | null } = { loader: null };
   private readonly _rows: Rows = new Map();
-  private readonly _focus = { id: '' };
+  // `told`: the item the page last heard had the focus.
+  private readonly _focus = { id: '', told: '' };
   // Each reload has a number: pages answering an earlier one are dropped.
   private readonly _loading = { generation: 0, levels: new Map<string | null, TreeLevel>() };
   // Set while `items` takes a page whose rows are drawn on their own (setItemsQuietly).
@@ -189,7 +229,7 @@ export class JlTree extends JlElement {
     this.on(tree, 'focusin', (event) => {
       const id = this.idOf(event.target);
       if (id !== null) {
-        this.moveFocus(id, false);
+        this.noteFocus(id);
       }
     });
   }
@@ -200,8 +240,8 @@ export class JlTree extends JlElement {
   }
 
   /**
-   * A press on a row. The main button selects the item; on a folder it also opens or closes it, and the chevron
-   * only does that. A link's row leaves a modified click (a new tab) to the browser. The page hears of a press on
+   * A press on a row. The main button selects the item; on a folder a plain press also opens or closes it, and the
+   * chevron only does that. A link's row leaves a modified click (a new tab) to the browser. The page hears of a press on
    * an item first, whatever its button (`press`), and refuses it by cancelling the event.
    */
   private press(event: MouseEvent): void {
@@ -220,8 +260,11 @@ export class JlTree extends JlElement {
     if (isBrowsers || this.tellItemPress({ button, event, id, item }) || button !== 'main') {
       return;
     }
-    this.toggleFolder(item);
-    this.select(item);
+    const mode = this.selectionMode(event);
+    if (mode === 'single') {
+      this.toggleFolder(item);
+    }
+    this.choose(item, mode);
     this.moveFocus(id, true);
   }
 
@@ -265,6 +308,11 @@ export class JlTree extends JlElement {
   }
 
   private handleKey(event: KeyboardEvent): void {
+    if (this.multiple.get() && isSelectAll(event)) {
+      event.preventDefault();
+      this.selectAll();
+      return;
+    }
     const focused = this._focus.id;
     const keyboardItems = withExtraRows(this.items.get(), (parent) =>
       this.hasLevelEndRow(parent) ? levelEndId(parent) : null
@@ -280,15 +328,15 @@ export class JlTree extends JlElement {
       return;
     }
     const run: Record<TreeAction['kind'], () => void> = {
-      focus: () => this.moveFocus(action.id, true),
-      select: () => this.activate(action.id),
+      focus: () => this.moveWithKey(focused, action.id, event),
+      select: () => this.activate(action.id, event),
       toggle: () => this.toggle(action.id, action.kind === 'toggle' && action.open),
     };
     run[action.kind]();
   }
 
   /** Enter on an item: the row that ends a level loads its page, a link is followed, an item is selected. */
-  private activate(id: string): void {
+  private activate(id: string, event: KeyboardEvent): void {
     if (isLevelEnd(id)) {
       this.loadNextPage(parentOfLevelEnd(id));
       return;
@@ -297,19 +345,82 @@ export class JlTree extends JlElement {
     if (item === undefined) {
       return;
     }
-    this.select(item);
+    const mode = this.selectionMode(event);
+    this.choose(item, mode);
     const link = this._rows.get(id)?.querySelector<HTMLAnchorElement>(':scope > a.row');
-    if (link) {
+    if (link && mode === 'single') {
       location.assign(link.href);
     }
   }
 
-  /** Marks the item; one that is not a link says so with `select`. */
-  private select(item: TreeItem): void {
-    this.value.set(item.id);
-    if (item.href === undefined) {
+  /** An arrow moved the focus; with Shift, in a tree of several items, the selection runs from the anchor to it. */
+  private moveWithKey(from: string, id: string, event: KeyboardEvent): void {
+    this.moveFocus(id, true);
+    const item = this.findItem(id);
+    if (!(this.multiple.get() && event.shiftKey) || item === undefined) {
+      return;
+    }
+    // With no anchor yet, the range starts where the focus was.
+    if (this.findItem(this.value.get()) === undefined && this.findItem(from) !== undefined) {
+      this.value.set(from);
+    }
+    this.choose(item, 'range');
+  }
+
+  /** How a press changes the selection: always the item alone, unless the tree holds several. */
+  private selectionMode(event: MouseEvent | KeyboardEvent): TreeSelectionMode {
+    return this.multiple.get() ? selectionModeOf(event) : 'single';
+  }
+
+  /**
+   * Selects an item as the mode asks, and tells the page when the selection changed. A Shift press keeps the
+   * anchor, unless there is none; a plain choice of an item that is not a link fires `select` too.
+   */
+  private choose(item: TreeItem, mode: TreeSelectionMode): void {
+    const before = this.selection.get();
+    const anchor = this.value.get();
+    const ids = nextSelection(
+      this.items.get(),
+      new Set(this.expanded.get()),
+      { anchor, ids: before },
+      {
+        id: item.id,
+        mode,
+      }
+    );
+    if (mode !== 'range' || this.findItem(anchor) === undefined) {
+      this.value.set(item.id);
+    }
+    this.selection.set(ids);
+    this.tellSelection(before);
+    if (mode === 'single' && item.href === undefined) {
       this.events.emit('select', item.id);
     }
+  }
+
+  /** Ctrl+A: every item that shows. */
+  private selectAll(): void {
+    const before = this.selection.get();
+    this.selection.set(visibleItems(this.items.get(), new Set(this.expanded.get())).map((entry) => entry.item.id));
+    this.tellSelection(before);
+  }
+
+  private tellSelection(before: readonly string[]): void {
+    const ids = this.selection.get();
+    if (!sameValues(before, ids)) {
+      this.events.emit('selection', ids);
+    }
+  }
+
+  /**
+   * A value set from outside that the selection does not hold is selected alone; emptied, it clears the selection.
+   * One that stays empty clears nothing: the callback runs as the tree connects, after a selection set before.
+   */
+  private followValue(id: string, before: string): void {
+    if (this.selection.get().includes(id) || (id === '' && before === '')) {
+      return;
+    }
+    this.selection.set(id === '' ? [] : [id]);
   }
 
   private findItem(id: string): TreeItem | undefined {
@@ -322,12 +433,36 @@ export class JlTree extends JlElement {
     if (row === undefined) {
       return;
     }
-    this._rows.get(this._focus.id)?.setAttribute('tabindex', '-1');
-    this._focus.id = id;
-    row.setAttribute('tabindex', '0');
+    const held = this._rows.get(this._focus.id);
+    if (held !== row) {
+      held?.setAttribute('tabindex', '-1');
+      this._focus.id = id;
+      row.setAttribute('tabindex', '0');
+    }
+    // The row that ends a level is no item of the page's.
+    if (!isLevelEnd(id) && this.focused.get() !== id) {
+      this.focused.set(id);
+    }
     if (focus) {
       row.focus();
     }
+  }
+
+  /** The Tab stop goes to the item asked, and the focus too while the tree has it. */
+  private focusTo(id: string): void {
+    if (this._focus.id !== id) {
+      this.moveFocus(id, this.hasFocusInside());
+    }
+  }
+
+  /** The focus came to an item: it holds the Tab stop, and the page hears of it with `focused` when it is a new one. */
+  private noteFocus(id: string): void {
+    this.moveFocus(id, false);
+    if (isLevelEnd(id) || id === this._focus.told) {
+      return;
+    }
+    this._focus.told = id;
+    this.events.emit('focused', id);
   }
 
   private hasFocusInside(): boolean {
@@ -511,16 +646,14 @@ export class JlTree extends JlElement {
     );
     this.renderExpanded();
     this.drawSelection(this._rows);
+    this.drawMarks(this._rows);
     this.moveFocus(this.tabStop(), hadFocus);
   }
 
-  /** Where the Tab stop goes once rows are drawn: where it was, else the selected item, else the first. */
+  /** Where the Tab stop goes once rows are drawn: where it was, where the page put it, the selected item, the first. */
   private tabStop(): string {
-    if (this._rows.has(this._focus.id)) {
-      return this._focus.id;
-    }
     const first = this._rows.keys().next().value ?? '';
-    return this._rows.has(this.value.get()) ? this.value.get() : first;
+    return [this._focus.id, this.focused.get(), this.value.get()].find((id) => this._rows.has(id)) ?? first;
   }
 
   /** Draws again the row that ends a level (its spinner, its error), and only it; the whole tree when it is not drawn. */
@@ -546,6 +679,7 @@ export class JlTree extends JlElement {
     const drawn = rowsIn(nodes);
     this.drawExpanded(drawn);
     this.drawSelection(drawn);
+    this.drawMarks(drawn);
   }
 
   /** The element holding a level's rows; null when they are not drawn, and for an empty tree, whose note only `renderItems` draws. */
@@ -567,9 +701,11 @@ export class JlTree extends JlElement {
         {folder ? <JlIcon name="chevron-right" size={CHEVRON_SIZE} /> : null}
       </span>,
       <JlIcon class={iconClass} size={ICON_SIZE} name={item.icon ?? (folder ? FOLDER_ICON : FILE_ICON)} />,
+      item.code === undefined ? null : <span class="code">{item.code}</span>,
       <span class="label" id={labelId}>
         {item.label}
       </span>,
+      item.secondary === undefined ? null : <span class="secondary">{item.secondary}</span>,
       item.badge === undefined ? null : <span class="badge">{String(item.badge)}</span>,
     ];
     // A link's row is the link, out of the Tab order: the item holds the focus, and Enter follows it.
@@ -588,6 +724,7 @@ export class JlTree extends JlElement {
         class="item"
         role="treeitem"
         data-id={item.id}
+        data-icon-tone={item.iconTone ?? 'neutral'}
         tabIndex={-1}
         aria-selected="false"
         aria-labelledby={labelId}>
@@ -724,9 +861,17 @@ export class JlTree extends JlElement {
   }
 
   private drawSelection(rows: Rows): void {
-    const value = this.value.get();
+    const selected = new Set(this.selection.get());
     for (const [id, row] of rows) {
-      row.setAttribute('aria-selected', String(id === value));
+      row.setAttribute('aria-selected', String(selected.has(id)));
+    }
+  }
+
+  /** The page's marks on the rows, as `data-marked`, which the CSS draws. */
+  private drawMarks(rows: Rows): void {
+    const marked = new Set(this.marked.get());
+    for (const [id, row] of rows) {
+      row.toggleAttribute('data-marked', marked.has(id));
     }
   }
 }

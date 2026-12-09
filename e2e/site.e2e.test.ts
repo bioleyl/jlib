@@ -963,6 +963,65 @@ describe('the tree', () => {
       roots: ['r0', 'r1', 'jl-tree-level-end:'],
     });
   });
+
+  it('builds a selection with Ctrl and Shift, marks rows, and tells the page the item that takes the focus', async () => {
+    const page = await open('/components/tree');
+    const result = await page.evaluate(async () => {
+      const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+      const tree = document.createElement('jl-tree') as JlTree;
+      tree.multiple.set(true);
+      document.body.append(tree);
+      tree.items.set([
+        {
+          children: [
+            { id: 'a1', label: 'main.ts' },
+            { id: 'a2', label: 'app.ts' },
+          ],
+          id: 'a',
+          label: 'Sources',
+        },
+        { id: 'b', label: 'Readme' },
+      ]);
+      tree.expanded.set(['a']);
+      await wait(50);
+      const root = tree.shadowRoot;
+      if (!root) {
+        throw new Error('The tree has no shadow root');
+      }
+      const heard = { focused: [] as string[], selections: [] as string[][] };
+      tree.events.register('selection', (ids) => heard.selections.push(ids));
+      tree.events.register('focused', (id) => heard.focused.push(id));
+      const row = (id: string) => root.querySelector<HTMLElement>(`[data-id="${id}"] > .row`);
+      const press = (id: string, init: MouseEventInit = {}) =>
+        row(id)?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));
+      press('a1');
+      press('b', { ctrlKey: true });
+      press('a', { shiftKey: true });
+      tree.marked.set(['a2']);
+      await wait(20);
+      const outcome = {
+        expanded: tree.expanded.get(),
+        focused: tree.focused.get(),
+        focusTold: [...heard.focused],
+        marks: [...root.querySelectorAll<HTMLElement>('[data-marked]')].map((item) => item.dataset.id),
+        multiselectable: root.querySelector('[role="tree"]')?.getAttribute('aria-multiselectable'),
+        selected: [...root.querySelectorAll<HTMLElement>('[aria-selected="true"]')].map((item) => item.dataset.id),
+        selections: heard.selections,
+      };
+      tree.remove();
+      return outcome;
+    });
+    expect(result).toEqual({
+      expanded: ['a'],
+      focused: 'a',
+      focusTold: ['a1', 'b', 'a'],
+      marks: ['a2'],
+      multiselectable: 'true',
+      selected: ['a', 'a1', 'a2', 'b'],
+      selections: [['a1'], ['a1', 'b'], ['a', 'a1', 'a2', 'b']],
+    });
+    expect(state.errors).toEqual([]);
+  });
 });
 
 describe('the input list', () => {

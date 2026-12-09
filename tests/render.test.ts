@@ -194,7 +194,7 @@ describe('render budget', () => {
     const tree = watch<JlTree>('jl-tree');
     tree.element.items.set(TREE_ITEMS);
     tree.element.expanded.set(['a']);
-    expectBuild(await tree.measure(), { changes: 42, nodes: 2, renders: 8 });
+    expectBuild(await tree.measure(), { changes: 47, nodes: 2, renders: 8 });
     tree.remove();
   });
 

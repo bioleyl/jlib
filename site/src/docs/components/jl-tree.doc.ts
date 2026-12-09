@@ -81,9 +81,39 @@ the next page). A press on a row selects it and opens or closes a folder; a pres
 closes. Tab enters and leaves the tree as one stop.
 
 Every press on an item fires press first, with the item, the button and the browser's event: a page that shows its
-own menu on a right click, or keeps an item from being chosen, cancels that event.`,
+own menu on a right click, or keeps an item from being chosen, cancels that event.
+
+With multiple, the tree holds several items, in selection, in tree order: a Ctrl press (Cmd on a Mac) adds an item
+or takes it away, a Shift press takes the items that show from value (the anchor, which a plain or Ctrl press
+moves) to the item, in place of the last range, and Ctrl+A every item that shows. On the keyboard, Shift with an
+arrow extends the range and Ctrl+Space adds or takes away the focused item. A press with Ctrl or Shift leaves a
+folder as it is. selection fires when the selection changes; select only for a plain press, the item alone.
+
+One item holds the Tab stop: focused names it, and a page sets it to move it there. The focused event tells the page
+when the focus moves to another item, with the arrows, a press or Tab.
+
+A row's line is made of parts: an icon, whose colour an iconTone gives, a code in monospace before the label, the
+label, a secondary text after it (a date, a path), which gives way first when the row is narrow, and the count at
+its end. The page marks rows apart from the selection, a cut for instance: marked lists them, drawn with a dashed
+outline, a faded icon and muted text.`,
   events: [
-    { description: 'An item was selected: its id.', detail: 'string', name: 'select' },
+    {
+      description: 'An item was chosen alone, by a plain press or Enter: its id. A link does not fire it.',
+      detail: 'string',
+      name: 'select',
+    },
+    {
+      description:
+        'The selection changed: the ids it holds, in tree order (the order the items have, whatever order they were chosen in).',
+      detail: 'string[]',
+      name: 'selection',
+    },
+    {
+      description:
+        'The focus moved to another item, with the arrows, a press or Tab: its id. Not fired for the row that loads the next page.',
+      detail: 'string',
+      name: 'focused',
+    },
     { description: 'A folder opened or closed.', detail: '{ id: string; open: boolean }', name: 'toggle' },
     {
       description:
@@ -133,6 +163,48 @@ own menu on a right click, or keeps an item from being chosen, cancels that even
         <jl-tree class="narrow" label="Settings" value="profile" expanded='["account"]'
           items='[{"id":"account","label":"Account","icon":"user","children":[{"id":"profile","label":"Profile","icon":"pencil"},{"id":"security","label":"Security","icon":"shield-check"},{"id":"sessions","label":"Sessions","icon":"monitor"}]},{"id":"workspace","label":"Workspace","icon":"layers","children":[{"id":"members","label":"Members","icon":"users"},{"id":"billing","label":"Billing","icon":"credit-card"}]},{"id":"notifications","label":"Notifications","icon":"bell"}]'></jl-tree>`,
       title: 'With icons',
+    },
+    {
+      description:
+        "The parts of a line: an icon with a colour, a code before the label, a secondary text after it, the count at its end. marked shows the page's mark on a row, a cut.",
+      html: `
+        <jl-tree class="narrow" label="Invoices" expanded='["sent"]' marked='["inv-1042"]'
+          items='[{"id":"sent","label":"Sent","icon":"folder","iconTone":"accent","badge":2,"children":[{"id":"inv-1041","label":"Acme Corp","code":"1041","icon":"file-text","iconTone":"ok","secondary":"12 Mar 2026","badge":3},{"id":"inv-1042","label":"Globex","code":"1042","icon":"file-text","iconTone":"warn","secondary":"9 Mar 2026"}]}]'></jl-tree>`,
+      title: 'The parts of a line',
+    },
+    {
+      description:
+        'multiple: Ctrl-click (Cmd) adds an item or takes it away, Shift-click takes the range from the last item chosen, Ctrl+A takes them all. selection fires with the ids, in tree order; Cut marks them.',
+      html: `
+        <div class="stack narrow">
+          <jl-tree class="multi" label="Messages" multiple value="m2"
+            items='[{"id":"m1","label":"Welcome aboard","secondary":"9:12"},{"id":"m2","label":"Design review","secondary":"10:05"},{"id":"m3","label":"Sprint notes","secondary":"11:40"},{"id":"m4","label":"Release plan","secondary":"13:02"}]'></jl-tree>
+          <div class="row">
+            <jl-button class="cut" size="sm" label="Cut"></jl-button>
+            <span class="muted chosen" aria-live="polite">1 item held: m2</span>
+          </div>
+        </div>`,
+      script: `
+        const tree = root.querySelector('jl-tree.multi');
+        const told = root.querySelector('.chosen');
+        tree.events.register('selection', (ids) => {
+          told.textContent = ids.length + ' item' + (ids.length === 1 ? '' : 's') + ' held: ' + ids.join(', ');
+        });
+        root.querySelector('.cut').events.register('press', () => tree.marked.set(tree.selection.get()));`,
+      setup: (root) => {
+        const tree = root.querySelector<JlTree>('jl-tree.multi');
+        const told = root.querySelector('.chosen');
+        if (tree === null || told === null) {
+          return;
+        }
+        tree.events.register('selection', (ids) => {
+          told.textContent = `${ids.length} item${ids.length === 1 ? '' : 's'} held: ${ids.join(', ')}`;
+        });
+        root
+          .querySelector<JlButton>('.cut')
+          ?.events.register('press', () => tree.marked.set(tree.selection.get()));
+      },
+      title: 'Several items at once',
     },
     {
       description: 'expanded set from code: open or close every folder at once.',
@@ -288,7 +360,7 @@ own menu on a right click, or keeps an item from being chosen, cancels that even
       control: { kind: 'json' },
       default: '[]',
       description:
-        'The items: id, label, and optionally icon, children (which makes a folder), lazy (a folder the loader fills when it opens), href (a link), hint (a tooltip) and badge (a count after the label). With a loader, the tree fills them itself.',
+        'The items: id, label, and optionally icon, iconTone (the icon colour: neutral, accent, ok, warn, danger, info), code (a short code in monospace before the label), children (which makes a folder), lazy (a folder the loader fills when it opens), href (a link), hint (a tooltip), secondary (a muted text after the label, a date, a path) and badge (a count at the row end). With a loader, the tree fills them itself.',
       name: 'items',
       type: 'TreeItem[]',
     },
@@ -301,11 +373,47 @@ own menu on a right click, or keeps an item from being chosen, cancels that even
       type: 'string[]',
     },
     {
+      attribute: 'multiple',
+      control: { kind: 'boolean' },
+      default: 'false',
+      description:
+        'Whether the tree holds several items: a Ctrl press adds or takes away, a Shift press takes a range, Ctrl+A takes every item that shows. One at a time without it.',
+      name: 'multiple',
+      type: 'boolean',
+    },
+    {
       attribute: 'value',
       control: { kind: 'text' },
       default: "''",
-      description: 'The id of the selected item.',
+      description:
+        'The selected item: the one a press chose last, which a Shift press counts from. Set from outside, an id the selection does not hold is selected alone; emptied, it clears the selection.',
       name: 'value',
+      type: 'string',
+    },
+    {
+      attribute: 'selection',
+      control: { kind: 'json' },
+      default: '[]',
+      description: 'The ids the selection holds, in tree order: value alone, or several with multiple.',
+      name: 'selection',
+      type: 'string[]',
+    },
+    {
+      attribute: 'marked',
+      control: { kind: 'json' },
+      default: '[]',
+      description:
+        'The ids of the rows the page marks, a cut for instance: a dashed outline, a faded icon and muted text, apart from the selection.',
+      name: 'marked',
+      type: 'string[]',
+    },
+    {
+      attribute: 'focused',
+      control: { kind: 'text' },
+      default: "''",
+      description:
+        'The item that holds the Tab stop, and the focus while the tree has it; set it to move it there. Empty: the selected item, else the first.',
+      name: 'focused',
       type: 'string',
     },
     {

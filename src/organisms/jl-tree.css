@@ -82,12 +82,41 @@
   rotate: 90deg;
 }
 
-.icon {
+/* The icon's colour, and the item's tone on it: of no weight, so a selection still wins. */
+:where(.item > .row > jl-icon) {
   color: var(--jl-muted);
+}
+
+:where(.item[data-icon-tone="accent"] > .row > jl-icon) {
+  color: var(--jl-accent);
+}
+
+:where(.item[data-icon-tone="ok"] > .row > jl-icon) {
+  color: var(--jl-ok);
+}
+
+:where(.item[data-icon-tone="warn"] > .row > jl-icon) {
+  color: var(--jl-warn);
+}
+
+:where(.item[data-icon-tone="danger"] > .row > jl-icon) {
+  color: var(--jl-danger);
+}
+
+:where(.item[data-icon-tone="info"] > .row > jl-icon) {
+  color: var(--jl-info);
 }
 
 .item[aria-selected="true"] > .row > .icon {
   color: var(--jl-accent);
+}
+
+/* A code before the label: a reference, a status. */
+.code {
+  flex: none;
+  color: var(--jl-muted);
+  font-family: var(--jl-font-mono);
+  font-size: var(--jl-font-sm);
 }
 
 .label {
@@ -95,6 +124,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A secondary text after the label: a date, a path. It gives way before the label does. */
+.secondary {
+  flex-shrink: 100;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--jl-muted);
+  font-size: var(--jl-font-sm);
 }
 
 /* A link's row looks like any row: the address shows in the status bar, and a middle click opens a tab. */
@@ -153,4 +193,18 @@ a.row {
   color: var(--jl-muted);
   font-size: var(--jl-font-xs);
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The page's mark on a row (a cut): a dashed outline, its icon faded and its text muted; hover and selection keep
+ * their shade. Not the whole row's opacity: its text would fall under the contrast WCAG asks.
+ */
+.item[data-marked] > .row {
+  color: var(--jl-muted);
+  outline: 1px dashed var(--jl-accent);
+  outline-offset: -1px;
+}
+
+.item[data-marked] > .row > jl-icon {
+  opacity: 0.5;
 }

@@ -1,4 +1,11 @@
-import type { TreeAction, TreeItem, VisibleTreeItem } from '../types/jl-tree.types';
+import type {
+  TreeAction,
+  TreeChoice,
+  TreeItem,
+  TreeSelection,
+  TreeSelectionMode,
+  VisibleTreeItem,
+} from '../types/jl-tree.types';
 
 /** An item with `children`, even empty, is a folder; so is a `lazy` one, whose children are not loaded yet. */
 export const isFolder = (item: TreeItem): boolean => Array.isArray(item.children) || item.lazy === true;
@@ -63,6 +70,68 @@ export function visibleItems(
 /** Every item of the tree with its parent, open or not. */
 export function allItems(items: readonly TreeItem[], level = 1, parent: string | null = null): VisibleTreeItem[] {
   return items.flatMap((item) => [{ item, level, parent }, ...allItems(item.children ?? [], level + 1, item.id)]);
+}
+
+/** The ids a selection holds, in tree order: the order `items` gives them, whatever order they were chosen in. */
+export function selectionInTreeOrder(items: readonly TreeItem[], selected: ReadonlySet<string>): string[] {
+  return allItems(items)
+    .map((entry) => entry.item.id)
+    .filter((id) => selected.has(id));
+}
+
+/**
+ * The ids of the items that show from the anchor to an item, both included, in the order they show. An anchor
+ * hidden in a closed folder counts from that folder; one the tree no longer holds gives the item alone.
+ */
+export function visibleRange(
+  items: readonly TreeItem[],
+  expanded: ReadonlySet<string>,
+  anchor: string,
+  to: string
+): string[] {
+  const visible = visibleItems(items, expanded).map((entry) => entry.item.id);
+  const end = visible.indexOf(to);
+  if (end === -1) {
+    return [];
+  }
+  const shownAnchor = [anchor, ...ancestorsOf(items, anchor).reverse()].find((id) => visible.includes(id));
+  const start = shownAnchor === undefined ? end : visible.indexOf(shownAnchor);
+  return visible.slice(Math.min(start, end), Math.max(start, end) + 1);
+}
+
+/** How a press changes the selection: Shift takes a range from the anchor, Ctrl (Cmd) adds or removes the item. */
+export function selectionModeOf(event: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>): TreeSelectionMode {
+  if (event.shiftKey) {
+    return 'range';
+  }
+  return event.ctrlKey || event.metaKey ? 'toggle' : 'single';
+}
+
+/** Ctrl+A (Cmd+A): every item that shows. */
+export const isSelectAll = (event: Pick<KeyboardEvent, 'ctrlKey' | 'metaKey' | 'key'>): boolean =>
+  (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a';
+
+const withToggled = (ids: readonly string[], id: string): Set<string> =>
+  new Set(ids.includes(id) ? ids.filter((held) => held !== id) : [...ids, id]);
+
+const NEXT_SELECTION: Record<
+  TreeSelectionMode,
+  (items: readonly TreeItem[], expanded: ReadonlySet<string>, current: TreeSelection, id: string) => string[]
+> = {
+  // The range replaces what the selection held: a second Shift press from the same anchor makes it shorter too.
+  range: (items, expanded, current, id) => visibleRange(items, expanded, current.anchor, id),
+  single: (_items, _expanded, _current, id) => [id],
+  toggle: (items, _expanded, current, id) => selectionInTreeOrder(items, withToggled(current.ids, id)),
+};
+
+/** The ids the selection holds once an item is chosen in a mode, in tree order. */
+export function nextSelection(
+  items: readonly TreeItem[],
+  expanded: ReadonlySet<string>,
+  current: TreeSelection,
+  choice: TreeChoice
+): string[] {
+  return NEXT_SELECTION[choice.mode](items, expanded, current, choice.id);
 }
 
 /** The ids of the folders around an item, from the root down: open them to show it. */
