@@ -147,7 +147,7 @@ export class JlMultiCombobox extends JlComboboxBase<string[]> {
   protected drawDisabled(): void {
     super.drawDisabled();
     for (const { chip } of this._chips.values()) {
-      chip.removable.set(!this.isOff());
+      chip.removable.set(!this.isOff(this.disabled.get()));
     }
   }
 
@@ -163,7 +163,7 @@ export class JlMultiCombobox extends JlComboboxBase<string[]> {
 
   /** A chip's ×, or Backspace on the last one: the value goes, and the focus stays in the field. */
   private removeValue(value: string): void {
-    if (this.isOff()) {
+    if (this.isOff(this.disabled.get())) {
       return;
     }
     const name = this.displayOf(value);
@@ -199,7 +199,12 @@ export class JlMultiCombobox extends JlComboboxBase<string[]> {
       return kept;
     }
     const chip: JlChip = (
-      <JlChip label={label} size="sm" removable={!this.isOff()} onDismiss={() => this.removeValue(value)} />
+      <JlChip
+        label={label}
+        size="sm"
+        removable={!this.isOff(this.disabled.get())}
+        onDismiss={() => this.removeValue(value)}
+      />
     );
     const item = { chip, element: <li class="chip-item">{chip}</li> };
     this._chips.set(value, item);

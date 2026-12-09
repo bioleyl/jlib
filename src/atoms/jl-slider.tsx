@@ -65,12 +65,11 @@ export class JlSlider extends JlFormControl {
     false,
     (value) => {
       this.reflect('disabled', value);
-      this.renderDisabled();
+      this.drawDisabled();
     },
     { attribute: 'disabled' }
   );
 
-  private readonly _form = { disabled: false };
   // The ticks of every readable mark, and the list they were made from: new bounds only place them again.
   private readonly _ticks: { from?: Array<number | SliderMark>; ticks: MarkTick[] } = { ticks: [] };
 
@@ -115,14 +114,8 @@ export class JlSlider extends JlFormControl {
     this.value.set(parseNumber(this.getAttribute('value')) ?? DEFAULT_VALUE);
   }
 
-  /** The browser calls it for a disabled fieldset and for the element's own disabled attribute, even before render. */
-  protected setDisabledByForm(disabled: boolean): void {
-    this._form.disabled = disabled;
-    this.whenRendered(() => this.renderDisabled());
-  }
-
-  private renderDisabled(): void {
-    this._refs.native.disabled = this.disabled.get() || this._form.disabled;
+  protected drawDisabled(): void {
+    this._refs.native.disabled = this.isOff(this.disabled.get());
   }
 
   private render(): void {

@@ -131,7 +131,6 @@ export abstract class JlComboboxBase<Value extends string | string[]> extends Jl
     active: NONE,
     /** The option element the arrows reached: it alone is marked, wherever the filter put it. */
     activeItem: null as HTMLElement | null,
-    disabledByForm: false,
     /** The label of each value held, kept when the page gives other options. */
     labels: new Map<string, string>(),
     matches: [] as ComboboxOption[],
@@ -261,17 +260,6 @@ export abstract class JlComboboxBase<Value extends string | string[]> extends Jl
     this.value.set(this.parseValue(this.getAttribute('value')));
   }
 
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.disabledByForm = disabled;
-    // A disabled field gets this call as it upgrades, before its template exists: wait for it.
-    this.whenRendered(() => this.drawDisabled());
-  }
-
-  /** Disabled by its own input, or by a `<fieldset disabled>` around it. */
-  protected isOff(): boolean {
-    return this.disabled.get() || this._state.disabledByForm;
-  }
-
   /** What stands in the field before its text: nothing, or the values held as chips. */
   protected entryStart(): Node | null {
     return null;
@@ -387,8 +375,8 @@ export abstract class JlComboboxBase<Value extends string | string[]> extends Jl
 
   /** Without the attribute: the form says its state before the `disabled` input has taken the attribute's change. */
   protected drawDisabled(): void {
-    this._refs.native.disabled = this.isOff();
-    this._refs.toggle.disabled = this.isOff();
+    this._refs.native.disabled = this.isOff(this.disabled.get());
+    this._refs.toggle.disabled = this.isOff(this.disabled.get());
     this.closeList();
     this.renderClear();
   }
@@ -527,7 +515,10 @@ export abstract class JlComboboxBase<Value extends string | string[]> extends Jl
    */
   protected openList(typing: boolean): void {
     const loading = this.loading.get();
-    if (this.isOff() || (this.options.get().length === 0 && this._state.query === '' && !loading)) {
+    if (
+      this.isOff(this.disabled.get())
+      || (this.options.get().length === 0 && this._state.query === '' && !loading)
+    ) {
       return;
     }
     this.renderOptions();
@@ -743,7 +734,7 @@ export abstract class JlComboboxBase<Value extends string | string[]> extends Jl
   }
 
   private renderClear(): void {
-    this._refs.clear.hidden = !(this.clearable.get() && !this.isOff() && this.isFilled());
+    this._refs.clear.hidden = !(this.clearable.get() && !this.isOff(this.disabled.get()) && this.isFilled());
   }
 
   private renderDisabled(disabled: boolean): void {

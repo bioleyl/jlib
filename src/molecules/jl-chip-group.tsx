@@ -103,7 +103,7 @@ export class JlChipGroup<Value extends string = string> extends JlFormControl {
    * The chip that holds the Tab stop with several choices: the last one people reached. `drawn` is the list the chips
    * were made from: the options call back with the same list as the group connects.
    */
-  private readonly _state = { disabledByForm: false, drawn: null as ChipGroupOption<Value>[] | null, stop: '' };
+  private readonly _state = { drawn: null as ChipGroupOption<Value>[] | null, stop: '' };
 
   // The form's entries carry the field's name: they are written again when it changes.
   private readonly _nameWatch = new MutationObserver(() => this.renderFormValue());
@@ -145,12 +145,6 @@ export class JlChipGroup<Value extends string = string> extends JlFormControl {
     this.value.set(textListOf<Value>(this.getAttribute('value')));
   }
 
-  /** The browser calls it for a disabled fieldset and for the element's own `disabled`, even before it renders. */
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.disabledByForm = disabled;
-    this.whenRendered(() => this.renderValue());
-  }
-
   private chips(): HTMLButtonElement[] {
     return [...this._refs.group.querySelectorAll<HTMLButtonElement>(CHIP_SELECTOR)];
   }
@@ -162,7 +156,7 @@ export class JlChipGroup<Value extends string = string> extends JlFormControl {
   }
 
   private isDisabled(): boolean {
-    return this.disabled.get() || this._state.disabledByForm;
+    return this.isOff(this.disabled.get());
   }
 
   /** One choice: the chip becomes it. Several: the chip turns on or off, the values keeping the options' order. */
@@ -302,6 +296,10 @@ export class JlChipGroup<Value extends string = string> extends JlFormControl {
       data.append(name, value);
     }
     this.internals.setFormValue(data);
+  }
+
+  protected drawDisabled(): void {
+    this.renderValue();
   }
 
   protected drawTexts(): void {

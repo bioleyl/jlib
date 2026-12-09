@@ -1,6 +1,6 @@
 import { defineTranslations } from '@jadis/core';
 
-import { DEFAULT_TEXTS } from './texts';
+import { DEFAULT_TEXTS } from './texts-default';
 
 /** jlib's texts in French. */
 export default defineTranslations(DEFAULT_TEXTS, {

@@ -1,5 +1,5 @@
 import type { Bus, TranslationLoader, Translations } from '@jadis/core';
-import type { DEFAULT_TEXTS, JL_LANGUAGES } from '../lib/texts';
+import type { DEFAULT_TEXTS, JL_LANGUAGES } from '../lib/texts-default';
 
 /** jlib's texts in English: the source every language translates. */
 export type JlSourceTexts = typeof DEFAULT_TEXTS;

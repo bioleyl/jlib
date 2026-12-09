@@ -104,8 +104,6 @@ export class JlInput extends JlFormControl {
   /** Shows a button that empties the field while it holds text. */
   readonly clearable = this.useChange(false, () => this.renderClear(), { attribute: 'clearable' });
 
-  private readonly _form = { disabled: false };
-
   private readonly _refs = this.useRefs((ref) => ({
     clear: ref('.clear'),
     clearIcon: ref<JlIcon>('.clear jl-icon'),
@@ -172,12 +170,6 @@ export class JlInput extends JlFormControl {
     this.value.set(this.getAttribute('value') ?? '');
   }
 
-  /** The browser calls it for a disabled fieldset and for the element's own disabled attribute, even before render. */
-  protected setDisabledByForm(disabled: boolean): void {
-    this._form.disabled = disabled;
-    this.whenRendered(() => this.syncNativeDisabled());
-  }
-
   private clearValue(): void {
     this.value.set('');
     this.events.emit('input', '');
@@ -214,12 +206,12 @@ export class JlInput extends JlFormControl {
 
   private renderDisabled(disabled: boolean): void {
     this.reflect('disabled', disabled);
-    this.syncNativeDisabled();
+    this.drawDisabled();
   }
 
   /** The native field is disabled by the element's own flag or by a disabled fieldset around it. */
-  private syncNativeDisabled(): void {
-    this._refs.native.disabled = this.disabled.get() || this._form.disabled;
+  protected drawDisabled(): void {
+    this._refs.native.disabled = this.isOff(this.disabled.get());
     this.renderClear();
   }
 

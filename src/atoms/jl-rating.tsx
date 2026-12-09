@@ -77,7 +77,7 @@ export class JlRating extends JlFormControl {
   );
 
   // The icon the row is drawn with: max and icon run again at connection, and a row of the same icons stays.
-  private readonly _state = { drawnIcon: '', formDisabled: false };
+  private readonly _state = { drawnIcon: '' };
 
   private readonly _refs = this.useRefs((ref) => ({
     icons: ref('.icons'),
@@ -110,14 +110,8 @@ export class JlRating extends JlFormControl {
     this.value.set(clampedNumber(0, 0, MAX_LIMIT)(this.getAttribute('value')));
   }
 
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.formDisabled = disabled;
-    // A disabled field gets this call as it upgrades, before its template exists: wait for it.
-    this.whenRendered(() => this.drawDisabled());
-  }
-
   private canChange(): boolean {
-    return !this.readonly.get() && !this.disabled.get() && !this._state.formDisabled;
+    return !this.readonly.get() && !this.isOff(this.disabled.get());
   }
 
   private onKey(event: KeyboardEvent): void {
@@ -214,8 +208,8 @@ export class JlRating extends JlFormControl {
   }
 
   /** Without the attribute: the form says its state before the `disabled` input has taken the attribute's change. */
-  private drawDisabled(): void {
-    const off = this.disabled.get() || this._state.formDisabled;
+  protected drawDisabled(): void {
+    const off = this.isOff(this.disabled.get());
     this._refs.slider.tabIndex = off ? -1 : 0;
     setAriaFlag(this._refs.slider, 'aria-disabled', off);
   }

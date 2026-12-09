@@ -81,8 +81,6 @@ export class JlNumberInput extends JlFormControl {
     { attribute: 'invalid' }
   );
 
-  private readonly _state = { disabledByForm: false };
-
   private readonly _refs = this.useRefs((ref) => ({
     down: ref<HTMLButtonElement>('.down'),
     native: ref<HTMLInputElement>('input'),
@@ -134,12 +132,6 @@ export class JlNumberInput extends JlFormControl {
 
   protected resetValue(): void {
     this.value.set(parseNumber(this.getAttribute('value')));
-  }
-
-  /** The browser calls it for a disabled fieldset and for the element's own disabled attribute, even before render. */
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.disabledByForm = disabled;
-    this.whenRendered(() => this.drawDisabled());
   }
 
   private onKey(event: KeyboardEvent): void {
@@ -228,8 +220,8 @@ export class JlNumberInput extends JlFormControl {
   }
 
   /** Without the attribute: the form says its state before the `disabled` input has taken the attribute's change. */
-  private drawDisabled(): void {
-    this._refs.native.disabled = this.disabled.get() || this._state.disabledByForm;
+  protected drawDisabled(): void {
+    this._refs.native.disabled = this.isOff(this.disabled.get());
     this.renderButtons();
   }
 
@@ -238,7 +230,7 @@ export class JlNumberInput extends JlFormControl {
     const value = this.value.get();
     const max = this.max.get();
     const min = this.min.get();
-    const off = this.disabled.get() || this._state.disabledByForm;
+    const off = this.isOff(this.disabled.get());
     this._refs.down.disabled = off || (value !== null && min !== null && value <= min);
     this._refs.up.disabled = off || (value !== null && max !== null && value >= max);
   }

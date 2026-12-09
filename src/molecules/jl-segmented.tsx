@@ -70,7 +70,7 @@ export class JlSegmented<Value extends string = string> extends JlFormControl {
     false,
     (value) => {
       this.reflect('disabled', value);
-      this.renderDisabled();
+      this.drawDisabled();
     },
     { attribute: 'disabled' }
   );
@@ -78,8 +78,6 @@ export class JlSegmented<Value extends string = string> extends JlFormControl {
   readonly label = this.useChange('', (value) => setOrRemove(this._refs.group, 'aria-label', value), {
     attribute: 'label',
   });
-
-  private readonly _state = { disabledByForm: false };
 
   // The options the segments show: the same list again (an attribute's second call at connection) makes none.
   private readonly _drawn: { options?: SegmentedOption<Value>[] } = {};
@@ -129,12 +127,6 @@ export class JlSegmented<Value extends string = string> extends JlFormControl {
     this.value.set(textOf<Value | typeof NO_VALUE>(NO_VALUE)(this.getAttribute('value')));
   }
 
-  /** The browser calls it for a disabled fieldset and for the element's own `disabled`, even before it renders. */
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.disabledByForm = disabled;
-    this.whenRendered(() => this.renderDisabled());
-  }
-
   private segments(): HTMLButtonElement[] {
     return [...this._refs.group.querySelectorAll<HTMLButtonElement>('.segment')];
   }
@@ -144,7 +136,7 @@ export class JlSegmented<Value extends string = string> extends JlFormControl {
   }
 
   private isDisabled(): boolean {
-    return this.disabled.get() || this._state.disabledByForm;
+    return this.isOff(this.disabled.get());
   }
 
   // No reflect() here: it runs for `options` before the attributes declared after it are read.
@@ -155,7 +147,7 @@ export class JlSegmented<Value extends string = string> extends JlFormControl {
     this._drawn.options = options;
     this._refs.group.replaceChildren(this._refs.thumb, ...options.map((option) => this.segment(option)));
     this.renderValue();
-    this.renderDisabled();
+    this.drawDisabled();
   }
 
   /** The CSS sizes the icons by the control's size (--icon-size): the thumb follows the segments' new widths. */
@@ -208,7 +200,7 @@ export class JlSegmented<Value extends string = string> extends JlFormControl {
     this._thumb.place();
   }
 
-  private renderDisabled(): void {
+  protected drawDisabled(): void {
     const disabled = this.isDisabled();
     setAriaFlag(this._refs.group, 'aria-disabled', disabled);
     for (const segment of this.segments()) {

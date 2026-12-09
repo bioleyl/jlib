@@ -3,6 +3,14 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
+## 0.20.1 (2026-12-09)
+
+### Fixed
+
+- **The tab strip's active underline no longer makes its row overflow vertically**, which could show an unnecessary
+  vertical scrollbar; the strip also sits on the page surface.
+- **Dialog footer buttons stay outside the scrolling body**, and dialogs without a footer keep their bottom spacing.
+
 ## 0.20.0 (2026-12-08)
 
 ### Added

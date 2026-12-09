@@ -1,4 +1,5 @@
 import { formInternals } from '../lib/internals';
+import { formDisabledState } from './form-disabled';
 import { JlElement } from './jl-element';
 
 type ValidatedElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -25,6 +26,10 @@ export abstract class JlFormControl extends JlElement {
   static readonly formAssociated = true;
 
   protected readonly internals = formInternals(this);
+  private readonly _formDisabled = formDisabledState(
+    (draw) => this.whenRendered(draw),
+    () => this.drawDisabled()
+  );
 
   /** The field's name in the form's data. Reflected, so a name set from JSX reaches the form too. */
   readonly name = this.useChange('', (value) => this.reflect('name', value), { attribute: 'name' });
@@ -56,12 +61,16 @@ export abstract class JlFormControl extends JlElement {
 
   /** Called by the browser when a `<fieldset disabled>` around the field changes. */
   formDisabledCallback(disabled: boolean): void {
-    this.setDisabledByForm(disabled);
+    this._formDisabled.setByForm(disabled);
+  }
+
+  protected isOff(ownDisabled: boolean): boolean {
+    return this._formDisabled.isOff(ownDisabled);
   }
 
   protected abstract resetValue(): void;
 
-  protected abstract setDisabledByForm(disabled: boolean): void;
+  protected abstract drawDisabled(): void;
 
   /**
    * Submits the form the field belongs to, as Enter in a native field of one line does. The native field inside the

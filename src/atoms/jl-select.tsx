@@ -81,7 +81,7 @@ export class JlSelect<Value extends string = string> extends JlFormControl {
     false,
     (value) => {
       this.reflect('disabled', value);
-      this.renderDisabled();
+      this.drawDisabled();
     },
     { attribute: 'disabled' }
   );
@@ -95,7 +95,6 @@ export class JlSelect<Value extends string = string> extends JlFormControl {
     { attribute: 'invalid' }
   );
 
-  private readonly _form = { disabled: false };
   // The option kept for a value no option has, while there is one.
   private _kept: HTMLOptionElement | undefined;
   // What the options and the choice were drawn from: the callbacks run again at connection with the same values, and
@@ -170,14 +169,8 @@ export class JlSelect<Value extends string = string> extends JlFormControl {
     this.value.set(textOf<Value | typeof NO_VALUE>(NO_VALUE)(this.getAttribute('value')));
   }
 
-  /** The browser calls it for a disabled fieldset and for the element's own disabled attribute, even before render. */
-  protected setDisabledByForm(disabled: boolean): void {
-    this._form.disabled = disabled;
-    this.whenRendered(() => this.renderDisabled());
-  }
-
-  private renderDisabled(): void {
-    this._refs.native.disabled = this.disabled.get() || this._form.disabled;
+  protected drawDisabled(): void {
+    this._refs.native.disabled = this.isOff(this.disabled.get());
   }
 
   /** The `<option>` and `<optgroup>` the page wrote inside, used when `options` is empty. */

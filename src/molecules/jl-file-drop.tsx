@@ -98,7 +98,6 @@ export class JlFileDrop extends JlFormControl {
 
   private readonly _state = {
     depth: 0,
-    disabledByForm: false,
     files: [] as File[],
     refused: [] as RefusedFile<File>[],
   };
@@ -129,7 +128,7 @@ export class JlFileDrop extends JlFormControl {
   /** Opens the file chooser. */
   browse(): void {
     this.whenRendered(() => {
-      if (!this.isOff()) {
+      if (!this.isOff(this.disabled.get())) {
         this._refs.picker.click();
       }
     });
@@ -201,19 +200,8 @@ export class JlFileDrop extends JlFormControl {
     this.setFiles([]);
   }
 
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.disabledByForm = disabled;
-    // A disabled field gets this call as it upgrades, before its template exists: wait for it.
-    this.whenRendered(() => this.drawDisabled());
-  }
-
-  /** Disabled by its own input, or by a `<fieldset disabled>` around it. */
-  private isOff(): boolean {
-    return this.disabled.get() || this._state.disabledByForm;
-  }
-
   private canDrop(event: DragEvent): boolean {
-    return hasFiles(event) && !this.isOff();
+    return hasFiles(event) && !this.isOff(this.disabled.get());
   }
 
   private onDragEnter(event: DragEvent): void {
@@ -247,7 +235,7 @@ export class JlFileDrop extends JlFormControl {
     event.preventDefault();
     this._state.depth = 0;
     this.reflect('dragging', false);
-    if (this.isOff()) {
+    if (this.isOff(this.disabled.get())) {
       return;
     }
     this.take([...(event.dataTransfer?.files ?? [])]);
@@ -313,7 +301,7 @@ export class JlFileDrop extends JlFormControl {
 
   private renderFiles(): void {
     const files = this._state.files;
-    const editable = !this.isOff();
+    const editable = !this.isOff(this.disabled.get());
     const locale = pageLocale();
     this._refs.files.hidden = files.length === 0;
     this._refs.files.replaceChildren(
@@ -412,8 +400,8 @@ export class JlFileDrop extends JlFormControl {
   }
 
   /** Without the attribute: the form says its state before the `disabled` input has taken the attribute's change. */
-  private drawDisabled(): void {
-    this._refs.browse.disabled = this.isOff();
+  protected drawDisabled(): void {
+    this._refs.browse.disabled = this.isOff(this.disabled.get());
     this.renderFiles();
   }
 }

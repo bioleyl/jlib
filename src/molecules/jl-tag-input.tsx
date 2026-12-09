@@ -102,7 +102,6 @@ export class JlTagInput extends JlFormControl {
 
   private readonly _state = {
     active: NONE,
-    disabledByForm: false,
     matches: [] as Suggestion[],
     opening: new AbortController(),
   };
@@ -175,17 +174,6 @@ export class JlTagInput extends JlFormControl {
   protected resetValue(): void {
     this._refs.native.value = '';
     this.value.set(parseTextList(this.getAttribute('value')));
-  }
-
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.disabledByForm = disabled;
-    // A disabled field gets this call as it upgrades, before its template exists: wait for it.
-    this.whenRendered(() => this.drawDisabled());
-  }
-
-  /** Disabled by its own input, or by a `<fieldset disabled>` around it. */
-  private isOff(): boolean {
-    return this.disabled.get() || this._state.disabledByForm;
   }
 
   private onType(): void {
@@ -314,7 +302,7 @@ export class JlTagInput extends JlFormControl {
   private removeAt(index: number): void {
     const tags = this.value.get();
     const removed = tags[index];
-    if (removed === undefined || this.isOff()) {
+    if (removed === undefined || this.isOff(this.disabled.get())) {
       return;
     }
     const next = tags.filter((_, position) => position !== index);
@@ -345,7 +333,12 @@ export class JlTagInput extends JlFormControl {
   private focusLastTag(): boolean {
     const native = this._refs.native;
     const count = this.value.get().length;
-    if (native.selectionStart !== 0 || native.selectionEnd !== 0 || count === 0 || this.isOff()) {
+    if (
+      native.selectionStart !== 0
+      || native.selectionEnd !== 0
+      || count === 0
+      || this.isOff(this.disabled.get())
+    ) {
       return false;
     }
     this.focusTag(count - 1);
@@ -582,8 +575,8 @@ export class JlTagInput extends JlFormControl {
   }
 
   /** Without the attribute: the form says its state before the `disabled` input has taken the attribute's change. */
-  private drawDisabled(): void {
-    this._refs.native.disabled = this.isOff();
+  protected drawDisabled(): void {
+    this._refs.native.disabled = this.isOff(this.disabled.get());
     this.closeList();
   }
 }

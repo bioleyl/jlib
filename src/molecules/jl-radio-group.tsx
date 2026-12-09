@@ -93,8 +93,6 @@ export class JlRadioGroup<Value extends string = string> extends JlFormControl {
     { attribute: 'disabled' }
   );
 
-  private readonly _state = { disabledByForm: false };
-
   private readonly _refs = this.useRefs((ref) => ({
     group: ref('.group'),
     legend: ref('.legend'),
@@ -134,12 +132,6 @@ export class JlRadioGroup<Value extends string = string> extends JlFormControl {
 
   protected resetValue(): void {
     this.value.set(textOf<Value | typeof NO_VALUE>(NO_VALUE)(this.getAttribute('value')));
-  }
-
-  /** The browser calls it for a disabled fieldset and for the element's own disabled attribute, even before render. */
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.disabledByForm = disabled;
-    this.whenRendered(() => this.renderValue());
   }
 
   private onKey(event: KeyboardEvent): void {
@@ -185,7 +177,7 @@ export class JlRadioGroup<Value extends string = string> extends JlFormControl {
   }
 
   private isGroupDisabled(): boolean {
-    return this.disabled.get() || this._state.disabledByForm;
+    return this.isOff(this.disabled.get());
   }
 
   private isEnabled(radio: HTMLElement): boolean {
@@ -252,6 +244,10 @@ export class JlRadioGroup<Value extends string = string> extends JlFormControl {
   private tabStop(radios: HTMLElement[], value: string): HTMLElement | undefined {
     const enabled = radios.filter((radio) => this.isEnabled(radio));
     return enabled.find((radio) => radio.dataset.value === value) ?? enabled[0];
+  }
+
+  protected drawDisabled(): void {
+    this.renderValue();
   }
 
   protected drawTexts(): void {

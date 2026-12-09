@@ -111,7 +111,6 @@ export class JlCalendar extends JlFormControl {
   private readonly _state = {
     drawn: { days: '', weekdays: '' },
     focus: null as CalendarDate | null,
-    formDisabled: false,
     page: [] as CalendarDate[],
     view: calendarDateOf(new Date()),
   };
@@ -195,18 +194,8 @@ export class JlCalendar extends JlFormControl {
     this.value.set(this.getAttribute('value') ?? '');
   }
 
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.formDisabled = disabled;
-    // A disabled field gets this call as it upgrades, before its template exists: wait for it.
-    this.whenRendered(() => this.drawDisabled());
-  }
-
   private bounds(): { min: CalendarDate | null; max: CalendarDate | null } {
     return { max: parseIsoDate(this.max.get()), min: parseIsoDate(this.min.get()) };
-  }
-
-  private isOff(): boolean {
-    return this.disabled.get() || this._state.formDisabled;
   }
 
   private onDayClick(event: MouseEvent): void {
@@ -219,7 +208,7 @@ export class JlCalendar extends JlFormControl {
 
   private onKey(event: KeyboardEvent): void {
     const focus = this._state.focus;
-    if (focus === null || this.isOff()) {
+    if (focus === null || this.isOff(this.disabled.get())) {
       return;
     }
     if (SELECT_KEYS.includes(event.key)) {
@@ -255,7 +244,7 @@ export class JlCalendar extends JlFormControl {
 
   private choose(date: CalendarDate): void {
     const { min, max } = this.bounds();
-    if (!isWithin(date, min, max) || this.isOff()) {
+    if (!isWithin(date, min, max) || this.isOff(this.disabled.get())) {
       return;
     }
     const iso = toIsoDate(date);
@@ -367,7 +356,7 @@ export class JlCalendar extends JlFormControl {
   /** The chosen day, the days out of bounds, and the one in the tab order (the arrows reach the others). */
   private renderStates(min: CalendarDate | null, max: CalendarDate | null): void {
     const selected = parseIsoDate(this.value.get());
-    const focus = this.isOff() ? null : this._state.focus;
+    const focus = this.isOff(this.disabled.get()) ? null : this._state.focus;
     this.forEachDay((cell, date) => {
       setAttributeIfChanged(cell, 'aria-selected', String(isSameDate(date, selected)));
       setAttributeIfChanged(cell, 'aria-disabled', isWithin(date, min, max) ? null : 'true');
@@ -397,7 +386,7 @@ export class JlCalendar extends JlFormControl {
     const view = this._state.view;
     const previous = addMonths({ ...view, day: 1 }, -1);
     const next = addMonths({ ...view, day: 1 }, 1);
-    const off = this.isOff();
+    const off = this.isOff(this.disabled.get());
     this._refs.previous.disabled = off || !monthHasDaysWithin(previous.year, previous.month, min, max);
     this._refs.next.disabled = off || !monthHasDaysWithin(next.year, next.month, min, max);
   }
@@ -418,10 +407,10 @@ export class JlCalendar extends JlFormControl {
   }
 
   /** Without the attribute: the form says its state before the `disabled` input has taken the attribute's change. */
-  private drawDisabled(): void {
+  protected drawDisabled(): void {
     // On the group too: its title and arrows are part of what is off.
-    setAriaFlag(this._refs.base, 'aria-disabled', this.isOff());
-    setAriaFlag(this._refs.grid, 'aria-disabled', this.isOff());
+    setAriaFlag(this._refs.base, 'aria-disabled', this.isOff(this.disabled.get()));
+    setAriaFlag(this._refs.grid, 'aria-disabled', this.isOff(this.disabled.get()));
     this.renderPage();
   }
 }

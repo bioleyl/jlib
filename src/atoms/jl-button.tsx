@@ -1,5 +1,6 @@
 import { css } from '@jadis/core';
 
+import { formDisabledState } from '../base/form-disabled';
 import { JlElement } from '../base/jl-element';
 import { oneOf } from '../lib/attributes';
 import { setAriaFlag, setOrRemove } from '../lib/dom';
@@ -82,8 +83,10 @@ export class JlButton extends JlElement {
   readonly download = this.useChange('', () => this.renderLink(), { attribute: 'download' });
 
   private readonly _internals = elementInternals(this);
-  // Kept apart from `disabled`: the browser also says it for the button's own attribute, possibly before it renders.
-  private readonly _form = { disabled: false };
+  private readonly _formDisabled = formDisabledState(
+    (draw) => this.whenRendered(draw),
+    () => this.renderDisabled()
+  );
 
   private readonly _refs = this.useRefs((ref) => ({
     button: ref('button'),
@@ -124,8 +127,7 @@ export class JlButton extends JlElement {
 
   /** Called by the browser when a `<fieldset disabled>` around the button changes: it presses and submits no more. */
   formDisabledCallback(disabled: boolean): void {
-    this._form.disabled = disabled;
-    this.whenRendered(() => this.renderDisabled());
+    this._formDisabled.setByForm(disabled);
   }
 
   onConnect(): void {
@@ -154,7 +156,7 @@ export class JlButton extends JlElement {
 
   /** Disabled by its own input, or by a `<fieldset disabled>` around it. */
   private isOff(): boolean {
-    return this.disabled.get() || this._form.disabled;
+    return this._formDisabled.isOff(this.disabled.get());
   }
 
   private renderDisabled(): void {

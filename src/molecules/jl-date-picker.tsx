@@ -109,7 +109,6 @@ export class JlDatePicker extends JlFormControl {
   private readonly _popupId = uniqueId('jl-date-picker-popup');
 
   private readonly _state = {
-    disabledByForm: false,
     opening: new AbortController(),
     /** Whether a press on the button should open: read before the press closes the calendar by light dismiss. */
     openOnPress: null as boolean | null,
@@ -222,17 +221,6 @@ export class JlDatePicker extends JlFormControl {
     this.value.set(this.getAttribute('value') ?? '');
   }
 
-  protected setDisabledByForm(disabled: boolean): void {
-    this._state.disabledByForm = disabled;
-    // A disabled field gets this call as it upgrades, before its template exists: wait for it.
-    this.whenRendered(() => this.drawDisabled());
-  }
-
-  /** Disabled by its own input, or by a `<fieldset disabled>` around it. */
-  private isOff(): boolean {
-    return this.disabled.get() || this._state.disabledByForm;
-  }
-
   private isOpen(): boolean {
     return this._refs.popup.matches(':popover-open');
   }
@@ -316,7 +304,7 @@ export class JlDatePicker extends JlFormControl {
   }
 
   private openPopup(): void {
-    if (this.isOpen() || this.isOff()) {
+    if (this.isOpen() || this.isOff(this.disabled.get())) {
       return;
     }
     this.commitText();
@@ -440,7 +428,7 @@ export class JlDatePicker extends JlFormControl {
   }
 
   private renderClear(): void {
-    const editable = !this.isOff();
+    const editable = !this.isOff(this.disabled.get());
     this._refs.clear.hidden = !(this.clearable.get() && editable && this._refs.native.value !== '');
   }
 
@@ -450,9 +438,9 @@ export class JlDatePicker extends JlFormControl {
   }
 
   /** Without the attribute: the form says its state before the `disabled` input has taken the attribute's change. */
-  private drawDisabled(): void {
-    this._refs.native.disabled = this.isOff();
-    this._refs.open.disabled = this.isOff();
+  protected drawDisabled(): void {
+    this._refs.native.disabled = this.isOff(this.disabled.get());
+    this._refs.open.disabled = this.isOff(this.disabled.get());
     this.closePopup();
     this.renderClear();
   }

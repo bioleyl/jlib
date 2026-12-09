@@ -62,12 +62,10 @@ export class JlCheckbox extends JlFormControl {
     false,
     (value) => {
       this.reflect('disabled', value);
-      this.renderDisabled();
+      this.drawDisabled();
     },
     { attribute: 'disabled' }
   );
-
-  private readonly _form = { disabled: false };
 
   private readonly _refs = this.useRefs((ref) => ({
     check: ref<JlIcon>('.check'),
@@ -126,14 +124,8 @@ export class JlCheckbox extends JlFormControl {
     this.indeterminate.set(this.hasAttribute('indeterminate'));
   }
 
-  /** The browser calls it for a disabled fieldset and for the element's own disabled attribute, even before render. */
-  protected setDisabledByForm(disabled: boolean): void {
-    this._form.disabled = disabled;
-    this.whenRendered(() => this.renderDisabled());
-  }
-
-  private renderDisabled(): void {
-    this._refs.native.disabled = this.disabled.get() || this._form.disabled;
+  protected drawDisabled(): void {
+    this._refs.native.disabled = this.isOff(this.disabled.get());
   }
 
   private commit(checked: boolean): void {

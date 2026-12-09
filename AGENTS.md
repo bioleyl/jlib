@@ -89,7 +89,8 @@ documentation site that shows and tests every component.
 - Internals come from `elementInternals(this)` (`lib/internals.ts`; `JlFormControl` has its own), never
   `this.attachInternals()`: happy-dom, which renders pages on a server, has none, and gets inert ones.
 - **Texts a component shows on its own** (a close button's hint, an aria-label, a validity message) are jlib's, in
-  `src/lib/texts.ts`: `DEFAULT_TEXTS` in English, `texts-fr.ts` and `texts-de.ts` beside it. A component writes them
+  `src/lib/texts-default.ts`: `DEFAULT_TEXTS` in English and `JL_LANGUAGES`; `texts-fr.ts` and `texts-de.ts` beside it
+  define translations from it. `src/lib/texts.ts` handles locale selection and the public text API. A component writes them
   with `jlText(key, params)` in its `protected drawTexts()`, which `JlElement` calls at every connection (template
   there, before the paint) and again when jlib's language changes; never in the template, drawn once. A text input
   that defaults to one of them defaults to `''` and shows `this.label.get() || jlText('…')`; an input holding a text
@@ -115,12 +116,12 @@ documentation site that shows and tests every component.
 - Shared enums: `TONES`, `CONTROL_SIZES`.
 - **An ARIA state is written with `setAriaFlag(element, 'aria-invalid', on)`** (`lib/dom.ts`), never
   `toggleAttribute('aria-…')`: a bare attribute (`aria-invalid=""`) is one browsers read as false.
-- **A form control is off by its own `disabled` or by a `<fieldset disabled>`**: it keeps the form's state beside
-  the input (`_state.disabledByForm`), asks one `isOff()` everywhere, and draws from two places: `renderDisabled`
-  (the input's callback: reflects, then draws) and `drawDisabled` (the form's: draws only). The browser tells the
-  form's state before the input has read the attribute's change: reflecting from there writes `disabled` back for
-  good. The e2e test "a disabled control" asks it of every control: add a new one to its list. Style with
-  `:host(:disabled)`, true in a disabled fieldset too.
+- **A form control is off by its own `disabled` or by a `<fieldset disabled>`**: `src/base/form-disabled.ts` composes
+  the form state, `isOff(ownDisabled)` and `whenRendered` scheduling. `JlFormControl` owns it; `jl-button` composes it
+  directly. Each control keeps its `disabled` `useChange` field in place (callback order matters) and implements
+  `drawDisabled` for its own DOM. The browser may call the form callback before the `disabled` attribute callback:
+  keep that state separate, and never reflect `disabled` from the form callback. The e2e test "a disabled control"
+  asks it of every control: add a new one to its list. Style with `:host(:disabled)`, true in a disabled fieldset too.
 - **A press on a row or an item the page should hear of** (`jl-table`, `jl-tree`) is a `press` event told with
   `lib/press.ts`: `PRESS_EVENTS` are the browser's events it comes as, `pressButtonOf` names the button (`main`,
   `auxiliary`, `secondary`: the `contextmenu` event, which the keyboard's menu key and a long press fire too), and
