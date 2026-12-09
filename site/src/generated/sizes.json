@@ -1,7 +1,7 @@
 {
   "all": {
-    "gzip": 125584,
-    "raw": 495809
+    "gzip": 125594,
+    "raw": 495849
   },
   "baseline": {
     "gzip": 9381,
@@ -702,12 +702,12 @@
       "level": "molecules",
       "tag": "jl-tab-strip",
       "added": {
-        "gzip": 3424,
-        "raw": 10215
+        "gzip": 3423,
+        "raw": 10201
       },
       "total": {
-        "gzip": 12805,
-        "raw": 37162
+        "gzip": 12804,
+        "raw": 37148
       }
     },
     {
@@ -793,12 +793,12 @@
       "level": "organisms",
       "tag": "jl-confirm",
       "added": {
-        "gzip": 5714,
-        "raw": 18638
+        "gzip": 5736,
+        "raw": 18692
       },
       "total": {
-        "gzip": 15095,
-        "raw": 45585
+        "gzip": 15117,
+        "raw": 45639
       }
     },
     {
@@ -806,12 +806,12 @@
       "level": "organisms",
       "tag": "jl-dialog",
       "added": {
-        "gzip": 5171,
-        "raw": 16534
+        "gzip": 5193,
+        "raw": 16588
       },
       "total": {
-        "gzip": 14552,
-        "raw": 43481
+        "gzip": 14574,
+        "raw": 43535
       }
     },
     {

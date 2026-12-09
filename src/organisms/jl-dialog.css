@@ -86,9 +86,14 @@ h2 {
      else take the dialog as its box, and stretch its scroll area too: a second scrollbar. */
   position: relative;
   flex: 1;
-  padding: 16px 24px;
+  padding: 16px 24px 4px;
   overflow: auto;
   line-height: 1.55;
+}
+
+/* A dialog without buttons ends on its body: the room under the last line is the body's own. */
+.body:has(+ footer[hidden]) {
+  padding-bottom: 24px;
 }
 
 footer {
@@ -96,7 +101,8 @@ footer {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  padding: 0 24px 20px;
+  /* Room above the buttons, outside what the body scrolls: a long body stops short of them rather than under them. */
+  padding: 12px 24px 20px;
 }
 
 @keyframes rise {

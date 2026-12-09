@@ -2,12 +2,16 @@
   display: block;
 }
 
+/* On the page's own ground: a band of another shade read as a bar apart from the page it opens. */
 nav {
-  border-bottom: 1px solid var(--jl-line);
-  background: var(--jl-surface-2);
+  background: var(--jl-surface);
 }
 
-/* One row; more tabs than fit scroll sideways rather than wrap, so the page under them never moves. */
+/*
+ * One row; more tabs than fit scroll sideways rather than wrap, so the page under them never moves. The row's bottom
+ * line is drawn inside it (an inset shadow, under the tabs), so the tab shown covers it without reaching past the
+ * row: a tab pushed one pixel below made the row taller than itself, and a classic scrollbar (Windows) showed.
+ */
 .tabs {
   display: flex;
   align-items: flex-end;
@@ -15,6 +19,8 @@ nav {
   margin: 0;
   padding: var(--jl-space-2) var(--jl-space-3) 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  box-shadow: inset 0 -1px 0 var(--jl-line);
   list-style: none;
   scrollbar-width: thin;
   contain: inline-size;
@@ -43,7 +49,6 @@ nav {
 
 /* The tab shown joins the page under it: its ground, its edges, and over the row's bottom line. */
 .tab[data-current] {
-  margin-bottom: -1px;
   border-color: var(--jl-line);
   background: var(--jl-surface);
   color: var(--jl-text);
