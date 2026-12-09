@@ -1,7 +1,7 @@
 {
   "all": {
-    "gzip": 125491,
-    "raw": 494196
+    "gzip": 126488,
+    "raw": 497806
   },
   "baseline": {
     "gzip": 9392,
@@ -936,12 +936,12 @@
       "level": "organisms",
       "tag": "jl-tree",
       "added": {
-        "gzip": 7461,
-        "raw": 22861
+        "gzip": 8496,
+        "raw": 26570
       },
       "total": {
-        "gzip": 16853,
-        "raw": 49808
+        "gzip": 17888,
+        "raw": 53517
       }
     },
     {

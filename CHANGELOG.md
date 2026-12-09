@@ -3,6 +3,27 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
+## 0.21.0 (2026-12-09)
+
+### Added
+
+- **`jl-tree` holds several items with `multiple`**: a Ctrl press (Cmd on a Mac) adds an item or takes it away, a
+  Shift press takes the items that show from `value` (the anchor) to the item, Shift with an arrow extends the range,
+  Ctrl+Space adds or takes away the focused item, and Ctrl+A takes every item that shows. **`selection`** holds the
+  ids in tree order, and the new `selection` event fires when it changes. A press with Ctrl or Shift leaves a folder
+  as it is. Without `multiple`, a tree holds one item as before.
+- **`jl-tree`'s `marked`**: the ids of the rows the page marks apart from the selection, a cut for instance, drawn
+  with a dashed outline, a faded icon and muted text.
+- **The parts of a tree row**, as fields of its item: `iconTone` colours its icon, `code` comes before the label in
+  monospace, `secondary` after it (a date, a path), giving way first when the row is narrow; `badge` stays at the end.
+- **`jl-tree`'s `focused`**: the item holding the Tab stop, which a page sets to move it there; the `focused` event
+  tells when the focus moves to another item.
+
+### Changed
+
+- **`jl-tree`'s `select` fires for a plain press only**, an item chosen alone; a Ctrl or Shift press in a `multiple`
+  tree fires `selection` instead. A press on a link still fires none.
+
 ## 0.20.1 (2026-12-09)
 
 ### Fixed

@@ -231,9 +231,15 @@ tree.loader = async (parent, offset) => fetchLevel(parent, offset, this.killSign
 ```
 
 - `items` for a tree held whole; `loader` for a large one, loaded a level and a page at a time (`lazy` folders, a row
-  that loads the next page). `badge` gives a folder its count.
-- `value` is the selected item; `select` fires for items without `href`; `reveal(path)` opens the folders down to an
-  item and selects it; `reload()` loads the roots again.
+  that loads the next page). A row's parts are fields of its item: `icon` and `iconTone`, `code` (monospace, before
+  the label), `secondary` (a date, a path, after it), `badge` (the count at its end).
+- `value` is the selected item; `select` fires for a plain press on an item without `href`; `reveal(path)` opens the
+  folders down to an item and selects it; `reload()` loads the roots again.
+- `multiple` lets people hold several items (Ctrl/Cmd adds or removes, Shift takes the range from `value`, Ctrl+A
+  every item that shows): read `selection` (ids in tree order) and listen to `selection`, not `select`, which only a
+  plain press fires.
+- `marked` (ids) shows the page's own mark on rows, apart from the selection: a cut waiting for its paste. `focused`
+  names the item holding the Tab stop (set it to move it), and the `focused` event tells when the focus moves.
 - `press` fires before the tree acts on a press on an item: `{ id, item, button, event }`, as on a table's row, with
   Enter and Space as the main button too. Cancel the event to refuse it: the item is not selected, its folder stays
   as it is, a link is not followed, and for the secondary button the browser's menu stays away, for a `JlMenu` opened
