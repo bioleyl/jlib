@@ -3,6 +3,25 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
+## 0.21.1 (2026-12-19)
+
+### Fixed
+
+- **A disabled option of `jl-radio-group` can no longer be chosen** with Space after a press on it, nor any option of
+  a disabled group.
+- **A toast waiting behind newer ones keeps its time**: its countdown stops until it shows, where it could close
+  unseen.
+- **`jl-tag-input` keeps the tags past its `max` in the field** as text, and says them to screen readers, where a
+  pasted list lost them.
+- **`jl-file-drop` takes no file chosen after it was disabled**, its browser picker still open.
+- **`jl-command-palette` fires no `search` once closed** or taken out of the page, and **a combobox with a `debounce`
+  no `input`** for a text Escape or a form's reset put away.
+- **`jl-tree` leaves the keys held with Alt, Ctrl or Cmd to the page** (Alt+Up to move a row, say), where it moved the
+  focus. Ctrl+A, and Ctrl with Space or Enter, still select in a `multiple` tree
+  ([#23](https://github.com/bioleyl/jlib/issues/23)).
+- **`download()` follows the `signal` of its `init`**, which cancels it as its Cancel does; a time limit
+  (`AbortSignal.timeout`) that runs out shows as a failure.
+
 ## 0.21.0 (2026-12-09)
 
 ### Added
