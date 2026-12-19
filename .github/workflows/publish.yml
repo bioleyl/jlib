@@ -62,10 +62,16 @@ jobs:
         env:
           SPEC: ${{ steps.package.outputs.name }}@${{ steps.package.outputs.version }}
         run: |
-          if npm view "$SPEC" version > /dev/null 2>&1; then
+          # Only npm's "not found" says no: a network or registry error stops the run.
+          errors="$RUNNER_TEMP/npm-view-errors.log"
+          if npm view "$SPEC" version > /dev/null 2> "$errors"; then
             echo "published=true" >> "$GITHUB_OUTPUT"
-          else
+          elif grep -q 'E404' "$errors"; then
             echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            cat "$errors"
+            echo "::error title=npm view failed::Could not tell whether $SPEC is on npm already."
+            exit 1
           fi
 
       - name: Check

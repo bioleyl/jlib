@@ -189,9 +189,10 @@ export const childClasses = (html: string): string[] =>
 const MAX_LITERAL_LINE = 100;
 const PLAIN_KEY = /^[A-Za-z_$][\w$]*$/;
 
-const keyOf = (key: string): string => (PLAIN_KEY.test(key) ? key : `'${key}'`);
+const keyOf = (key: string): string => (PLAIN_KEY.test(key) ? key : stringOf(key));
 
-const stringOf = (text: string): string => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
+const stringOf = (text: string): string =>
+  `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n')}'`;
 
 /** The entries worth writing: `undefined` ones are left out, as JSON leaves them out. */
 const entriesOf = (value: object): [string, unknown][] =>

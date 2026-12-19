@@ -128,6 +128,10 @@ describe('constSnippet', () => {
     );
   });
 
+  it('escapes the keys that need quotes, and line breaks', () => {
+    expect(constSnippet('labels', { "it's": 'a\nb' })).toBe("const labels = { 'it\\'s': 'a\\nb' };");
+  });
+
   it('puts the entries of long data on their own lines, at every depth, and leaves undefined out', () => {
     const nodes = [
       { id: 'sent', label: 'Expense sent', position: { x: 0, y: 0 }, start: true },

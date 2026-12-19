@@ -7,12 +7,13 @@ import { gzipSync } from 'node:zlib';
 
 import { rolldown } from 'rolldown';
 
+import { COMPONENT_PATTERN } from './component-pattern.mjs';
+
 const ROOT = join(import.meta.dirname, '..');
 const DIST_INDEX = join(ROOT, 'dist', 'index.js');
 const OUTPUT = join(ROOT, 'site', 'src', 'generated', 'sizes.json');
 const ENTRY_ID = '\0size-entry';
-// A class can take type parameters: `export class JlTable<Row extends object = TableRow> extends JlElement {`.
-const COMPONENT_PATTERN = /export class (\w+)(?:<[^{]*>)? extends \w+ \{\s+static readonly selector = '([\w-]+)'/g;
+const DOCUMENTED = join(ROOT, 'site', 'src', 'generated', 'components.json');
 
 if (!existsSync(DIST_INDEX)) {
   console.error('dist/index.js is missing: run npm run build:lib first.');
@@ -59,6 +60,12 @@ const usage = (names) =>
   `import { ${names.join(', ')} } from '@syware/jlib';\nconsole.log(${names.join(', ')});\n`;
 
 const list = components();
+const found = new Set(list.map((component) => component.tag));
+const missing = JSON.parse(readFileSync(DOCUMENTED, 'utf8')).filter((component) => !found.has(component.tag));
+if (missing.length > 0) {
+  console.error(`No component found in src/ for ${missing.map((component) => component.tag).join(', ')}.`);
+  process.exit(1);
+}
 const baseline = await measure(usage(['JlElement']));
 const all = await measure(
   `import '@syware/jlib/all';\n`.replace('@syware/jlib/all', join(ROOT, 'dist', 'all.js'))
