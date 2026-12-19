@@ -48,7 +48,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `value` (attribute `value`): `string[]`, default `[]`. The tags, in order.
 - `placeholder` (attribute `placeholder`): `string`, default `''`. Shown while there is no tag.
 - `suggestions` (attribute `suggestions`): `string[]`, default `[]`. Tags offered in a list while people type.
-- `max` (attribute `max`): `number`, default `0`. The most tags it takes; 0 for no limit.
+- `max` (attribute `max`): `number`, default `0`. The most tags it takes; 0 for no limit. What there is no room for stays in the field as text.
 - `size` (attribute `size`): `'sm' | 'md' | 'lg'`, default `'md'`. The height of a line of chips.
 - `name` (attribute `name`): `string`, default `''`. The field's name in the form's data: each tag is an entry under it.
 - `label` (attribute `label`): `string`, default `''`. The accessible name, when no visible label names the field.

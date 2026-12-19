@@ -256,6 +256,7 @@ export abstract class JlComboboxBase<Value extends string | string[]> extends Jl
   }
 
   protected resetValue(): void {
+    this.cancelInput();
     this._state.query = '';
     this.value.set(this.parseValue(this.getAttribute('value')));
   }
@@ -416,7 +417,7 @@ export abstract class JlComboboxBase<Value extends string | string[]> extends Jl
     this._state.typing = window.setTimeout(() => this.events.emit('input', text), delay);
   }
 
-  /** A choice made before the typing paused: the text it would have told is gone. */
+  /** A choice made, or the text put away, before the typing paused: the text it would have told is gone. */
   private cancelInput(): void {
     window.clearTimeout(this._state.typing);
   }
@@ -494,6 +495,7 @@ export abstract class JlComboboxBase<Value extends string | string[]> extends Jl
     if (this._state.query === '') {
       return false;
     }
+    this.cancelInput();
     this._state.query = '';
     this.renderValue();
     return true;

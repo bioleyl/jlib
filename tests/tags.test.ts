@@ -17,19 +17,24 @@ describe('splitTags', () => {
 
 describe('addTags', () => {
   it('adds new tags at the end', () => {
-    expect(addTags(['a'], ['b', 'c'], 0)).toEqual({ duplicates: [], tags: ['a', 'b', 'c'] });
+    expect(addTags(['a'], ['b', 'c'], 0)).toEqual({ duplicates: [], refused: [], tags: ['a', 'b', 'c'] });
   });
 
   it('refuses duplicates whatever their case, and says which', () => {
     expect(addTags(['Design'], ['design', 'ops', 'OPS'], 0)).toEqual({
       duplicates: ['design', 'OPS'],
+      refused: [],
       tags: ['Design', 'ops'],
     });
     expect(hasTag(['Design'], 'DESIGN')).toBe(true);
   });
 
-  it('stops at the maximum', () => {
-    expect(addTags(['a', 'b'], ['c', 'd'], 3).tags).toEqual(['a', 'b', 'c']);
+  it('stops at the maximum, and says what it refused', () => {
+    expect(addTags(['a', 'b'], ['c', 'd', 'A'], 3)).toEqual({
+      duplicates: ['A'],
+      refused: ['d'],
+      tags: ['a', 'b', 'c'],
+    });
     expect(addTags(['a', 'b', 'c'], ['d'], 3).tags).toEqual(['a', 'b', 'c']);
   });
 

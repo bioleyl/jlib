@@ -163,7 +163,7 @@ In a form, each tag is its own entry under the field's name, like checkboxes sha
       attribute: 'max',
       control: { kind: 'number', min: 0 },
       default: '0',
-      description: 'The most tags it takes; 0 for no limit.',
+      description: 'The most tags it takes; 0 for no limit. What there is no room for stays in the field as text.',
       name: 'max',
       type: 'number',
     },

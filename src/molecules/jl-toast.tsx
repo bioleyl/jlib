@@ -121,7 +121,7 @@ export class JlToast extends JlElement {
   });
 
   private readonly _timer = { animation: null as Animation | null, entered: false };
-  private readonly _hold = { focus: false, pointer: false };
+  private readonly _hold = { focus: false, pointer: false, waiting: false };
 
   private readonly _refs = this.useRefs((ref) => ({
     action: ref<JlButton>('.action'),
@@ -167,6 +167,11 @@ export class JlToast extends JlElement {
       this.enter();
       this.startTimer();
     });
+  }
+
+  /** Holds the countdown while the toast waits, hidden, behind newer ones: its toaster says so. */
+  waitInStack(waiting: boolean): void {
+    this.hold('waiting', waiting);
   }
 
   templateHtml(): Node {
@@ -277,7 +282,7 @@ export class JlToast extends JlElement {
     if (animation === null) {
       return;
     }
-    const held = this._hold.pointer || this._hold.focus;
+    const held = this._hold.pointer || this._hold.focus || this._hold.waiting;
     this.reflect('paused', held);
     if (held) {
       animation.pause();
@@ -286,7 +291,7 @@ export class JlToast extends JlElement {
     animation.play();
   }
 
-  private hold(reason: 'pointer' | 'focus', on: boolean): void {
+  private hold(reason: 'pointer' | 'focus' | 'waiting', on: boolean): void {
     this._hold[reason] = on;
     this.resumeTimer();
   }

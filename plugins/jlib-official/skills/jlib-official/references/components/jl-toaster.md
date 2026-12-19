@@ -48,7 +48,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 
 - `notify(options: ToastOptions): ToastHandle`: Shows a toast in this toaster: 5 seconds and a close button unless the options say otherwise.
 - `toast(options: ToastOptions): { update(changes: ToastOptions): void; dismiss(): void }`: A function, not a method: shows a toast in the page's toaster, made on first use. Options: heading, text, tone, icon, duration, closable, actionLabel, onAction, working, progress. The handle's update() changes them while it shows.
-- `download(url: string, options?: DownloadOptions): Promise<DownloadResult>`: A function: downloads a file with its progress in a toast, and saves it under the name the server gives. Options: title, fileName, init (the request), texts (preparing, received, receivedOf, saved, failed, cancel, with {time}, {received}, {total}, {name}, {size} and {error}). Says how it ended.
+- `download(url: string, options?: DownloadOptions): Promise<DownloadResult>`: A function: downloads a file with its progress in a toast, and saves it under the name the server gives. Options: title, fileName, init (the request; its signal cancels the download too), texts (preparing, received, receivedOf, saved, failed, cancel, with {time}, {received}, {total}, {name}, {size} and {error}). Says how it ended.
 - `downloadTexts(): DownloadTexts`: A function: the texts download() says unless its options give others, in jlib's language (jlTexts), their placeholders left to fill.
 
 ## Styling

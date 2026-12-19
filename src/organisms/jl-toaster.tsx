@@ -228,7 +228,9 @@ export class JlToaster extends JlElement {
     const toasts = this.toasts();
     const hiddenCount = Math.max(0, toasts.length - this.max.get());
     for (const [index, toast] of toasts.entries()) {
-      toast.toggleAttribute(STACKED, index < hiddenCount);
+      const waiting = index < hiddenCount;
+      toast.toggleAttribute(STACKED, waiting);
+      toast.waitInStack(waiting);
       this.watch(toast);
     }
     this.renderOpen(toasts.length > 0);
@@ -326,6 +328,8 @@ function receiving(received: number, total: number, texts: DownloadTexts): Toast
   };
 }
 
+const isTimeout = (reason: unknown): boolean => reason instanceof DOMException && reason.name === 'TimeoutError';
+
 async function failureOf(response: Response): Promise<Error> {
   const body: unknown = await response.json().catch(() => null);
   return new Error(answerError(body, response.status));
@@ -339,6 +343,9 @@ async function failureOf(response: Response): Promise<Error> {
 export async function download(url: string, options: DownloadOptions = {}): Promise<DownloadResult> {
   const texts = { ...downloadTexts(), ...options.texts };
   const controller = new AbortController();
+  // The page's own signal stops the download too.
+  const signals = [controller.signal, options.init?.signal].filter((signal) => signal instanceof AbortSignal);
+  const signal = AbortSignal.any(signals);
   const started = performance.now();
   const preparingText = (): string =>
     fillText(texts.preparing, { time: formatDuration(performance.now() - started) });
@@ -355,7 +362,7 @@ export async function download(url: string, options: DownloadOptions = {}): Prom
   });
   const preparing = window.setInterval(() => handle.update({ text: preparingText() }), PREPARING_TICK_MS);
   try {
-    const response = await fetch(url, { ...options.init, signal: controller.signal });
+    const response = await fetch(url, { ...options.init, signal });
     window.clearInterval(preparing);
     if (!response.ok) {
       throw await failureOf(response);
@@ -383,7 +390,8 @@ export async function download(url: string, options: DownloadOptions = {}): Prom
     return { name, outcome: 'saved', size: blob.size };
   } catch (error) {
     window.clearInterval(preparing);
-    if (controller.signal.aborted) {
+    // A time limit that ran out (`AbortSignal.timeout`) is a failure to show, not somebody's choice.
+    if (signal.aborted && !isTimeout(signal.reason)) {
       handle.dismiss();
       return { outcome: 'canceled' };
     }

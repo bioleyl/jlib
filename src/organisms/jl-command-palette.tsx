@@ -214,6 +214,7 @@ export class JlCommandPalette<Id extends string = string> extends JlElement {
   /** A palette taken out of the page while it shows is no longer the modal on top. */
   onDisconnect(): void {
     modalClosed(this._refs.dialog);
+    window.clearTimeout(this._state.timer);
   }
 
   private toggleOnHotkey(event: KeyboardEvent): void {
@@ -288,7 +289,12 @@ export class JlCommandPalette<Id extends string = string> extends JlElement {
 
   private scheduleSearch(): void {
     window.clearTimeout(this._state.timer);
-    this._state.timer = window.setTimeout(() => this.search(this._refs.input.value), this.debounce.get());
+    this._state.timer = window.setTimeout(() => {
+      // Closed before the typing paused: nobody waits for these commands any more.
+      if (this._refs.dialog.open) {
+        this.search(this._refs.input.value);
+      }
+    }, this.debounce.get());
   }
 
   private search(query: string): void {

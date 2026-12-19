@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // jl-combobox as an app's tests meet it, in jsdom: options the page finds, and while they load.
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { JlCombobox } from '../src/molecules/jl-combobox';
 import {
@@ -20,6 +20,13 @@ import { fillBrowserGaps, settle } from './support/jsdom';
 
 const DEBOUNCE_MS = 30;
 
+/** Does what settles on timers while these are faked: only the time it takes passes, not the debounce. */
+async function onFakeTime(act: () => Promise<void>): Promise<void> {
+  const done = act();
+  await vi.advanceTimersByTimeAsync(1);
+  await done;
+}
+
 async function mountCombobox(setup: (combobox: JlCombobox) => void): Promise<JlCombobox> {
   const combobox = new JlCombobox();
   combobox.label.set('City');
@@ -33,6 +40,7 @@ describe('jl-combobox, options the page finds', () => {
   beforeAll(fillBrowserGaps);
 
   afterEach(() => {
+    vi.useRealTimers();
     document.body.replaceChildren();
   });
 
@@ -125,11 +133,12 @@ describe('jl-combobox, options the page finds', () => {
     const heard: string[] = [];
     combobox.events.register('input', (text) => heard.push(text));
 
-    await type(combobox, 'z');
-    await type(combobox, 'zu');
-    await type(combobox, 'zur');
+    vi.useFakeTimers();
+    await onFakeTime(() => type(combobox, 'z'));
+    await onFakeTime(() => type(combobox, 'zu'));
+    await onFakeTime(() => type(combobox, 'zur'));
     expect(heard).toEqual([]);
-    await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_MS * 2));
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
     expect(heard).toEqual(['zur']);
   });
 
@@ -141,9 +150,10 @@ describe('jl-combobox, options the page finds', () => {
     const heard: string[] = [];
     combobox.events.register('input', (text) => heard.push(text));
 
-    await type(combobox, 'ber');
-    await press(combobox, 'Enter');
-    await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_MS * 2));
+    vi.useFakeTimers();
+    await onFakeTime(() => type(combobox, 'ber'));
+    await onFakeTime(() => press(combobox, 'Enter'));
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
     expect(combobox.value.get()).toBe('be');
     expect(heard).toEqual([]);
   });

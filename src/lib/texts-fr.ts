@@ -86,6 +86,7 @@ export default defineTranslations(DEFAULT_TEXTS, {
   node: 'nœud',
   noRating: 'Aucune note',
   noResults: 'Aucun résultat',
+  noRoomNamed: 'Pas de place pour {names}',
   notifications: 'Notifications',
   oneResult: '1 résultat',
   onThisPage: 'Sur cette page',

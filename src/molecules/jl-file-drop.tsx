@@ -243,7 +243,10 @@ export class JlFileDrop extends JlFormControl {
 
   private onPicked(): void {
     const picker = this._refs.picker;
-    this.take([...(picker.files ?? [])]);
+    // The browser's picker may still be open when the control is disabled.
+    if (!this.isOff(this.disabled.get())) {
+      this.take([...(picker.files ?? [])]);
+    }
     // Emptied, so that picking the same file again is still a change.
     picker.value = '';
   }

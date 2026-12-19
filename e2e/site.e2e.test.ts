@@ -912,7 +912,7 @@ describe('the tree', () => {
       await wait(50);
       tree.toggle('r1', true);
       await wait(50);
-      const errorShown = levelEnd('r1')?.querySelector('.retry') !== null;
+      const errorShown = levelEnd('r1')?.querySelector('.retry') instanceof HTMLElement;
       // The error's row loads the page again, then the next, which comes empty.
       levelEnd('r1')?.click();
       await wait(50);
@@ -1557,7 +1557,7 @@ describe('atoms, drawn once', () => {
       document.body.append(link);
       await wait(50);
       const icon = link.shadowRoot?.querySelector('jl-icon');
-      const drawn = () => icon?.shadowRoot?.querySelector('svg') !== null;
+      const drawn = () => Boolean(icon?.shadowRoot?.querySelector('svg'));
       const plain = drawn();
       link.external.set(true);
       await wait(0);
@@ -1790,8 +1790,8 @@ describe('atoms, drawn once', () => {
     const result = await page.evaluate(async () => {
       const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
       const drawn = (element: Element) =>
-        [...(element.shadowRoot?.querySelectorAll('jl-icon') ?? [])].filter(
-          (icon) => icon.shadowRoot?.querySelector('svg') !== null
+        [...(element.shadowRoot?.querySelectorAll('jl-icon') ?? [])].filter((icon) =>
+          icon.shadowRoot?.querySelector('svg')
         ).length;
       const named = document.createElement('jl-avatar') as JlAvatar;
       named.setAttribute('name', 'Ada Lovelace');
@@ -1806,8 +1806,8 @@ describe('atoms, drawn once', () => {
     const chips = await (await open('/components/chip')).evaluate(async () => {
       const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
       const drawn = (element: Element) =>
-        [...(element.shadowRoot?.querySelectorAll('jl-icon') ?? [])].filter(
-          (icon) => icon.shadowRoot?.querySelector('svg') !== null
+        [...(element.shadowRoot?.querySelectorAll('jl-icon') ?? [])].filter((icon) =>
+          icon.shadowRoot?.querySelector('svg')
         ).length;
       const chip = document.createElement('jl-chip') as JlChip;
       chip.setAttribute('label', 'Draft');
@@ -4758,10 +4758,11 @@ describe('a control with a native box, list or picker', () => {
       ([host, inner]) => {
         const types: string[] = [];
         document.querySelector('#test-area')?.addEventListener('input', (event) => types.push(event.type));
-        document
-          .querySelector(`#test-area ${host}`)
-          ?.shadowRoot?.querySelector(inner)
-          ?.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        const control = document.querySelector(`#test-area ${host}`)?.shadowRoot?.querySelector(inner);
+        if (!control) {
+          throw new Error(`${host} has no ${inner}`);
+        }
+        control.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
         return types;
       },
       [tag, native] as const
@@ -4797,6 +4798,130 @@ describe('the tab strip', () => {
       'close b',
     ]);
     expect(await strip.getByRole('button', { name: 'Second · Shop' }).getAttribute('aria-current')).toBe('page');
+    expect(state.errors).toEqual([]);
+  });
+});
+
+describe('what a disabled or closed control no longer does', () => {
+  const Options = JSON.stringify([
+    { label: 'Apple', value: 'a' },
+    { label: 'Pear', value: 'b' },
+  ]);
+  // Longer than the debounce of the controls below.
+  const DebouncePassedMs = 500;
+  /** Keeps what a component of the test area tells, by its event's name and detail. */
+  const listen = (page: Page, names: string[]): Promise<void> =>
+    page.evaluate((events) => {
+      const heard: string[] = [];
+      Object.assign(window, { heard });
+      const element = document.querySelector('#test-area > *') as JlCombobox;
+      for (const name of events) {
+        element.events.register(name as 'input', (detail) => heard.push(`${name} ${detail ?? ''}`.trim()));
+      }
+    }, names);
+  const heard = (page: Page): Promise<string[]> =>
+    page.evaluate(() => (window as unknown as { heard: string[] }).heard);
+
+  it.each([
+    ['option', '', `[{"label":"A","value":"a"},{"disabled":true,"label":"B","value":"b"}]`],
+    ['group', 'disabled', `[{"label":"A","value":"a"},{"label":"B","value":"b"}]`],
+  ])('Space chooses nothing on a radio of a disabled %s', async (_what, attribute, options) => {
+    const page = await open('/components/radio-group');
+    await mount(
+      page,
+      `<jl-radio-group ${attribute} label="Field" value="a" options='${options}'></jl-radio-group>`
+    );
+    await listen(page, ['change']);
+    // Forced: Playwright waits for an enabled element otherwise.
+    await page.locator('#test-area [role="radio"]').nth(1).click({ force: true });
+    await page.keyboard.press('Space');
+    expect(await heard(page)).toEqual([]);
+    expect(state.errors).toEqual([]);
+  });
+
+  it('a file chosen once the control is disabled is not taken', async () => {
+    const page = await open('/components/file-drop');
+    await mount(page, '<jl-file-drop></jl-file-drop>');
+    await listen(page, ['change']);
+    const chooserOpened = page.waitForEvent('filechooser');
+    await page.locator('#test-area .browse').click();
+    const chooser = await chooserOpened;
+    await page.evaluate(() => (document.querySelector('#test-area > *') as JlFileDrop).disabled.set(true));
+    await chooser.setFiles({ buffer: Buffer.from('a'), mimeType: 'text/plain', name: 'a.txt' });
+    const files = await page.evaluate(() => (document.querySelector('#test-area > *') as JlFileDrop).files.length);
+    expect({ files, heard: await heard(page) }).toEqual({ files: 0, heard: [] });
+    expect(state.errors).toEqual([]);
+  });
+
+  it('a palette closed before the typing paused searches nothing', async () => {
+    const page = await open('/components/command-palette');
+    await mount(page, '<jl-command-palette hotkey="none" debounce="300"></jl-command-palette>');
+    await page.evaluate(() => (document.querySelector('#test-area > *') as JlCommandPalette).show());
+    await listen(page, ['search', 'close']);
+    await page.keyboard.type('x');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(DebouncePassedMs);
+    expect(await heard(page)).toEqual(['close']);
+    expect(state.errors).toEqual([]);
+  });
+
+  it('a combobox whose text Escape put away tells no input', async () => {
+    const page = await open('/components/combobox');
+    await mount(page, `<jl-combobox label="Field" debounce="300" options='${Options}'></jl-combobox>`);
+    await listen(page, ['input']);
+    await page.evaluate(() => (document.querySelector('#test-area > *') as JlCombobox).focus());
+    await page.keyboard.type('a');
+    // The first one closes the list, the second puts the text away.
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(DebouncePassedMs);
+    expect(await heard(page)).toEqual([]);
+    expect(state.errors).toEqual([]);
+  });
+});
+
+describe('the tag input, past its maximum', () => {
+  it.each([
+    ['["a","b"]', ['a', 'b', 'c'], 'd, e'],
+    ['["a","b","z"]', ['a', 'b', 'z'], 'c, d, e'],
+  ])('keeps in the field the pasted tags there is no room for, with %s', async (value, tags, left) => {
+    const page = await open('/components/tag-input');
+    await mount(page, `<jl-tag-input label="Field" max="3" value='${value}'></jl-tag-input>`);
+    const result = await page.evaluate(() => {
+      const field = document.querySelector('#test-area > *') as JlTagInput;
+      const native = field.shadowRoot?.querySelector('input');
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text', 'c\nd\ne');
+      native?.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+      return { left: native?.value, tags: field.value.get() };
+    });
+    expect(result).toEqual({ left, tags });
+    expect(state.errors).toEqual([]);
+  });
+});
+
+describe('a toast waiting behind newer ones', () => {
+  it('keeps its time until it shows', async () => {
+    const page = await open('/components/toaster');
+    await mount(
+      page,
+      `<jl-toaster max="1">
+        <jl-toast class="old" heading="Old" duration="300"></jl-toast>
+        <jl-toast class="new" heading="New"></jl-toast>
+      </jl-toaster>`
+    );
+    // Longer than the old one's time.
+    await page.waitForTimeout(600);
+    const waiting = await page.evaluate(() => {
+      const old = document.querySelector('#test-area .old');
+      (document.querySelector('#test-area .new') as JlToast).dismiss();
+      return old?.hasAttribute('data-stacked');
+    });
+    expect(waiting).toBe(true);
+    // It shows once the new one has left, then closes when its time is over.
+    await page.waitForFunction(() => document.querySelector('#test-area jl-toast') === null, undefined, {
+      timeout: TOAST_LEFT_MS,
+    });
     expect(state.errors).toEqual([]);
   });
 });

@@ -86,6 +86,7 @@ export default defineTranslations(DEFAULT_TEXTS, {
   node: 'Knoten',
   noRating: 'Keine Bewertung',
   noResults: 'Keine Ergebnisse',
+  noRoomNamed: 'Kein Platz für {names}',
   notifications: 'Benachrichtigungen',
   oneResult: '1 Ergebnis',
   onThisPage: 'Auf dieser Seite',

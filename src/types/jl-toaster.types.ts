@@ -52,7 +52,7 @@ export type DownloadOptions = {
   title?: string;
   /** The name to save under when the server gives none; the address's last segment otherwise. */
   fileName?: string;
-  /** The request's options: headers, credentials… */
+  /** The request's options: headers, credentials, a `signal` that cancels the download as its Cancel does… */
   init?: RequestInit;
   texts?: Partial<DownloadTexts>;
 };

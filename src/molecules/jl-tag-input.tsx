@@ -21,6 +21,8 @@ import type { ControlSize } from '../types/options.types';
 // The icons it draws itself: a page registers only the names it writes.
 registerIcons({ x: X });
 
+// Between tags written as one text.
+const TAG_JOIN = ', ';
 const REMOVE_ICON_SIZE = 12;
 const NONE = -1;
 const PLACEMENT: Placement = 'bottom-start';
@@ -235,7 +237,10 @@ export class JlTagInput extends JlFormControl {
     const native = this._refs.native;
     const before = native.value.slice(0, native.selectionStart ?? native.value.length);
     const after = native.value.slice(native.selectionEnd ?? native.value.length);
-    this.add(splitTags(`${before}${pasted}${after}`));
+    const tags = splitTags(`${before}${pasted}${after}`);
+    // In the field first: a full one keeps what was pasted.
+    native.value = tags.join(TAG_JOIN);
+    this.add(tags);
   }
 
   private onControlClick(event: MouseEvent): void {
@@ -285,18 +290,23 @@ export class JlTagInput extends JlFormControl {
     const before = this.value.get();
     const result = addTags(before, candidates, this.max.get());
     const added = result.tags.slice(before.length);
-    // When the field is full, the text stays: people see it was not taken.
+    // What there is no room for stays in the field: people see it was not taken.
     const refusedForRoom = added.length === 0 && result.duplicates.length === 0;
     if (!refusedForRoom) {
-      this._refs.native.value = '';
+      this._refs.native.value = result.refused.join(TAG_JOIN);
     }
     this.closeList();
     if (added.length > 0) {
       this.value.set(result.tags);
-      this.announce(jlText('addedNamed', { names: added.join(', ') }));
+      this.announce(this.outcomeText(added, result.refused));
       this.events.emit('change', result.tags);
     }
     this.flash(result.duplicates);
+  }
+
+  private outcomeText(added: string[], refused: string[]): string {
+    const said = jlText('addedNamed', { names: added.join(TAG_JOIN) });
+    return refused.length === 0 ? said : `${said}. ${jlText('noRoomNamed', { names: refused.join(TAG_JOIN) })}`;
   }
 
   private removeAt(index: number): void {

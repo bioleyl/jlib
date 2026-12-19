@@ -223,7 +223,7 @@ close button, unless the options say otherwise. Write a jl-toaster in the page y
     },
     {
       description:
-        'A function: downloads a file with its progress in a toast, and saves it under the name the server gives. Options: title, fileName, init (the request), texts (preparing, received, receivedOf, saved, failed, cancel, with {time}, {received}, {total}, {name}, {size} and {error}). Says how it ended.',
+        'A function: downloads a file with its progress in a toast, and saves it under the name the server gives. Options: title, fileName, init (the request; its signal cancels the download too), texts (preparing, received, receivedOf, saved, failed, cancel, with {time}, {received}, {total}, {name}, {size} and {error}). Says how it ended.',
       name: 'download',
       signature: 'download(url: string, options?: DownloadOptions): Promise<DownloadResult>',
     },

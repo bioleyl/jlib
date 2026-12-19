@@ -19,21 +19,23 @@ export const hasTag = (tags: readonly string[], tag: string): boolean =>
 
 /**
  * Adds tags to a list: blanks are dropped, a tag already there (whatever its case) is a duplicate, and nothing is
- * added past `max` tags (0: no limit). Gives the new list and the duplicates met, so the field can point at them.
+ * added past `max` tags (0: no limit). Gives the new list, the duplicates met, so the field can point at them, and the
+ * tags refused for want of room, so it can keep them.
  */
 export function addTags(
   tags: readonly string[],
   candidates: readonly string[],
   max: number
-): { tags: string[]; duplicates: string[] } {
-  const result = { duplicates: [] as string[], tags: [...tags] };
+): { tags: string[]; duplicates: string[]; refused: string[] } {
+  const result = { duplicates: [] as string[], refused: [] as string[], tags: [...tags] };
   for (const candidate of candidates.map((tag) => tag.trim()).filter((tag) => tag !== '')) {
     if (hasTag(result.tags, candidate)) {
       result.duplicates.push(candidate);
       continue;
     }
     if (max > 0 && result.tags.length >= max) {
-      break;
+      result.refused.push(candidate);
+      continue;
     }
     result.tags.push(candidate);
   }

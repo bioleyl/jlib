@@ -90,6 +90,7 @@ export const DEFAULT_TEXTS = defineTranslations({
   node: 'node',
   noRating: 'No rating',
   noResults: 'No results',
+  noRoomNamed: 'No room for {names}',
   notifications: 'Notifications',
   oneResult: '1 result',
   onThisPage: 'On this page',

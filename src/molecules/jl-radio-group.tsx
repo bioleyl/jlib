@@ -123,7 +123,7 @@ export class JlRadioGroup<Value extends string = string> extends JlFormControl {
     const list = this._refs.list;
     this.on(list, 'click', (event) => {
       const radio = (event.target as Element).closest<HTMLElement>(OPTION_SELECTOR);
-      if (radio !== null && this.isEnabled(radio)) {
+      if (radio !== null) {
         this.choose(radio);
       }
     });
@@ -162,7 +162,11 @@ export class JlRadioGroup<Value extends string = string> extends JlFormControl {
     }
   }
 
+  /** A disabled option can still hold the focus, from a press on it: no key chooses it from there. */
   private choose(radio: HTMLElement): void {
+    if (!this.isEnabled(radio)) {
+      return;
+    }
     radio.focus();
     const value = this.options.get().find((option) => option.value === radio.dataset.value)?.value;
     if (value === undefined || value === this.value.get()) {
