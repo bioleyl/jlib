@@ -16,6 +16,7 @@ import {
   childrenOf,
   isFolder,
   isSelectAll,
+  isTreeKey,
   nextSelection,
   selectionModeOf,
   treeKeyAction,
@@ -311,6 +312,9 @@ export class JlTree extends JlElement {
     if (this.multiple.get() && isSelectAll(event)) {
       event.preventDefault();
       this.selectAll();
+      return;
+    }
+    if (!isTreeKey(event, this.multiple.get())) {
       return;
     }
     const focused = this._focus.id;

@@ -111,6 +111,23 @@ export function selectionModeOf(event: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 
 export const isSelectAll = (event: Pick<KeyboardEvent, 'ctrlKey' | 'metaKey' | 'key'>): boolean =>
   (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a';
 
+const SELECTING_KEYS: ReadonlySet<string> = new Set([' ', 'Enter']);
+
+/**
+ * Whether a key is the tree's to read: the tree pattern's keys are the plain ones, or held with Shift. One held with
+ * Alt, Ctrl or Cmd is the page's, but for Ctrl (Cmd) with Space or Enter in a tree of several items, which adds or
+ * removes the focused one.
+ */
+export function isTreeKey(
+  event: Pick<KeyboardEvent, 'altKey' | 'ctrlKey' | 'key' | 'metaKey'>,
+  multiple: boolean
+): boolean {
+  if (event.altKey) {
+    return false;
+  }
+  return !(event.ctrlKey || event.metaKey) || (multiple && SELECTING_KEYS.has(event.key));
+}
+
 const withToggled = (ids: readonly string[], id: string): Set<string> =>
   new Set(ids.includes(id) ? ids.filter((held) => held !== id) : [...ids, id]);
 

@@ -86,8 +86,9 @@ own menu on a right click, or keeps an item from being chosen, cancels that even
 With multiple, the tree holds several items, in selection, in tree order: a Ctrl press (Cmd on a Mac) adds an item
 or takes it away, a Shift press takes the items that show from value (the anchor, which a plain or Ctrl press
 moves) to the item, in place of the last range, and Ctrl+A every item that shows. On the keyboard, Shift with an
-arrow extends the range and Ctrl+Space adds or takes away the focused item. A press with Ctrl or Shift leaves a
-folder as it is. selection fires when the selection changes; select only for a plain press, the item alone.
+arrow extends the range and Ctrl+Space adds or takes away the focused item. Any other key held with Alt, Ctrl or Cmd
+is left to the page. A press with Ctrl or Shift leaves a folder as it is. selection fires when the selection changes;
+select only for a plain press, the item alone.
 
 One item holds the Tab stop: focused names it, and a page sets it to move it there. The focused event tells the page
 when the focus moves to another item, with the arrows, a press or Tab.

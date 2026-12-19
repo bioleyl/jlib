@@ -44,8 +44,11 @@ const press = (root: ShadowRoot, id: string, init: MouseEventInit = {}): void =>
     ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, ...init }));
 };
 
-const key = (root: ShadowRoot, init: KeyboardEventInit): void => {
-  root.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+/** Presses a key on the focused row; whether the tree took it from the browser. */
+const key = (root: ShadowRoot, init: KeyboardEventInit): boolean => {
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+  root.activeElement?.dispatchEvent(event);
+  return event.defaultPrevented;
 };
 
 const selectedRows = (root: ShadowRoot): string[] =>
@@ -158,6 +161,21 @@ describe('jl-tree', () => {
     expect(rowOf(root, 'src').getAttribute('tabindex')).toBe('-1');
     expect(tree.selection.get()).toEqual([]);
   });
+
+  it.each(['altKey', 'ctrlKey', 'metaKey'] as const)(
+    'leaves the keys held with %s to the page',
+    async (modifier) => {
+      for (const multiple of [false, true]) {
+        const { root, tree } = await mount(multiple);
+        rowOf(root, 'atoms').focus();
+        for (const name of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+          expect(key(root, { key: name, [modifier]: true })).toBe(false);
+        }
+        expect(tree.focused.get()).toBe('atoms');
+        expect(tree.expanded.get()).toEqual(['src']);
+      }
+    }
+  );
 
   it('moves the Tab stop to the item a page sets as focused', async () => {
     const { root, tree } = await mount();
