@@ -3,7 +3,13 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
-## 0.21.1 (2026-12-19)
+## 0.21.1 (2026-12-20)
+
+### Changed
+
+- **The `@jadis/core` peer is `^1.10.1`** (was `^1.10.0`). Update Jadis with jlib:
+  `npm install @jadis/core@^1.10.1 @syware/jlib@^0.21.1`. Jadis 1.10.1 fixes `Jadis.settled()`, which could wait
+  without end in a test that went back from fake timers.
 
 ### Fixed
 
