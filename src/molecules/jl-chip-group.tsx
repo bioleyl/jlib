@@ -85,7 +85,7 @@ export class JlChipGroup<Value extends string = string> extends JlFormControl {
     false,
     (value) => {
       this.reflect('required', value);
-      setAriaFlag(this._refs.group, 'aria-required', value);
+      this.renderRequired();
       this.renderValidity();
     },
     { attribute: 'required' }
@@ -259,12 +259,18 @@ export class JlChipGroup<Value extends string = string> extends JlFormControl {
     ) as HTMLButtonElement;
   }
 
+  /** Said of radios alone: ARIA has no required group of toggle buttons. */
+  private renderRequired(): void {
+    setAriaFlag(this._refs.group, 'aria-required', this.required.get() && !this.multiple.get());
+  }
+
   /** Radios with one choice, toggle buttons with several. */
   private renderValue(): void {
     const chosen = new Set<string>(this.chosen());
     const multiple = this.multiple.get();
     const groupDisabled = this.isDisabled();
     this._refs.group.setAttribute('role', multiple ? 'group' : 'radiogroup');
+    this.renderRequired();
     setAriaFlag(this._refs.group, 'aria-disabled', groupDisabled);
     for (const chip of this.chips()) {
       const selected = chosen.has(chip.dataset.value ?? '');
