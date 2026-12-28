@@ -32,6 +32,7 @@ of [SKILL.md](../SKILL.md#rules).
 23. `?raw` styles
 24. Tests that read the shadow DOM, or do not wait
 25. A list changed in place and given again
+26. Focus and descriptions wired by hand
 
 ## 1. The tag form in JSX
 
@@ -495,6 +496,7 @@ expect(page.shadowRoot?.querySelector<JlTable<Order>>('jl-table')?.rows.get()).t
 See [testing.md](testing.md).
 
 ## 25. A list changed in place and given again
+26. Focus and descriptions wired by hand
 
 Rule: **Inputs are fields, outputs are events.**
 
@@ -513,3 +515,28 @@ steps.items.set([...steps.items.get(), { label: 'Shipped' }]);
 A component draws its list once and compares the array it is given with the one it drew. `JlSelect`, `JlSegmented`,
 `JlChipGroup`, `JlSteps`, `JlTimeline`, `JlMenu`, `JlBreadcrumb`, `JlAvatarGroup`, `JlSlider` (its `marks`) and
 `JlSideNav` (its `sections`) draw nothing for the same object.
+
+## 26. Focus and descriptions wired by hand
+
+Rule: **Forms are forms.**
+
+```tsx
+// Bad: the dialog already does the first; an id cannot reach into a control's shadow root for the second
+this._refs.dialog.show();
+requestAnimationFrame(() => this._refs.name.focus());
+
+<JlInput name="email" aria-describedby="email-help" />
+<p id="email-help">We only write about orders.</p>
+```
+
+```tsx
+// Good: the dialog opens on its first control, or on the one marked autofocus; the field describes its control
+this._refs.dialog.show();
+
+<JlField label="Email" hint="We only write about orders.">
+  <JlInput name="email" />
+</JlField>
+```
+
+`JlField`'s `error` marks its control invalid and is said with it, for a checkbox, a switch or a group of choices as
+for a text field: set no `invalid` beside it.

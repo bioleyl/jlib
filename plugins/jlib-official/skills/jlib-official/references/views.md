@@ -280,4 +280,6 @@ OrderTotal.register();
 - Don't name an input or a method like an `HTMLElement` member: `title`, `hidden`, `role`, `remove`, `click`,
   `translate`, `focus`.
 - A control that a form submits extends `JlFormControl`, which is form-associated: look at `jl-switch` or
-  `jl-input` in jlib's source before writing one, and ask whether a jl-* control would do.
+  `jl-input` in jlib's source before writing one, and ask whether a jl-* control would do. `JlField` gives it its
+  `label`, `invalid` and description when it has those inputs; the description goes on its `.native` element, or on the
+  one `describedElement()` returns.

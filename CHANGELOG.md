@@ -3,6 +3,50 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
+## Unreleased
+
+### Added
+
+- **`invalid` on `jl-checkbox`, `jl-switch`, `jl-radio-group`, `jl-chip-group`, `jl-segmented`, `jl-slider` and
+  `jl-input-list`**: the danger colour, and `aria-invalid` for screen readers. An `error` on a `jl-field` around one of
+  them now draws the control as invalid too, where only its text showed.
+- **`describe(text)` on every form control**: what screen readers say of it besides its name. `jl-field` calls it.
+- **`--jl-focus-ring-inset`, `--jl-focus-halo` and `--jl-focus-halo-danger`**: the focus ring drawn inside an edge, and
+  the halo of a focused text field, valid or not.
+- **`--jl-font-2xs`** (11px), the size of the capitals over a group, keycaps and counts, and
+  **`--jl-disabled-opacity`** (0.5), the fade of what cannot be used.
+- **`--jl-line-control`**, the edge of what people fill in or tick, and **`--jl-placeholder`** with
+  **`--jl-placeholder-weight`**, what an empty field says.
+- **`json` in `jl-code-block`'s languages.**
+
+### Changed
+
+- **The focus ring is a solid line in the brand's blue**, 2px wide and 1px off what it surrounds: 3.8:1 on white and
+  6.1:1 on dark, where the 3px halo had 1.6:1 and 1.8:1. An app that drew its own text field's frame with
+  `--jl-focus-ring` takes `--jl-focus-halo` for the same look as before.
+- **`jl-dialog` and `jl-drawer` open with the focus on their content**: the control marked `autofocus` (a `jl-*` one
+  too), or the first of the body, or, when none is in view, the first of the footer. It went to the close button,
+  which Enter then pressed. A page that sets the focus itself after `show()` still decides.
+- **Fields, checkboxes, radios and switches have a darker edge**: 3.2:1 on white and 3.3:1 on dark, where it had 1.4:1 and
+  1.7:1 and an empty checkbox hardly showed. An app that changed `--jl-line-strong` for its fields changes
+  `--jl-line-control` now; buttons and chips keep `--jl-line-strong`.
+- **Placeholders are quieter**, a lighter grey, in thinner letters on white, and **a disabled control shows none**: they
+  looked like text already written.
+- **`--jl-faint` is a shade darker in the light theme** (`#848a93`): icons reach 3:1 on every ground, where they had
+  2.8:1 on the grey and blue ones.
+- **What is disabled fades the same everywhere**, to half: it went from 0.4 to 0.6 with the component.
+- **`jl-code-block` keeps its copy button in a column of its own** when it has no header, and lines cut at the edge fade
+  out: the button covered the end of a long line.
+
+### Fixed
+
+- **Screen readers say a `jl-field`'s hint or error with its control**, each time it takes the focus: the error was
+  said once as it appeared, and the hint never.
+- **A `jl-side-nav` item's `mark` without a `color` reads in the dark theme**: dark letters on the light blue (7:1), where
+  white ones had 2.7:1. A mark with a colour of its own keeps its white letters.
+- **No text under 11px**: the initials of a small `jl-avatar` (9px), the count of a `jl-tab-bar` item and the mark of a
+  `jl-side-nav` one (10px). The "…" of `jl-pagination` takes the ink of text.
+
 ## 0.21.1 (2026-12-20)
 
 ### Changed

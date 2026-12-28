@@ -19,6 +19,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import marketplace from '../.claude-plugin/marketplace.json';
 import packageJson from '../package.json';
+import components from '../site/src/generated/components.json';
 
 const ROOT = join(import.meta.dirname, '..');
 const MAIN_SKILL = 'jlib-official';
@@ -30,6 +31,8 @@ const ADDRESS = /^[a-z]+:/;
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n/;
 const HEADING = /^#{1,6} (.+)$/gm;
 const FENCE = /^```[\s\S]*?^```/gm;
+// "76 `jl-*` web components", "its 76 components": how many there are, wherever a skill says it.
+const COUNT_MENTION = /\b(\d+) (?:`jl-\*` web )?components\b/g;
 const VERSION_MENTION = /@syware\/jlib@(\d+\.\d+\.\d+[\w.-]*)/g;
 // The Agent Skills specification (agentskills.io): a lowercase name of hyphenated words, at most 64 characters.
 const SKILL_NAME_RULE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -177,6 +180,15 @@ describe.each(marketplace.plugins)('the plugin $name', (entry) => {
   it('reaches each of its references from SKILL.md', () => {
     const reached = reachedFrom(skillFile);
     expect(markdownFiles(skillFolder).filter((file) => !reached.has(normalize(file)))).toEqual([]);
+  });
+});
+
+describe('the number of components', () => {
+  it.each(['SKILL.md', 'references/api.md'])('is right in %s', (file) => {
+    const text = readFileSync(join(ROOT, 'plugins', MAIN_SKILL, 'skills', MAIN_SKILL, file), 'utf8');
+    const counts = [...text.matchAll(COUNT_MENTION)].map(([, count]) => Number(count));
+    expect(counts.length).toBeGreaterThan(0);
+    expect(new Set(counts)).toEqual(new Set([components.length]));
   });
 });
 

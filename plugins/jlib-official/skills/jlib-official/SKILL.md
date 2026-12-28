@@ -1,12 +1,12 @@
 ---
 name: jlib-official
-description: Build and change apps on jlib (`@syware/jlib`), SyWare's 76 `jl-*` web components on Jadis — the app's frame, pages, tables, forms, dialogs, load states, toasts and confirmations, theming through `--jl-*` tokens, icons, jlib's texts in French and German, tests in jsdom and server rendering. Teaches finding the right component and its whole API (a reference per component, offline), writing views with the components by class in JSX, the mistakes agents make with jlib, and a self-check to run before delivering. Load it before writing, reviewing or debugging code that imports `@syware/jlib` or writes `jl-*` tags, before starting an app on jlib, and when a page needs a component or an option it cannot find, even when the request only says a table, a form, a dialog or a page in a project that depends on jlib.
+description: Build and change apps on jlib (`@syware/jlib`), SyWare's 79 `jl-*` web components on Jadis — the app's frame, pages, tables, forms, dialogs, load states, toasts and confirmations, theming through `--jl-*` tokens, icons, jlib's texts in French and German, tests in jsdom and server rendering. Teaches finding the right component and its whole API (a reference per component, offline), writing views with the components by class in JSX, the mistakes agents make with jlib, and a self-check to run before delivering. Load it before writing, reviewing or debugging code that imports `@syware/jlib` or writes `jl-*` tags, before starting an app on jlib, and when a page needs a component or an option it cannot find, even when the request only says a table, a form, a dialog or a page in a project that depends on jlib.
 license: MIT
 ---
 
 # jlib
 
-jlib (`@syware/jlib`) is the component library of SyWare's apps, free for any app: 76 `jl-*` web components on
+jlib (`@syware/jlib`) is the component library of SyWare's apps, free for any app: 79 `jl-*` web components on
 Jadis, typed, tree-shaken, themed by `--jl-*` CSS custom properties, their own texts in English, French and German.
 An app's views are Jadis components that put jl-* components together. Never bring another UI kit, a CSS framework or
 a second component model on top of it.
@@ -178,7 +178,8 @@ Each rule has a short name; use the name when you cite it in a review.
 11. **Data comes in load states.** What loads is inside a `JlLoadState` and loaded with its `load()`; `fetch` gets
     `this.killSignal`. The outlet keeps the current page until the next one's load states have their data.
 12. **Forms are forms.** A `<form>` of `JlField`s around named controls, read with `FormData`, submitted by a
-    `JlButton type="submit"`; an error goes under its field, a page with a form guards it with `guardLeave`.
+    `JlButton type="submit"`; an error goes under its field (`error`, which marks the control and is said with it), a
+    page with a form guards it with `guardLeave`. A dialog puts the focus on its first control by itself.
 13. **Ask and answer with jlib.** `confirmDialog` before what cannot be undone, `toast` for an outcome out of view,
     an action's own `loading` while it runs. Never `alert`, `confirm` or `prompt`.
 

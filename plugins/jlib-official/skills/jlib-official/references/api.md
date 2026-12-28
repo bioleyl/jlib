@@ -1,6 +1,6 @@
 # The API beside the components
 
-What `@syware/jlib` exports besides its 76 components (each has its reference in `components/<tag>.md`). The
+What `@syware/jlib` exports besides its 79 components (each has its reference in `components/<tag>.md`). The
 installed declarations are the last word: `node_modules/@syware/jlib/dist/index.d.ts` and `dist/lib/`.
 
 ## Contents
@@ -74,7 +74,7 @@ installed declarations are the last word: `node_modules/@syware/jlib/dist/index.
 | Export | Signature | Does |
 |---|---|---|
 | `JlElement` | abstract class | The base of jlib's components: tokens adopted, `whenRendered`, `reflect`, `drawTexts` ([views.md](views.md#your-own-components-on-jlelement)) |
-| `JlFormControl` | abstract class | A form-associated `JlElement`: `name`, `internals`, reset and disabled by a fieldset |
+| `JlFormControl` | abstract class | A form-associated `JlElement`: `name`, `internals`, reset and disabled by a fieldset, `describe(text)` for what screen readers say of it besides its name (`JlField` calls it) |
 | `define` | `define(...components): void` | Registers the tags of the classes given, and keeps them in the bundle |
 | `oneOf` | `oneOf(allowed, fallback)` | An attribute parser for an enum: `useChange('md', …, { attribute: 'size', parse: oneOf(SIZES, 'md') })` |
 | `jsonOf` | `jsonOf(fallback)` | An attribute parser for a list or an object written as JSON |

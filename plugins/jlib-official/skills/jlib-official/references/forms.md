@@ -94,7 +94,10 @@ among options are a multi-combobox's.
 ```
 
 - `JlField` gives the control its label (pressing it focuses the control, and it names the control for screen
-  readers), a `hint` under it, and an `error` that replaces the hint and draws the control invalid.
+  readers), a `hint` under it, and an `error` that replaces the hint and draws the control invalid, whichever jl-*
+  control it is (but a `JlSearch`). Screen readers say the hint or the error with the control: write no `aria-describedby`.
+- A `placeholder` says what to do ("Choose a category"); an example of an answer goes in the `hint`, or it looks like one
+  already given. A disabled control shows none.
 - `required` on the field draws the asterisk; `required` on the control makes the form check it.
 - `orientation="horizontal"` puts the label beside the control, for settings.
 - A form's fields stand in a `JlStack`, which spaces them evenly; groups under `h3` headings, or in
@@ -116,6 +119,8 @@ SyWare's forms check on submit first, then as people fix what is wrong, and writ
 - `<form noValidate>` keeps the browser's bubbles away; the view checks, and writes `field.error.set('…')`.
 - An error says how to put it right: "Enter the job number, like CH-2026-0160", never "Invalid".
 - A submit with errors moves the focus to the first wrong control (`control.focus()`).
+- A form in a `JlDialog` or a `JlDrawer` opens with the focus on its first control: focus nothing yourself. Write
+  `autofocus` on another one (`attrs={{ autofocus: '' }}`) to start there.
 - A field showing an error checks again at each change, and the error goes as soon as the answer is right.
 - `form.checkValidity()` and each control's `checkValidity()` still answer for `required`, `pattern`, `min`…
 
@@ -313,5 +318,6 @@ The whole page is in [recipes.md](recipes.md#a-settings-form-that-guards-its-cha
   `JlSearch`, and `JlCombobox` or `JlTagInput` when Enter chose or added nothing (a `JlInput` fires `enter` first). In
   jlib 0.11.1 and before it did not, and apps wrote `onEnter={() => form.requestSubmit()}` on their fields: remove it
   when updating, or the form submits twice.
-- `JlField` names its control: don't give the control a `label` of its own as well.- jsdom keeps no form value for form-associated elements: test what the view reads from the controls, and the
+- `JlField` names its control: don't give the control a `label` of its own as well.
+- jsdom keeps no form value for form-associated elements: test what the view reads from the controls, and the
   submission in a browser ([testing.md](testing.md)).

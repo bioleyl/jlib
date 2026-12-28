@@ -21,17 +21,19 @@ selected or waiting for a person. A view's CSS uses these and never writes a col
 
 | Group | Tokens | For |
 |---|---|---|
-| Text | `--jl-text`, `--jl-text-2`, `--jl-muted`, `--jl-faint` | Body text; secondary text; quiet text (6:1 on white); icons and decorations only, never text |
+| Text | `--jl-text`, `--jl-text-2`, `--jl-muted`, `--jl-placeholder` (with `--jl-placeholder-weight`), `--jl-faint` | Body text; secondary text; quiet text (6:1 on white); what an empty field says; icons and decorations only (3:1), never text |
 | Surfaces | `--jl-bg`, `--jl-surface`, `--jl-surface-2`, `--jl-surface-3`, `--jl-code-bg` | The page; cards and panels; a quiet band, a hovered row; a pressed or selected fill |
-| Lines | `--jl-line`, `--jl-line-soft`, `--jl-line-strong` | Borders and dividers |
+| Lines | `--jl-line`, `--jl-line-soft`, `--jl-line-strong`, `--jl-line-control` | Borders and dividers; around buttons and chips; the edge of a field, a checkbox, a radio, a switch (3:1) |
 | Accent | `--jl-brand`, `--jl-accent`, `--jl-accent-strong`, `--jl-accent-soft`, `--jl-accent-line`, `--jl-on-accent`, `--jl-on-brand` | The logo's blue for shapes (marks, focus); the accent for what carries text (links, primary buttons, the selection); text on them |
 | Status | `--jl-ok`, `--jl-warn`, `--jl-danger`, `--jl-info`, each with `-soft`; `--jl-on-danger` | A status's text or icon, and its tinted background |
 | Shape | `--jl-radius-xs` (6px), `-sm` (8px), `--jl-radius` (10px), `-lg` (12px), `-xl` (20px), `-pill` | Corners |
 | Space | `--jl-space-1` (4px), `-2`, `-3`, `-4` (16px), `-5`, `-6` (24px), `-8`, `-10`, `-12`, `-16` (64px) | Gaps and padding, on a 4px grid |
-| Type | `--jl-font-sans`, `--jl-font-mono`; `--jl-font-xs` (12px), `-sm` (13px), `-md` (14px), `-lg` (16px), `-xl` (20px), `-2xl` (28px) | Families and sizes |
-| Controls | `--jl-control-sm` (30px), `-md` (36px), `-lg` (44px), `--jl-control-font` | Heights of buttons and fields |
+| Type | `--jl-font-sans`, `--jl-font-mono`; `--jl-font-2xs` (11px: capitals over a group, counts), `--jl-font-xs` (12px), `-sm` (13px), `-md` (14px), `-lg` (16px), `-xl` (20px), `-2xl` (28px) | Families and sizes |
+| Controls | `--jl-control-sm` (30px), `-md` (36px), `-lg` (44px), `--jl-control-font`; `--jl-disabled-opacity` | Heights of buttons and fields; the fade of what cannot be used |
 | Page widths | `--jl-page-form` (720px), `--jl-page-standard` (1120px), `--jl-page-wide` (1400px) | The widths of `jl-page` |
-| Depth | `--jl-shadow-sm`, `--jl-shadow`, `--jl-shadow-lg`, `--jl-scrim`, `--jl-focus-ring` | Only what floats (menus, dialogs, toasts) casts a shadow |
+| Depth | `--jl-shadow-sm`, `--jl-shadow`, `--jl-shadow-lg`, `--jl-scrim` | A part lifted from its track; tooltips; all that floats (menus, dialogs, toasts); what covers the page under a dialog. Nothing else casts a shadow |
+| Focus | `--jl-focus-ring`, `--jl-focus-ring-inset`, `--jl-focus-halo`, `--jl-focus-halo-danger` | The ring outside an edge, or inside where something would cut it; the halo of a text field's frame, and of an invalid one |
+| Code | `--jl-code-keyword`, `-tag`, `-attribute`, `-string`, `-number`, `-function`, `-property`, `-comment` | The colours of `JlCodeBlock` |
 | Motion | `--jl-ease`, `--jl-fast` (120ms), `--jl-slow` (240ms) | Transitions |
 
 ```css

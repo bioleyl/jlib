@@ -21,17 +21,26 @@ documentation site that shows and tests every component.
   under the header (`--line-top`), so the room around a page is the page's (`jl-page-outlet > *` in global.css). A component's page is made from
   `site/src/docs/components/<tag>.doc.ts`, loaded when the page opens (`import.meta.glob`, no registry to edit);
   the navigation, the search and the lists read `site/src/generated/components.json`, which `npm run generate`
-  writes from the doc pages, so run it after adding one or changing a name or summary. The same goes for the pattern
+  writes from the doc pages, so run it after adding one or changing a name, a summary, a `job` or its `keywords`. They
+  are sorted by **job** (what a person comes to do: `JOBS` in `docs/registry.ts`), not by atomic level: the navigation's
+  groups fold, and the list draws a picture of each (`docs/component-previews.ts`: add one for a new component). The same goes for the pattern
   pages (`patterns.json`). The design system's pages load when one opens too: the router takes classes, so
   `lazyPage()` stands for each in `router.ts`; their nav list is `docs/design-pages.ts`, apart from the data they
   draw (`docs/design.ts`). The site does not load every component: each of its modules gets a `define()` of the
   classes of the jl-* tags it writes (`scripts/define-written-tags.ts`), so a component comes with the page that
   shows it. Write a tag whole (`<jl-table`, `'jl-button'`): one put together in code (`'jl-' + name`) is not seen,
   and the e2e suite fails on the undefined tag.
+  The search (Ctrl K, `services/search.ts`) reads `site/src/generated/search.json`, made by `scripts/search-index.mjs`
+  from the titles, props and texts of the pages and loaded on the first keystroke; the navigation's filter and it share
+  `goesBy` (`lib/page-search.ts`), so a page answers to the same `keywords` in both. An address of no page, component
+  or pattern shows `lib/missing-page.tsx`, with the closest names. A page opened from another puts the focus on its
+  `h1` (`focusTitle`, `services/anchors.tsx`).
   Every `h2` and `h3` of a page gets a name and a `#` link once the page shows (`services/anchors.tsx`): a subtitle's
   name starts with its title's (`/components/table#api-events`, `/changelog#0-16-0-added`). Once a page has them, `placesBus` (same
-  module) gives its titles and subtitles in order; the shell hands them to `site-toc`, the page's outline on the right
-  from 1280px wide (hidden on a page without titles), which lights the title being read. Its reading line is where a
+  module) gives its titles and subtitles in order (not a subtitle marked `data-outline="off"`, as the changelog's);
+  the shell hands them to `site-toc`, the page's outline: on the right from 1280px wide, a bar "On this page" that opens
+  below that (its height is `--site-places`, the header's `--site-top`, both in global.css), hidden on a page without
+  titles. It lights the title being read. Its reading line is where a
   link brings a title (html's `scroll-padding-top` plus a title's `scroll-margin-top`), read from the styles: a
   followed link lights its own entry. Any link to `#<place>` is followed there, a title's `#` and the outline's alike. A title's `textContent`
   ends with that link's mark: read its first text node. An example's own headings (`.example-root`, a pattern's
@@ -100,9 +109,16 @@ documentation site that shows and tests every component.
   `translate`, `setAttribute`…). `key` is reserved by the JSX runtime.
 - `part` in JSX: `attrs={{ part: 'base' }}` (expose the main inner element as `base`).
 - Every look comes from `src/styles/tokens.css` (`--jl-*`): no literal colours in components. Flat surfaces with
-  lines; shadows only for what floats (menus, dialogs, toasts). Heights: `--jl-control-sm|md|lg`.
+  lines; shadows only for what floats (menus, dialogs, toasts). Heights: `--jl-control-sm|md|lg`. The edge of what people
+  fill in or tick is `--jl-line-control` (3:1), of what they press `--jl-line-strong`. A placeholder takes
+  `--jl-placeholder` and `--jl-placeholder-weight`, says what to do and is never an example of an answer (that is the
+  field's hint), in the docs' examples too: agents copy them.
 - Accessibility is part of the job: roles and `aria-*` on the inner elements, keyboard (arrows in lists, tabs and
   menus; Escape closes what floats; Enter/Space activate), focus rings come from `BASE_STYLES` (`:focus-visible`).
+- **Focus**: `--jl-focus-ring` (from `BASE_STYLES`) is a solid line outside the edge; use `--jl-focus-ring-inset` where
+  a scroller or a neighbour would cut it, and `--jl-focus-halo` for a text field's frame only (`--jl-focus-halo-danger`
+  when it is invalid). They are declared per theme in `tokens.css`: a token made of other tokens, declared for `:root`
+  alone, keeps the light page's colours in a dark part of it.
 - What floats goes in the top layer: `popover="auto"` (light dismiss) or `"manual"`, class `floating`, placed with
   `followAnchor(anchor, floating, placement, signal)` from `lib/floating.ts` with an `AbortController` per opening.
   Placing tells it the height it has on its side as `--room`: what may be taller than that (a popover's content, a
@@ -122,6 +138,10 @@ documentation site that shows and tests every component.
   `drawDisabled` for its own DOM. The browser may call the form callback before the `disabled` attribute callback:
   keep that state separate, and never reflect `disabled` from the form callback. The e2e test "a disabled control"
   asks it of every control: add a new one to its list. Style with `:host(:disabled)`, true in a disabled fieldset too.
+- **A form control has an `invalid` input and can be described**: `jl-field` gives it `label`, `invalid` and, through
+  `describe(text)`, its hint or error, which `describeElement` (`lib/dom.ts`) copies into the control's shadow root (an
+  id does not reach out of it). It goes on `.native`, or on what `describedElement()` returns. The e2e test "an invalid
+  control" asks it of every control: add a new one to its list. `jl-search` has no `invalid`.
 - **A press on a row or an item the page should hear of** (`jl-table`, `jl-tree`) is a `press` event told with
   `lib/press.ts`: `PRESS_EVENTS` are the browser's events it comes as, `pressButtonOf` names the button (`main`,
   `auxiliary`, `secondary`: the `contextmenu` event, which the keyboard's menu key and a long press fire too), and
@@ -130,7 +150,7 @@ documentation site that shows and tests every component.
   the component acts, and before it cancels the event itself.
 - **A modal** (a `<dialog>` shown with `showModal()`) goes through `lib/modal.ts`: `modalOpened`/`modalClosed`
   around its opening (the toaster moves into the modal on top, where its toasts can be pressed: everything outside
-  a modal is inert), `onBackdropPress` for the click outside (a selection dragged out of a field ends its click on
+  a modal is inert), `focusModal` after it (the browser would focus the close button), `onBackdropPress` for the click outside (a selection dragged out of a field ends its click on
   the dialog too), `setPersistent` to hold against Escape.
 - **A component that holds the page's values or records is typed by them**: a type parameter with the untyped form
   as default, `JlSelect<Value extends string = string>`, `JlTable<Row extends object = TableRow>`. A field of that
@@ -142,13 +162,23 @@ documentation site that shows and tests every component.
 ## Documenting a component
 
 `site/src/docs/components/jl-<name>.doc.ts` exports `doc: ComponentDoc` (see `site/src/types/docs.types.ts` and
-`jl-button.doc.ts`): summary, description, playground (starting attributes; a control per prop worth trying), every
+`jl-button.doc.ts`): summary, `job`, `keywords` (other kits' names and what people call it; plain strings, which the generator reads),
+description, playground (starting attributes; a control per prop worth trying, `{ kind: 'icon' }` for an icon), every
 prop (name, attribute, type, default as code, description), events, slots, methods, styling, and 3–6 examples. An
 example is HTML rendered in the page (helper classes `row`, `stack`, `narrow`, `muted`), plus an optional typed
 `setup(root)` and the `script` shown for it. A component typed by what it holds adds `typing`: what its type checks,
 and two snippets, `site/src/docs/typing/<tag>.code.ts` and `.jsx.tsx`, imported with `?raw`. They are files that
 TypeScript and Biome check; the page shows them without their lines ending in `// (not shown)` (a snippet's data, the
 page's own functions), and a `// @ts-expect-error` line shows what the type refuses.
+
+## The design system's pages
+
+`/design` and `/theming` say what the code does: `tests/design-tokens.test.ts` holds them to `tokens.css` (every token on
+Theming in `docs/tokens.ts`, the sizes, spaces and radii of `docs/design.ts`), the two dark blocks to each other, and the
+contrast of every ink on every ground in both themes (4.5:1 for text, 3:1 for `--jl-faint` and `--jl-brand`). What no
+test reads there, look up before writing it: the durations, the shadows, the breakpoints. A value becomes a token when
+three components use it for the same reason, not before; a new token goes in the skill's `theming.md` too. In a design
+review with the Impeccable skill, its rules for pages (a hero, an authored moment, a world of its own) do not apply here.
 
 ## UX patterns
 
@@ -292,6 +322,7 @@ there on a component alone: `mount(page, html)` puts it in the page of its own d
 - happy-dom does not bubble a native input's `input` event up to the custom element's host (Chromium does): a unit test that types in `jl-input`'s native field dispatches the event on the host, with the value as the CustomEvent `detail` (the e2e suite drives the real bubbling).
 - `followAnchor` watches the floating element with a `ResizeObserver` (`watchSizes`), so a panel whose content grows is placed again; `--room` capping fires it once more, which is the extra placement seen per opening. `jl-popover.place()` asks for a re-place by hand (a grid moving its columns is one layout step, so the observer sees no size change).
 - `jl-input-list`: `follow(values)` keeps the blank values set from outside in the rows (their origin is the index in the list given) and stores the filled ones in `values`, so `values.get()` and `origins()` always have one entry per value; the rows are redrawn only for a set from outside, told from the list's own `publish()` by a `_publishing` flag around `values.set`.
+- `vitest.config.ts` points `@syware/jlib/*` at `src/`, as the site's Vite does: a test of a site module that imports the library's helpers resolves them.
 - `tests/jl-table.test.ts`, `tests/jl-combobox.test.ts` and `tests/jl-multi-combobox.test.ts` run their components in jsdom (`// @vitest-environment jsdom`; jsdom is a dev dependency since), as an app's tests meet them, with the stand-ins for the popover API and `checkVisibility` and the `settle` of `tests/support/jsdom.ts`, and the combobox suites' readers in `tests/support/combobox.ts` (not test files: vitest collects `*.test.ts` only). Two things jsdom gets wrong there, both seen in its selector engine (`@asamuzakjp/dom-selector`): `:disabled` matches every jl-* control, whose `disabled` property is the input (an object, so truthy), so `firstFocusable` skips them all and a popover focuses its panel; and `row.querySelector(':scope > .select-cell .checkbox')` in the table's shadow root finds nothing, so a row's own checkbox never shows ticked. The test reads the header's box and the inputs instead; focus and keys are in the e2e suite.
 - A new attribute-bound input raises its component's `changes` in the render budget by one (its callback fires at connection). What only some tables use is built the first time it shows (the column chooser: `ChooserParts`, drawn by `renderColumnChooser`), so the budget's nodes stay as they were.
 - `jl-combobox` (one `string`) and `jl-multi-combobox` (a `string[]`) are two components on one abstract base, `src/base/jl-combobox-base.tsx` (its CSS beside it; `src/base` is not exported, so the base stays internal while `jl-combobox.tsx` re-exports `COMBOBOX_FILTERS`). The base holds the field, the list, the keys, `filter`/`loading`/`debounce` and the labels kept with the values; each component implements what differs (`shaped`, `parseValue`, `chooseOption`, `commitTyped`, `fieldText`, `renderFormValue`) and the multi one overrides a few hooks (`entryStart` for its chips, `onBackspace`, `onTab`, `markActive`/`drawHeld` for `aria-selected`, which says which options are held there). The user refused a mode as a type argument (`JlCombobox<true>`, then `JlCombobox<string[]>` with `multiple`): a type argument cannot make the attribute it must agree with required, since Jadis makes every JSX prop optional, so the type and the runtime could disagree. `scripts/generate-index.mjs` finds a component whose base takes type arguments (`extends JlComboboxBase<string> {`) since then.
