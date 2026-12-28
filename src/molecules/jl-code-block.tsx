@@ -11,12 +11,13 @@ import { JlCopyButton } from './jl-copy-button';
 
 import type { CodeLanguage } from '../types/highlight.types';
 
-export const CODE_LANGUAGES: readonly CodeLanguage[] = ['text', 'html', 'css', 'ts', 'bash'];
+export const CODE_LANGUAGES: readonly CodeLanguage[] = ['text', 'html', 'css', 'ts', 'json', 'bash'];
 
 const LANGUAGE_LABELS: Record<CodeLanguage, string> = {
   bash: 'Shell',
   css: 'CSS',
   html: 'HTML',
+  json: 'JSON',
   text: '',
   ts: 'TypeScript',
 };

@@ -71,6 +71,16 @@ const TS_RULES: Rule[] = [
   { kind: 'punctuation', pattern: sticky(String.raw`[{}()[\];,.:=<>+\-*/!?&|]`) },
 ];
 
+// The comments of a tsconfig.json too; a string before a colon is a key.
+const JSON_RULES: Rule[] = [
+  { kind: 'comment', pattern: sticky(String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`) },
+  { kind: 'property', pattern: sticky(String.raw`"(?:\\.|[^"\\\n])*"(?=\s*:)`) },
+  { kind: 'string', pattern: sticky(String.raw`"(?:\\.|[^"\\\n])*"`) },
+  { kind: 'keyword', pattern: sticky(String.raw`\b(?:true|false|null)\b`) },
+  { kind: 'number', pattern: sticky(String.raw`-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b`) },
+  { kind: 'punctuation', pattern: sticky(String.raw`[{}[\],:]`) },
+];
+
 const CSS_RULES: Rule[] = [
   { kind: 'comment', pattern: sticky(String.raw`\/\*[\s\S]*?\*\/`) },
   { kind: 'string', pattern: sticky(String.raw`'[^'\n]*'|"[^"\n]*"`) },
@@ -178,6 +188,7 @@ const SCANNERS: Record<CodeLanguage, (code: string) => Token[]> = {
   bash: (code) => scan(code, BASH_RULES),
   css: (code) => scan(code, CSS_RULES),
   html: scanHtml,
+  json: (code) => scan(code, JSON_RULES),
   text: (code) => [{ kind: 'plain', text: code }],
   ts: (code) => scan(code, TS_RULES),
 };

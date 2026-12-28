@@ -1,4 +1,4 @@
-export type CodeLanguage = 'html' | 'css' | 'ts' | 'bash' | 'text';
+export type CodeLanguage = 'html' | 'css' | 'ts' | 'json' | 'bash' | 'text';
 
 export type TokenKind =
   | 'plain'

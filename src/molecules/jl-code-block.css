@@ -69,10 +69,23 @@ pre {
   flex: 1;
   min-width: 0;
   margin: 0;
-  padding-right: 48px;
   overflow-x: auto;
   color: var(--jl-text);
   tab-size: 2;
+}
+
+pre:focus-visible {
+  box-shadow: var(--jl-focus-ring-inset);
+}
+
+/* Without a header, the copy button has a column of its own: over the code, it would cover the end of a line. */
+:host(:not([has-header])) .body {
+  margin-right: 44px;
+}
+
+/* A line that goes on past the edge fades out there; a line that ends has its last pixels of padding to fade. */
+:host(:not([wrap])) pre {
+  mask-image: linear-gradient(to left, transparent, #000 16px);
 }
 
 :host([line-numbers]) .gutter {

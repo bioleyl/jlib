@@ -26,6 +26,18 @@ describe('tokenize', () => {
     expect(kindsOf(tokens, 'attribute')).toEqual(['label']);
   });
 
+  it('tells keys from texts in JSON, and takes the comments of a tsconfig', () => {
+    const tokens = tokenize(
+      '{\n  // what to build\n  "strict": true,\n  "lib": ["DOM"],\n  "size": -1.5\n}',
+      'json'
+    );
+    expect(kindsOf(tokens, 'property')).toEqual(['"strict"', '"lib"', '"size"']);
+    expect(kindsOf(tokens, 'string')).toEqual(['"DOM"']);
+    expect(kindsOf(tokens, 'keyword')).toEqual(['true']);
+    expect(kindsOf(tokens, 'number')).toEqual(['-1.5']);
+    expect(kindsOf(tokens, 'comment')).toEqual(['// what to build']);
+  });
+
   it('tells tag names from attributes and values in HTML', () => {
     const tokens = tokenize('<jl-button variant="primary" disabled>Go</jl-button>', 'html');
     // Neighbouring tokens of one kind are joined: the closing tag is one span.
