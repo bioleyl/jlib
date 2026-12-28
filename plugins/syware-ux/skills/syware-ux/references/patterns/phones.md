@@ -30,7 +30,7 @@ For each role, list what it does on a phone. Those screens are drawn at 390px wi
 ## Layouts that fold
 
 - A split view becomes two pages: the list, then the item with a back link to it (`stack-below` and `pane` on `jl-split-view`).
-- A table becomes rows, each with its main values.
+- A table people only look things up in gives way to rows, each with its main values: the page draws `jl-list-item` in place of `jl-table`, which would keep its columns and scroll sideways.
 - Filters that do not fit scroll sideways in one row of chips, or go into a **Filters** dialog; the search stays in view.
 - Fields side by side stack.
 - Nothing scrolls sideways but a row of chips, or a wide table in its own frame.

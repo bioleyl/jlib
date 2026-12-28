@@ -106,7 +106,9 @@ export const pattern: PatternDoc = {
         `<jl-table label="Stock" sort-key="available" sort-direction="asc" style="width: 100%" columns='${STOCK_COLUMNS}' rows='${STOCK_ROWS}'></jl-table>`,
         'Stock levels compare across articles: a table, sorted by what is running out.'
       ),
-      text('On a phone, a table becomes rows, each with its main values. One collection keeps one form in an app.')
+      text(
+        'On a phone, `jl-table` keeps its columns and scrolls sideways in its frame. When people only look an item up there, the page shows rows instead, each with its main values: `jl-list-item` under 720px, the table above. Otherwise, one collection keeps one form in an app.'
+      )
     ),
     section(
       'The toolbar',

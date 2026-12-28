@@ -96,7 +96,8 @@ Each rule has a short name; use the name when you cite it in a review.
 ### Lists
 
 8. **The form fits the content.** A table to compare, rows to read one by one, cards to recognise. On a phone, a
-   table becomes rows.
+   table keeps its columns and scrolls sideways in its frame; where people only look an item up, the page shows
+   `JlListItem` rows instead, under 720px.
 9. **Search, filters, sort, count.** Above the list in that order: the search first and widest (its placeholder says
    what it searches), chips for the few values people switch between (with counts) or a select for a long list
    ("All employees" first), the sort, then the count under them ("12 orders", "3 of 48 articles").
@@ -125,33 +126,37 @@ Each rule has a short name; use the name when you cite it in a review.
 16. **Leaving asks.** A page with changes not saved asks before it is left (`guardLeave`); a dialog with changes asks
     before it closes; what people typed survives a failed save.
 
+17. **Placeholders ask, hints show.** A placeholder says what to do ("Choose a category", "Search orders"); an example of
+    an answer goes in the hint ("Like CH-2026-0160"), never in the field, where it looks filled in. Most fields have
+    neither.
+
 ### States and feedback
 
-17. **Never a blank page.** The header shows at once; the content shows a skeleton after 300 ms (`JlLoadState`); the
+18. **Never a blank page.** The header shows at once; the content shows a skeleton after 300 ms (`JlLoadState`); the
     page shown stays until the next one has its data (`JlPageOutlet`).
-18. **The right empty state.** Nothing yet (what will be here, and the action that makes the first one), nothing
+19. **The right empty state.** Nothing yet (what will be here, and the action that makes the first one), nothing
     matches (what found nothing, and the way back), all done (calmly). Never "Nothing here".
-19. **Errors in place.** A failed load shows in place of the content, with **Try again**; a missing thing or a page of
+20. **Errors in place.** A failed load shows in place of the content, with **Try again**; a missing thing or a page of
     another role is a state of the page, not a toast and a jump; an unreachable server is one bar, not a toast per
     request.
-20. **The result first.** The change itself answers (the row appears, the status turns **Sent**); a toast only for
+21. **The result first.** The change itself answers (the row appears, the status turns **Sent**); a toast only for
     what the page cannot show, naming it ("Order #12 sent"), one action at most.
-21. **Ask, or undo.** What can be taken back happens at once, with **Undo** in its toast. What cannot, or touches
+22. **Ask, or undo.** What can be taken back happens at once, with **Undo** in its toast. What cannot, or touches
     others, asks with `confirmDialog`: the question names the thing, the text says what happens and what is kept, the
     confirm button repeats the verb. People and things with a history are deactivated rather than deleted.
-22. **One map per kind of state.** Every status comes from the app's one map (`Record<Status, StatusLook>`), with the
+23. **One map per kind of state.** Every status comes from the app's one map (`Record<Status, StatusLook>`), with the
     shared tones: blue waits or runs, green finished well, amber needs attention, red failed, grey over or off. Roles
     and categories are grey. Recent times relative, durations in words.
 
 ### Everywhere
 
-23. **Search from anywhere.** `Ctrl K` and the search button open the command palette: what waits for you, the
+24. **Search from anywhere.** `Ctrl K` and the search button open the command palette: what waits for you, the
     things of the app (the server's results), the pages, the actions ("New order…").
-24. **Phones are a target.** Every page checked at 390px in both themes; a phone task's main action in a bar along
+25. **Phones are a target.** Every page checked at 390px in both themes; a phone task's main action in a bar along
     the bottom; 44px controls; nothing needs a hover; each field asks for its keyboard.
-25. **Keyboard and screen readers.** Everything works with the keyboard; Escape closes what floats; icon buttons have a
+26. **Keyboard and screen readers.** Everything works with the keyboard; Escape closes what floats; icon buttons have a
     hint; the focus shows.
-26. **My account is not Settings.** **My account**: the person (name, role, language, appearance, password, **Sign
+27. **My account is not Settings.** **My account**: the person (name, role, language, appearance, password, **Sign
     out**, not red). **Settings**: the company, for administrators. Appearance and language apply at once and are
     remembered on the device.
 
@@ -193,8 +198,8 @@ stays.
 3. **Lists**: the right form (table, rows, cards); search, filters, sort and count in that order; rows that are links;
    row actions as icon buttons with hints, never only on hover; **Show more** on long lists; live lists that update
    by themselves?
-4. **Forms**: one way to save; errors under their fields, precise, from the first submit on; leaving with changes
-   asks first?
+4. **Forms**: one way to save; errors under their fields, precise, from the first submit on; examples in the hints,
+   not in the fields; leaving with changes asks first?
 5. **States and feedback**: a skeleton while loading, never a blank page; the pages through a `JlPageOutlet`; the
    right empty state with its action; a failed load in place with **Try again**; every action showing its result;
    what cannot be undone asking, what can offering **Undo**?

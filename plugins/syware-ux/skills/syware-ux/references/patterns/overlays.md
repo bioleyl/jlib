@@ -23,6 +23,7 @@ not jlib's: a view writes the same components by class in JSX.
 
 - The heading names the task: "New user", "Edit Rita Keller".
 - It fits on one screen: one column, a few fields. A dialog that scrolls wants to be a page.
+- It opens with the focus on its first field, ready to type; a text to read, on its first button.
 - Its actions in its footer, on the right: **Cancel**, then the primary at the end. A dialog that changes anything has its Cancel.
 - Escape, its close button and a click outside close it; with changes, it asks first.
 - Its errors in a `jl-alert` above the footer. Once saved, it closes and the page shows the result.

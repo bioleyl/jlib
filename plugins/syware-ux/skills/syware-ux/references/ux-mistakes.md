@@ -29,6 +29,7 @@ the header. Each entry shows the habit, what it costs people, and what the patte
 20. A dialog that scrolls, a dialog over a dialog, a form in a popover
 21. A page made for a computer only
 22. One page called Settings for everything
+23. An example as a placeholder
 
 ## 1. A frame of the app's own
 
@@ -214,7 +215,8 @@ Rule: **Phones are a target.**
 
 A table that scrolls the whole page sideways, actions in a hover menu, 28px buttons, the main action at the top of a
 long page. Every page is checked at 390px in both themes; a phone task has its main action in a bar along the bottom;
-controls are 44px; a table becomes rows; filters scroll in one row of chips.
+controls are 44px; a wide table scrolls in its own frame, or gives way to `JlListItem` rows where people only look an
+item up (the page draws them: `JlTable` does not turn into rows); filters scroll in one row of chips.
 
 ## 22. One page called Settings for everything
 
@@ -223,3 +225,11 @@ Rule: **My account is not Settings.**
 The person's password next to the company's AI models: people look for their own settings, administrators for the
 company's. **My account** holds the person (name, role, language, appearance, password, **Sign out**); **Settings**
 holds the company, for administrators. **Sign out** is not red and asks nothing.
+
+## 23. An example as a placeholder
+
+Rule: **Placeholders ask, hints show.**
+
+`placeholder="Ada Lovelace"`, `placeholder="CH-2026-0160"`: people take the field for filled in and go past it, and
+the example is gone once they type. The example goes in the field's `hint` ("Like CH-2026-0160"), where it stays. A
+placeholder, when there is one, says what to do: "Choose a category", "Search orders", "Add a city".

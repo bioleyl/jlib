@@ -62,6 +62,25 @@ export const pattern: PatternDoc = {
       )
     ),
     section(
+      'Placeholders',
+      list(
+        'A placeholder says what to do in the field: "Choose a category", "Search orders", "Add a city". Most fields need none: their label says it.',
+        'An example of an answer goes in the hint, under the field, never in it: "Like CH-2026-0160". In the field it looks like an answer already given, and it is gone once people type.',
+        'It never stands for the label, which stays in view.',
+        'A disabled field shows none: jlib leaves it empty.'
+      ),
+      rules(
+        {
+          preview: `<jl-field label="Job number" hint="On the work order, like CH-2026-0160." style="${WIDTH}"><jl-input></jl-input></jl-field>`,
+          text: 'The field is empty, and looks it; the example stays while people type.',
+        },
+        {
+          preview: `<jl-field label="Job number" style="${WIDTH}"><jl-input placeholder="CH-2026-0160"></jl-input></jl-field>`,
+          text: 'An example in the field: is it filled in already?',
+        }
+      )
+    ),
+    section(
       'Required and optional',
       list(
         'A field that must be answered has `required` on its `jl-field`, which marks it with an asterisk.',

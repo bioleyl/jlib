@@ -31,6 +31,25 @@ Each form saves in one of four ways, chosen by what it is for:
 - Groups of fields under `h3` headings, in the order people think of them; the optional groups last.
 - Nothing asked that the app knows or can find: today, the company, the last job number come filled in, and can be changed.
 
+## Placeholders
+
+- A placeholder says what to do in the field: "Choose a category", "Search orders", "Add a city". Most fields need none: their label says it.
+- An example of an answer goes in the hint, under the field, never in it: "Like CH-2026-0160". In the field it looks like an answer already given, and it is gone once people type.
+- It never stands for the label, which stays in view.
+- A disabled field shows none: jlib leaves it empty.
+
+**Do**: The field is empty, and looks it; the example stays while people type.
+
+```html
+<jl-field label="Job number" hint="On the work order, like CH-2026-0160."><jl-input></jl-input></jl-field>
+```
+
+**Don't**: An example in the field: is it filled in already?
+
+```html
+<jl-field label="Job number"><jl-input placeholder="CH-2026-0160"></jl-input></jl-field>
+```
+
 ## Required and optional
 
 - A field that must be answered has `required` on its `jl-field`, which marks it with an asterisk.

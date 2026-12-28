@@ -45,6 +45,7 @@ export const pattern: PatternDoc = {
       list(
         'One way to save: a dialog, a page, autosave, or at once.',
         'Errors under their fields, precise, from the first submit on.',
+        'Placeholders say what to do; examples of an answer are in the hints.',
         'Leaving with changes not saved asks first (`guardLeave`).'
       )
     ),

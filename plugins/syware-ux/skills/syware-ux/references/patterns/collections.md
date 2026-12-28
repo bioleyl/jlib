@@ -25,7 +25,7 @@ Numbers repeated in every row under the same small labels are a table in disguis
 
 Stock levels compare across articles: a table, sorted by what is running out.
 
-On a phone, a table becomes rows, each with its main values. One collection keeps one form in an app.
+On a phone, `jl-table` keeps its columns and scrolls sideways in its frame. When people only look an item up there, the page shows rows instead, each with its main values: `jl-list-item` under 720px, the table above. Otherwise, one collection keeps one form in an app.
 
 ## The toolbar
 
