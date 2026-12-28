@@ -1,5 +1,6 @@
 import design from './design.css?inline';
 import examples from './examples.css?inline';
+import pager from './pager.css?inline';
 import prose from './prose.css?inline';
 
 /** The reading style shared by the site's pages, after the library's base styles. */
@@ -13,3 +14,6 @@ export const EXAMPLE_STYLES = examples;
 
 /** The specimens, swatches and guidelines of the design system pages. */
 export const DESIGN_STYLES = design;
+
+/** The links to the pages before and after, of `lib/pager`. */
+export const PAGER_STYLES = pager;

@@ -2,8 +2,9 @@
 // references. Node strips their types; these hooks resolve what Vite would: imports without an extension, the
 // `?raw` snippet files, `@syware/jlib/<path>` (the library's sources, the pure helpers a page uses). The values a page
 // imports from `@syware/jlib` itself serve only in its examples' `setup`, which runs in a browser: here they are inert
-// stand-ins, so that loading a page never loads the components.
-import { readdirSync, readFileSync } from 'node:fs';
+// stand-ins, so that loading a page never loads the components. So are the components of the site itself, the `.tsx`
+// files a page's live forms are written in.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -17,14 +18,15 @@ const RAW = '?raw';
 const DOC_FILE = /^jl-.+\.doc\.ts$/;
 const TS_FILE = /\.ts$/;
 const HAS_EXTENSION = /\.\w+$/;
-// `import { JlBadge, toast } from '@syware/jlib';`: the names a page takes from the library, types left out.
-const LIBRARY_IMPORT = /^import \{([^}]*)\} from '@syware\/jlib';$/gm;
+// `import { JlBadge, toast } from '@syware/jlib';`: the names a page takes from a module, types left out.
+const NAMED_IMPORT = /^import \{([^}]*)\} from '([^']+)';$/gm;
 const TYPE_ONLY = /^type\s/;
 
-/** The values a module imports from the library by name. */
-function libraryNames(parentUrl) {
+/** The values a module imports by name from another. */
+function importedNames(specifier, parentUrl) {
   const source = readFileSync(fileURLToPath(parentUrl), 'utf8');
-  return [...source.matchAll(LIBRARY_IMPORT)]
+  return [...source.matchAll(NAMED_IMPORT)]
+    .filter((match) => match[2] === specifier)
     .flatMap((match) => (match[1] ?? '').split(','))
     .map((name) => name.trim())
     .filter((name) => name !== '' && !TYPE_ONLY.test(name));
@@ -49,7 +51,7 @@ registerHooks({
   },
   resolve(specifier, context, nextResolve) {
     if (specifier === LIBRARY) {
-      return { shortCircuit: true, url: `${STAND_IN}${libraryNames(context.parentURL).join(',')}` };
+      return { shortCircuit: true, url: standInUrl(specifier, context.parentURL) };
     }
     if (specifier.startsWith(LIBRARY_PATH)) {
       return nextResolve(pathToFileURL(join(SRC, `${specifier.slice(LIBRARY_PATH.length)}.ts`)).href, context);
@@ -61,11 +63,18 @@ registerHooks({
       };
     }
     if (specifier.startsWith('.') && !HAS_EXTENSION.test(specifier)) {
+      if (isComponentFile(specifier, context.parentURL)) {
+        return { shortCircuit: true, url: standInUrl(specifier, context.parentURL) };
+      }
       return nextResolve(`${specifier}.ts`, context);
     }
     return nextResolve(specifier, context);
   },
 });
+
+const standInUrl = (specifier, parentUrl) => `${STAND_IN}${importedNames(specifier, parentUrl).join(',')}`;
+
+const isComponentFile = (specifier, parentUrl) => existsSync(new URL(`${specifier}.tsx`, parentUrl));
 
 const importFile = (path) => import(pathToFileURL(path).href);
 
@@ -83,6 +92,17 @@ export async function patternDocs(directory) {
   const files = readdirSync(directory).filter((file) => TS_FILE.test(file));
   const modules = await Promise.all(files.map((file) => importFile(join(directory, file))));
   return new Map(modules.map((module, index) => [files[index]?.replace(TS_FILE, ''), module.pattern]));
+}
+
+/** The pages of the forms section (`FORM_PAGES`), each with what it says (`doc` of its file in docs/forms). */
+export async function formDocs() {
+  const { FORM_PAGES, formSlugOf } = await siteModule('docs/form-pages.ts');
+  return Promise.all(
+    FORM_PAGES.map(async (page) => {
+      const { doc } = await siteModule(`docs/forms/${formSlugOf(page.path)}.ts`);
+      return { doc, page };
+    })
+  );
 }
 
 /** A module of the site's sources, such as its snippet helpers. */

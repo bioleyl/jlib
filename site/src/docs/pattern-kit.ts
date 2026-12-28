@@ -23,8 +23,9 @@ export const table = (head: readonly string[], ...rows: (readonly RichText[])[])
 
 export const note = (value: RichText): PatternBlock => ({ kind: 'note', text: value });
 
-export const code = (language: CodeLanguage, source: string): PatternBlock => ({
+export const code = (language: CodeLanguage, source: string, heading = ''): PatternBlock => ({
   code: source,
+  heading,
   kind: 'code',
   language,
 });

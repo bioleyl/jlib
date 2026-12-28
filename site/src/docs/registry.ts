@@ -91,13 +91,6 @@ export const GUIDES: readonly GuideLink[] = [
     summary: 'Design tokens, dark mode and your own colours.',
   },
   {
-    icon: 'list',
-    keywords: ['form', 'FormData', 'validation', 'reset', 'leave', 'unsaved', 'canLeave', 'guardLeave'],
-    label: 'Submitting forms',
-    path: '/forms',
-    summary: 'Fields that submit with a form like native ones.',
-  },
-  {
     icon: 'sparkles',
     keywords: ['ai', 'agent', 'claude', 'codex', 'cursor', 'skill', 'plugin'],
     label: 'Vibe coding',

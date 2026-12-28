@@ -100,6 +100,11 @@ code {
   white-space: nowrap;
 }
 
+/* A component's name that opens its page: still a link. */
+a code {
+  color: inherit;
+}
+
 strong {
   color: var(--jl-text);
   font-weight: 700;

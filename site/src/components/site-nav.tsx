@@ -3,6 +3,7 @@ import { JlElement, JlIcon, JlInput } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { DESIGN_PAGES } from '../docs/design-pages';
+import { FORM_PAGES, FORMS_SECTION } from '../docs/form-pages';
 import { PATTERN_PAGES, PATTERNS_SECTION } from '../docs/patterns';
 import { docRoute, docsOfJob, GUIDES, JOB_LABELS, JOBS } from '../docs/registry';
 import { goesBy } from '../lib/page-search';
@@ -39,7 +40,7 @@ const isFound = (link: HTMLAnchorElement, query: string): boolean =>
   goesBy(namesOfPage(link.dataset.path ?? ''), query);
 
 /**
- * The side navigation: the guide, the design system, the UX patterns, then the components by what they are for, each
+ * The side navigation: the guide, the forms, the design system, the UX patterns, then the components by what they are for, each
  * group folded until its page shows, with a filter on top that knows the words the search knows.
  */
 export class SiteNav extends JlElement {
@@ -65,6 +66,10 @@ export class SiteNav extends JlElement {
             'Guide',
             GUIDES.map((guide) => linkTo(guide.path, guide.label, guide.icon)),
             true
+          )}
+          {group(
+            FORMS_SECTION,
+            FORM_PAGES.map((page) => linkTo(page.path, page.label, page.icon))
           )}
           {group(
             'Design system',

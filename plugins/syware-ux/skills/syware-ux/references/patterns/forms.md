@@ -24,7 +24,7 @@ Each form saves in one of four ways, chosen by what it is for:
 
 ## Layout
 
-- One column; each field in a `jl-field`, its label above, its hint under the label, its error under the field.
+- One column; each field in a `jl-field`, its label above, its hint under the control, its error in the place of the hint.
 - The fields in a `jl-stack`, which spaces them evenly, on a page as in a dialog: a `jl-dialog` frames its content and lays out nothing.
 - Fields as wide as their answer: a quantity or a postcode is short, a description takes the column.
 - Two fields side by side only when they belong together and are short: a reference and its category.
@@ -77,6 +77,8 @@ Each form saves in one of four ways, chosen by what it is for:
 <jl-alert tone="danger" description="Some fields are missing or wrong."></jl-alert>
 ```
 
+`checkForm()` does this for a whole form, with a schema or without: see [Showing errors](https://bioleyl.github.io/jlib/forms/errors).
+
 ## Leaving a form
 
 - Leaving a page with changes not saved asks first: "Leave without saving?", "Your changes to Bornes Wago 221-413 are lost.", **Keep editing**, **Leave**. Closing the tab asks too. `guardLeave()` from jlib does both: what it returns is the page's `canLeave`, which the Jadis router waits for (from `@jadis/core` 1.5.1) before it moves on, the history staying as it was.
@@ -97,7 +99,7 @@ this.canLeave = guardLeave({
 });
 ```
 
-Try it on the [Forms](https://bioleyl.github.io/jlib/forms) guide: change a field, then leave the page.
+Try it on [Saving and leaving](https://bioleyl.github.io/jlib/forms/saving): change the note, then leave the page.
 
 ## Passwords
 

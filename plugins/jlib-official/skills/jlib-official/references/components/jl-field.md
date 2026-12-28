@@ -14,8 +14,12 @@ a switch, which show their own).
 
 Set error to say what is wrong: it shows in the danger colour, is announced politely, and draws the control as
 invalid until the error is cleared. Screen readers say the error, or else the hint, each time the control takes the
-focus; for a control of your own, extend JlFormControl or give it a describe(text) method. required only adds the asterisk; put required on the control too, so the form
-checks it. orientation="horizontal" puts the label beside the control, and goes back to a column in narrow places.
+focus; for a control of your own, extend JlFormControl or give it a describe(text) method. checkForm(form, …) sets the
+errors of a whole form, from a schema (Zod, Valibot, ArkType, any Standard Schema)
+or from the controls' own checks: see Forms, Showing errors.
+
+required only adds the asterisk; put required on the control too, so the form checks it.
+orientation="horizontal" puts the label beside the control, and goes back to a column in narrow places.
 
 ## Use
 

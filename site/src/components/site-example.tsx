@@ -11,13 +11,16 @@ import type { Example } from '../types/docs.types';
 
 /**
  * One example of a component: it runs in the page, with its code a press away. Its HTML is rendered in the light
- * DOM, so the classes `row` and `stack` of the page's example styles lay it out.
+ * DOM, so the classes `row` and `stack` of the page's example styles lay it out. Without HTML, its `setup` draws it.
  */
 export class SiteExample extends JlElement {
   static readonly selector = 'site-example';
 
   /** The example, set as a property. */
   readonly example = this.useChange<Example | null>(null, () => this.build());
+
+  /** Shows the code from the start, on a page that is about how it is written. */
+  readonly codeShown = this.useChange(false, (shown) => this.showCode(shown));
 
   private readonly _refs = this.useRefs((ref) => ({
     code: ref('.code'),
@@ -55,11 +58,12 @@ export class SiteExample extends JlElement {
   }
 
   onConnect(): void {
-    this._refs.toggle.events.register('press', () => {
-      const code = this._refs.code;
-      code.hidden = !code.hidden;
-      setTriggerAria(this._refs.toggle, 'aria-expanded', String(!code.hidden));
-    });
+    this._refs.toggle.events.register('press', () => this.showCode(this._refs.code.hidden !== false));
+  }
+
+  private showCode(shown: boolean): void {
+    this._refs.code.hidden = !shown;
+    setTriggerAria(this._refs.toggle, 'aria-expanded', String(shown));
   }
 
   private build(): void {
@@ -75,6 +79,7 @@ export class SiteExample extends JlElement {
     this._refs.description.replaceChildren(...richText(example.description ?? ''));
     this._refs.description.hidden = example.description === undefined;
     this._refs.html.code.set(html);
+    this._refs.html.hidden = html === '';
     this._refs.script.code.set(dedent(example.script ?? ''));
     this._refs.script.hidden = example.script === undefined;
     const preview = <div class="example-root" />;

@@ -288,7 +288,7 @@ export class GettingStartedPage extends JlElement {
               of the look.
             </li>
             <li>
-              <a href={pageHref('/forms')}>Forms</a>: fields that submit like native ones.
+              <a href={pageHref('/forms')}>Forms</a>: what goes where, errors under their fields, and schemas.
             </li>
             <li>
               <a href={pageHref('/components')}>All components</a>, each with a playground.

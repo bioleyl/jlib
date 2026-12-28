@@ -1,41 +1,20 @@
 import { css } from '@jadis/core';
-import { JlElement, JlIcon, JlLoadState } from '@syware/jlib';
+import { JlElement, JlLoadState } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { loadPattern, PATTERNS, PATTERNS_OVERVIEW, PATTERNS_SECTION } from '../../docs/patterns';
 import { componentBySlug, docRoute } from '../../docs/registry';
 import { pageIntro } from '../../lib/design-blocks';
 import { missingPage } from '../../lib/missing-page';
+import { pager } from '../../lib/pager';
 import { patternBlock } from '../../lib/pattern-blocks';
 import { pageHref } from '../../services/navigation';
-import { DESIGN_STYLES, EXAMPLE_STYLES, PROSE_STYLES } from '../../styles/site-styles';
+import { DESIGN_STYLES, EXAMPLE_STYLES, PAGER_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 import styles from './pattern-page.css?inline';
 
 import type { PatternDoc } from '../../types/patterns.types';
-import type { GuideLink } from '../../types/site.types';
 
 const TAG_PREFIX = /^jl-/;
-const PAGER_ICON_SIZE = 15;
-
-type Direction = 'previous' | 'next';
-
-const DIRECTION_LABELS: Record<Direction, string> = { next: 'Next', previous: 'Previous' };
-
-function pagerLink(page: GuideLink | undefined, direction: Direction): Node {
-  if (page === undefined) {
-    return <span />;
-  }
-  return (
-    <a class={`pager-link ${direction}`} href={pageHref(page.path)}>
-      <span class="label">{DIRECTION_LABELS[direction]}</span>
-      <span class="pager-name">
-        {direction === 'previous' ? <JlIcon name="arrow-left" size={PAGER_ICON_SIZE} /> : null}
-        {page.label}
-        {direction === 'next' ? <JlIcon name="arrow-right" size={PAGER_ICON_SIZE} /> : null}
-      </span>
-    </a>
-  );
-}
 
 /** The components a pattern names, linked to their pages; a tag without a page is left out. */
 function componentLinks(tags: readonly string[]): Node | null {
@@ -79,7 +58,7 @@ export class PatternPage extends JlElement {
   }
 
   templateCss(): string {
-    return css`${BASE_STYLES}${PROSE_STYLES}${EXAMPLE_STYLES}${DESIGN_STYLES}${styles}`;
+    return css`${BASE_STYLES}${PROSE_STYLES}${EXAMPLE_STYLES}${DESIGN_STYLES}${PAGER_STYLES}${styles}`;
   }
 
   private render(slug: string): void {
@@ -107,10 +86,7 @@ export class PatternPage extends JlElement {
           </section>
         ))}
         {componentLinks(pattern.components)}
-        <nav class="pager" aria-label={PATTERNS_SECTION}>
-          {pagerLink(index === 0 ? PATTERNS_OVERVIEW : PATTERNS[index - 1], 'previous')}
-          {pagerLink(PATTERNS[index + 1], 'next')}
-        </nav>
+        {pager(PATTERNS_SECTION, index === 0 ? PATTERNS_OVERVIEW : PATTERNS[index - 1], PATTERNS[index + 1])}
       </article>
     );
   }

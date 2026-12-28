@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  gap: var(--jl-space-2);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}

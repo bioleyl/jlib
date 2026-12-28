@@ -326,7 +326,7 @@
   {
     "className": "JlField",
     "job": "forms",
-    "keywords": "label, hint, error, validation, form group, helper text",
+    "keywords": "label, hint, error, validation, checkForm, form group, helper text",
     "level": "molecule",
     "name": "Field",
     "summary": "A control with its label, a hint and an error message.",

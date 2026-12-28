@@ -22,7 +22,7 @@ export type PatternBlock =
   | { kind: 'table'; head: readonly string[]; rows: readonly (readonly RichText[])[] }
   | { kind: 'note'; text: RichText }
   /** Code, written indented in the source: it is dedented. */
-  | { kind: 'code'; language: CodeLanguage; code: string };
+  | { kind: 'code'; language: CodeLanguage; code: string; heading?: string };
 
 export type PatternSection = { heading: string; blocks: readonly PatternBlock[] };
 

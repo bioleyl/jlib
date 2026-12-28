@@ -3,7 +3,7 @@ import { defineRoutes, Router } from '@jadis/core';
 import { ChangelogPage } from './pages/changelog-page';
 import { ComponentPage } from './pages/component-page';
 import { ComponentsPage } from './pages/components-page';
-import { FormsPage } from './pages/forms-page';
+import { FormPage } from './pages/forms/form-page';
 import { GettingStartedPage } from './pages/getting-started-page';
 import { HomePage } from './pages/home-page';
 import { lazyPage } from './pages/lazy-page';
@@ -57,7 +57,8 @@ const routes = defineRoutes({
   gettingStarted: { page: GettingStartedPage, path: '/getting-started' },
   treeShaking: { page: TreeShakingPage, path: '/tree-shaking' },
   theming: { page: ThemingPage, path: '/theming' },
-  forms: { page: FormsPage, path: '/forms' },
+  forms: { page: FormPage, path: '/forms' },
+  formsPart: { page: FormPage, path: '/forms/:name' },
   vibeCoding: { page: VibeCodingPage, path: '/vibe-coding' },
   design: { page: DesignOverviewPage, path: '/design' },
   designLogo: { page: LogoPage, path: '/design/logo' },

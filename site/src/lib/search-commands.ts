@@ -1,4 +1,5 @@
 import { DESIGN_PAGES } from '../docs/design-pages';
+import { FORM_PAGES, FORMS_SECTION } from '../docs/form-pages';
 import { PATTERN_PAGES, PATTERNS_SECTION } from '../docs/patterns';
 import { COMPONENTS, docRoute, GUIDES, JOB_LABELS } from '../docs/registry';
 import { REPOSITORY_URL } from './project';
@@ -32,7 +33,7 @@ const THEMES: readonly { mode: ThemeMode; label: string; icon: string }[] = [
   { icon: 'monitor', label: 'System theme', mode: 'system' },
 ];
 
-/** What the site's command palette lists: the guide, the design system, the UX patterns, every component, and the themes. */
+/** What the site's command palette lists: the guide, the forms, the design system, the UX patterns, every component, and the themes. */
 export function searchCommands(): PaletteCommand[] {
   const guides = GUIDES.map((guide) => ({
     group: 'Guide',
@@ -40,6 +41,13 @@ export function searchCommands(): PaletteCommand[] {
     id: commandIdOf(guide.path),
     keywords: guide.keywords,
     label: guide.label,
+  }));
+  const forms = FORM_PAGES.map((page) => ({
+    group: FORMS_SECTION,
+    icon: page.icon,
+    id: commandIdOf(page.path),
+    keywords: page.keywords,
+    label: page.label,
   }));
   const design = DESIGN_PAGES.map((page) => ({
     group: 'Design system',
@@ -77,7 +85,7 @@ export function searchCommands(): PaletteCommand[] {
       label: 'GitHub repository',
     },
   ];
-  return [...guides, ...design, ...patterns, ...components, ...themes, ...links];
+  return [...guides, ...forms, ...design, ...patterns, ...components, ...themes, ...links];
 }
 
 const COMMANDS_BY_ID = new Map(searchCommands().map((command) => [command.id, command]));

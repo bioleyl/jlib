@@ -20,10 +20,16 @@ const DOC_FILE = /^jl-(.+)\.doc\.ts$/;
 const routesIn = (file: string): string[] =>
   [...readFileSync(join(SITE, 'src', file), 'utf8').matchAll(ROUTE_PATH)].map((match) => match[1] ?? '/');
 
-/** Every route of the site: the guide, design and pattern pages, and a page per documented component. */
+/** Every route of the site: the guide, form, design and pattern pages, and a page per documented component. */
 function routes(): string[] {
   const patterns = readdirSync(join(SITE, 'src', 'docs', 'patterns')).map((file) => `docs/patterns/${file}`);
-  const listed = ['docs/registry.ts', 'docs/design-pages.ts', 'docs/patterns.ts', ...patterns].flatMap(routesIn);
+  const listed = [
+    'docs/registry.ts',
+    'docs/form-pages.ts',
+    'docs/design-pages.ts',
+    'docs/patterns.ts',
+    ...patterns,
+  ].flatMap(routesIn);
   const components = readdirSync(join(SITE, 'src', 'docs', 'components'))
     .map((file) => DOC_FILE.exec(file)?.[1])
     .filter((slug): slug is string => slug !== undefined)

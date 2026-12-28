@@ -1,0 +1,27 @@
+/* A page of the forms section: long tables and the values a form gave. */
+.page {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+section {
+  display: grid;
+  gap: 14px;
+}
+
+.values {
+  margin: 0;
+  font-family: var(--jl-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Names of components: they break at their hyphens where the column is narrow. */
+td:first-child {
+  min-width: 160px;
+}
+
+/* The width of a form, for the components an example runs. */
+.example-root {
+  max-width: 420px;
+}

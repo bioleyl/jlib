@@ -10,12 +10,13 @@ type RunRenderers = { [K in TextRun['kind']]: (run: Extract<TextRun, { kind: K }
 
 const RUNS: RunRenderers = {
   code: (run) => <code>{run.text}</code>,
+  // Its text may be a component's name: [`jl-input`](/components/input).
   link: (run) =>
     isRoute(run.href) ? (
-      <a href={pageHref(run.href)}>{run.text}</a>
+      <a href={pageHref(run.href)}>{richText(run.text)}</a>
     ) : (
       <a href={run.href} target="_blank" rel="noopener">
-        {run.text}
+        {richText(run.text)}
       </a>
     ),
   plain: (run) => run.text,
@@ -72,7 +73,7 @@ function table(head: readonly string[], rows: readonly (readonly string[])[]): N
 type BlockRenderers = { [K in PatternBlock['kind']]: (block: Extract<PatternBlock, { kind: K }>) => Node };
 
 const BLOCKS: BlockRenderers = {
-  code: (block) => codeSample(block.language, block.code),
+  code: (block) => codeSample(block.language, block.code, block.heading),
   list: (block) => (
     <ul>
       {block.items.map((item) => (

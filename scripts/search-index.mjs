@@ -1,5 +1,5 @@
 // What the site's search finds inside the pages (site/src/generated/search.json, loaded the first time the search
-// opens): each component's properties, events, methods, slots and examples, and each pattern's sections, with the
+// opens): each component's properties, events, methods, slots and examples, and the sections of each form and pattern page, with the
 // place of the page they stand in. The names of the places are those the site gives its titles (lib/anchors.ts).
 
 const API = 'api';
@@ -49,8 +49,27 @@ const patternEntry = (pattern, { slugOf }) => ({
   ],
 });
 
-/** The entries of every component and pattern page; `anchors` is the site's own naming of the places. */
-export const searchIndex = (docs, patterns, anchors) => [
+const formEntry = ({ doc, page }, { slugOf, subtitleSlug }) => ({
+  page: page.label,
+  path: page.path,
+  places: [
+    summaryPlace(page),
+    ...doc.sections.flatMap(({ blocks, heading }) => [
+      { hash: slugOf(heading), kind: 'section', words: [heading] },
+      ...blocks
+        .filter((block) => block.kind === 'example')
+        .map(({ example }) => ({
+          hash: subtitleSlug(slugOf(heading), example.title),
+          kind: 'example',
+          words: [example.title],
+        })),
+    ]),
+  ],
+});
+
+/** The entries of every component, form and pattern page; `anchors` is the site's own naming of the places. */
+export const searchIndex = ({ docs, forms, patterns }, anchors) => [
   ...docs.map((doc) => componentEntry(doc, anchors)),
+  ...forms.map((form) => formEntry(form, anchors)),
   ...patterns.map((pattern) => patternEntry(pattern, anchors)),
 ];

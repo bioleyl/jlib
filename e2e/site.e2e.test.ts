@@ -67,6 +67,9 @@ const GUIDES = [
   '/tree-shaking',
   '/theming',
   '/forms',
+  '/forms/errors',
+  '/forms/values',
+  '/forms/saving',
   '/vibe-coding',
   '/components',
   '/changelog',
@@ -294,41 +297,218 @@ async function mount(page: Page, html: string): Promise<void> {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-describe('the forms page', () => {
-  it('submits the fields as FormData, like native ones', async () => {
-    const page = await open('/forms');
-    const data = await page.evaluate(`(async () => {
-      const root = document.querySelector('site-shell > jl-page-outlet > *').shadowRoot;
-      const form = root.querySelector('form');
-      const email = root.querySelector('jl-input[name="email"]');
-      email.value.set('ada@example.com');
-      root.querySelector('jl-checkbox[name="terms"]').checked.set(true);
-      return Object.fromEntries(new FormData(form));
-    })()`);
-    expect(data).toMatchObject({
+// The form of the page "Values and reset", which checkForm checks: a test may change what is in it.
+const FORM_PAGE = "document.querySelector('site-shell > jl-page-outlet > *').shadowRoot";
+// The form of the example's component, and what it gave, written beside it.
+const VALUES_FORM = `${FORM_PAGE}.querySelector('app-profile-form').shadowRoot.querySelector('form')`;
+const VALUES_SHOWN = `${FORM_PAGE}.querySelector('.values').textContent`;
+
+/** Submits that form, and reads what it gave. */
+async function submittedValues(page: Page): Promise<unknown> {
+  await page.evaluate(`${VALUES_FORM}.requestSubmit()`);
+  await page.waitForTimeout(SETTLE_MS);
+  return JSON.parse(await page.evaluate(VALUES_SHOWN));
+}
+
+describe('the forms section', () => {
+  it('gives each answer with its type, and sends them as native fields do', async () => {
+    const page = await open('/forms/values');
+    expect(await submittedValues(page)).toEqual({
+      about: '',
+      city: '',
       email: 'ada@example.com',
       name: 'Ada Lovelace',
+      newsletter: true,
+      offices: ['zrh'],
       plan: 'team',
-      role: 'developer',
+      role: 'dev',
+      seats: 3,
+      skills: ['maths'],
+      start: '2026-12-28',
+      terms: true,
+      topics: ['news'],
+      visit: 4,
     });
+    const sent = await page.evaluate(
+      `[...new FormData(${VALUES_FORM})].map(([name, value]) => name + '=' + value)`
+    );
+    expect(sent).toEqual(
+      expect.arrayContaining(['name=Ada Lovelace', 'seats=3', 'offices=zrh', 'start=2026-12-28', 'terms=on'])
+    );
+    expect(state.errors).toEqual([]);
+  });
+
+  it('leaves out what a disabled fieldset holds', async () => {
+    const page = await open('/forms/values');
+    await page.getByRole('button', { name: 'Disable the last three' }).click();
+    const values = await submittedValues(page);
+    expect(values).toMatchObject({ name: 'Ada Lovelace', terms: true });
+    expect(values).not.toHaveProperty('seats');
+  });
+
+  it('checks a booking with its schema, across two fields, until it is right', async () => {
+    const page = await open('/forms/errors');
+    const form = page.locator('form', { has: page.locator('[name="guests"]') });
+    const errors = async (): Promise<string[]> =>
+      (await form.locator('.error-text').allTextContents()).filter((text) => text !== '');
+    await form.getByRole('button', { name: 'Book' }).click();
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await errors()).toEqual([
+      'Enter an email address, like ada@example.com.',
+      'Choose the first night.',
+      'Choose the day you leave.',
+      'Enter the number of guests.',
+    ]);
+    const fill = async (name: string, text: string): Promise<void> => {
+      await form.locator(`[name="${name}"] input`).fill(text);
+      await form.locator(`[name="${name}"] input`).blur();
+    };
+    await fill('email', 'ada@example.com');
+    await fill('from', '12/28/2026');
+    await fill('guests', '2');
+    await fill('until', '12/27/2026');
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await errors()).toEqual(['You leave after the first night.']);
+    await fill('until', '12/30/2026');
+    await form.getByRole('button', { name: 'Book' }).click();
+    await page.waitForTimeout(SETTLE_MS);
+    expect(JSON.parse((await page.locator('app-booking-form + .values').textContent()) ?? '')).toEqual({
+      email: 'ada@example.com',
+      from: '2026-12-28',
+      guests: 2,
+      until: '2026-12-30',
+    });
+    expect(state.errors).toEqual([]);
+  });
+
+  it('brings back the customer a form is about when it is reset', async () => {
+    const page = await open('/forms/values');
+    const form = page.locator('app-customer-form');
+    const name = form.locator('[name="name"] input');
+    expect(await name.inputValue()).toBe('Alpine');
+    await name.fill('Changed');
+    await form.getByRole('button', { name: 'Reset' }).click();
+    expect(await name.inputValue()).toBe('Alpine');
+    expect(state.errors).toEqual([]);
+  });
+
+  it('shows what the server refuses under its field, or above the form', async () => {
+    const page = await open('/forms/errors');
+    const form = page.locator('app-project-form');
+    const create = async (name: string): Promise<void> => {
+      await form.locator('[name="name"] input').fill(name);
+      await form.getByRole('button', { name: 'Create project' }).click();
+    };
+    await create('Alpine');
+    await form.locator('.error-text', { hasText: 'A project already has this name.' }).waitFor();
+    await create('Fail');
+    await form.getByText('the server does not answer').waitFor();
+    await create('Lakeside');
+    await page.locator('app-project-form + .values').getByText('Lakeside').waitFor();
+    expect(await form.locator('jl-alert').isVisible()).toBe(false);
+    expect(state.errors).toEqual([]);
+  });
+
+  it('creates from the dialog, and asks for a name first', async () => {
+    const page = await open('/forms/saving');
+    const form = page.locator('app-new-category');
+    await form.getByRole('button', { name: 'New category' }).click();
+    await form.getByRole('button', { exact: true, name: 'Create' }).click();
+    await form.locator('.error-text', { hasText: 'Enter a name.' }).waitFor();
+    await form.locator('[name="name"] input').fill('Bearings');
+    await form.getByRole('button', { exact: true, name: 'Create' }).click();
+    await page.getByText('Bearings created').first().waitFor();
+    expect(state.errors).toEqual([]);
+  });
+
+  it('asks before a page with changes is left, and not once they are saved', async () => {
+    const page = await open('/forms/saving');
+    const follow = (): Promise<void> => page.locator('site-nav a[data-path="/theming"]').click();
+    const path = (): Promise<string> => page.evaluate('location.pathname');
+    await page.locator('jl-textarea[name="note"] textarea').fill('Changed.');
+    await follow();
+    await page.getByRole('button', { name: 'Keep editing' }).click();
+    expect(await path()).toContain('/forms/saving');
+    await page.getByRole('button', { exact: true, name: 'Save' }).click();
+    await follow();
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await path()).toContain('/theming');
+    expect(state.errors).toEqual([]);
+  });
+});
+
+describe('a form checked by checkForm', () => {
+  const Choices = `options='[{"value":"a","label":"First"},{"value":"b","label":"Second"}]'`;
+  // Each control, the answer a person gives it, and what the form's values hold then.
+  const controls: [tag: string, attributes: string, answer: (page: Page) => Promise<void>, value: unknown][] = [
+    ['jl-input', '', (page) => page.locator('[name="answer"] input').fill('x'), 'x'],
+    ['jl-textarea', '', (page) => page.locator('[name="answer"] textarea').fill('x'), 'x'],
+    ['jl-number-input', '', (page) => page.locator('[name="answer"] input').fill('3'), 3],
+    ['jl-combobox', Choices, (page) => chooseTyped(page), 'a'],
+    ['jl-multi-combobox', Choices, (page) => chooseTyped(page), ['a']],
+    ['jl-radio-group', Choices, (page) => page.locator('[name="answer"]').getByText('First').click(), 'a'],
+    [
+      'jl-chip-group',
+      `multiple ${Choices}`,
+      (page) => page.locator('[name="answer"]').getByText('First').click(),
+      ['a'],
+    ],
+    ['jl-checkbox', 'label="Yes"', (page) => page.locator('[name="answer"]').getByText('Yes').click(), true],
+    ['jl-tag-input', '', (page) => typeAndEnter(page, 'x'), ['x']],
+    ['jl-date-picker', '', (page) => typeAndEnter(page, '12/28/2026'), '2026-12-28'],
+    ['jl-rating', '', (page) => page.locator('[name="answer"]').getByRole('slider').press('ArrowRight'), 1],
+    [
+      'jl-select',
+      `placeholder="Choose" ${Choices}`,
+      async (page) => {
+        await page.locator('[name="answer"] select').selectOption('a');
+      },
+      'a',
+    ],
+  ];
+
+  async function typeAndEnter(page: Page, text: string): Promise<void> {
+    await page.locator('[name="answer"] input').fill(text);
+    await page.locator('[name="answer"] input').press('Enter');
+  }
+
+  async function chooseTyped(page: Page): Promise<void> {
+    await page.locator('[name="answer"] input').fill('First');
+    await page.waitForTimeout(SETTLE_MS);
+    await page.locator('[name="answer"] input').press('Enter');
+  }
+
+  it.each(controls)('says what %s lacks, until it is answered', async (tag, attributes, answer, value) => {
+    const page = await open('/forms/values');
+    const question = `<jl-field label="Question"><${tag} name="answer" required ${attributes}></${tag}></jl-field>`;
+    await page.evaluate(`${VALUES_FORM}.innerHTML = ${JSON.stringify(question)}`);
+    const errorOf = (): Promise<string> => page.evaluate(`${VALUES_FORM}.querySelector('jl-field').error.get()`);
+    await page.evaluate(`${VALUES_FORM}.requestSubmit()`);
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await errorOf()).not.toBe('');
+    expect(await page.evaluate(`${VALUES_FORM}.querySelector('[name]').matches(':focus-within')`)).toBe(true);
+    await answer(page);
+    // A number is taken once its field is left.
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await errorOf()).toBe('');
+    expect(await submittedValues(page)).toEqual({ answer: value });
+    expect(state.errors).toEqual([]);
   });
 });
 
 describe('Enter in a field', () => {
   it('submits its form once, as from a native field, with what was typed', async () => {
-    const page = await open('/forms');
+    const page = await open('/forms/values');
     await page.evaluate(`(() => {
-      const root = document.querySelector('site-shell > jl-page-outlet > *').shadowRoot;
       window.submits = 0;
-      root.querySelector('form').addEventListener('submit', () => { window.submits += 1; });
-      root.querySelector('jl-checkbox[name="terms"]').checked.set(true);
+      ${VALUES_FORM}.addEventListener('submit', () => { window.submits += 1; });
     })()`);
-    await page.locator('jl-input[name="email"] input').fill('ada@example.com');
-    await page.locator('jl-input[name="name"] input').press('Enter');
+    await page.locator('app-profile-form jl-input[name="email"] input').fill('grace@example.com');
+    await page.locator('app-profile-form jl-input[name="name"] input').press('Enter');
     expect(await page.evaluate('window.submits')).toBe(1);
-    const output = await page.evaluate(`document.querySelector('site-shell > jl-page-outlet > *').shadowRoot
-      .querySelector('jl-code-block.output').code.get()`);
-    expect(output).toContain('ada@example.com');
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await page.evaluate(VALUES_SHOWN)).toContain('grace@example.com');
     expect(state.errors).toEqual([]);
   });
 
@@ -3145,7 +3325,7 @@ describe('the dialog', () => {
   });
 
   it('breaks a long word of its heading, description or question rather than growing past the window', async () => {
-    const page = await open('/components/dialog');
+    const page = await open('/components/confirm');
     const word = 'w'.repeat(LONG_WORD);
     await mount(
       page,

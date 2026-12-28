@@ -53,7 +53,7 @@ export const pattern: PatternDoc = {
     section(
       'Layout',
       list(
-        'One column; each field in a `jl-field`, its label above, its hint under the label, its error under the field.',
+        'One column; each field in a `jl-field`, its label above, its hint under the control, its error in the place of the hint.',
         'The fields in a `jl-stack`, which spaces them evenly, on a page as in a dialog: a `jl-dialog` frames its content and lays out nothing.',
         'Fields as wide as their answer: a quantity or a postcode is short, a description takes the column.',
         'Two fields side by side only when they belong together and are short: a reference and its category.',
@@ -107,6 +107,9 @@ export const pattern: PatternDoc = {
           preview: `<jl-alert tone="danger" description="Some fields are missing or wrong." style="${WIDTH}"></jl-alert>`,
           text: 'Far from the field, and it says neither which nor how.',
         }
+      ),
+      text(
+        '`checkForm()` does this for a whole form, with a schema or without: see [Showing errors](/forms/errors).'
       )
     ),
     section(
@@ -132,7 +135,7 @@ export const pattern: PatternDoc = {
           text: \`Your changes to \${article.name} are lost.\`,
         });`
       ),
-      text('Try it on the [Forms](/forms) guide: change a field, then leave the page.')
+      text('Try it on [Saving and leaving](/forms/saving): change the note, then leave the page.')
     ),
     section(
       'Passwords',
