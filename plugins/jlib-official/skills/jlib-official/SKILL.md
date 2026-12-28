@@ -177,9 +177,9 @@ Each rule has a short name; use the name when you cite it in a review.
     status (`slot="meta"`), at one of four widths. The router shows pages through a `JlPageOutlet`.
 11. **Data comes in load states.** What loads is inside a `JlLoadState` and loaded with its `load()`; `fetch` gets
     `this.killSignal`. The outlet keeps the current page until the next one's load states have their data.
-12. **Forms are forms.** A `<form>` of `JlField`s around named controls, read with `FormData`, submitted by a
-    `JlButton type="submit"`; an error goes under its field (`error`, which marks the control and is said with it), a
-    page with a form guards it with `guardLeave`. A dialog puts the focus on its first control by itself.
+12. **Forms are forms.** A `<form>` of `JlField`s around named controls, submitted by a `JlButton type="submit"` and
+    checked with `checkForm`, with a schema (Zod, Valibot, any Standard Schema) or without: it writes each error under its field (`error`, which marks
+    the control and is said with it) and gives the typed values. A page with a form guards it with `guardLeave`. A dialog puts the focus on its first control by itself.
 13. **Ask and answer with jlib.** `confirmDialog` before what cannot be undone, `toast` for an outcome out of view,
     an action's own `loading` while it runs. Never `alert`, `confirm` or `prompt`.
 

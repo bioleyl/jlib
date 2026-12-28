@@ -26,7 +26,9 @@ documentation site that shows and tests every component.
   groups fold, and the list draws a picture of each (`docs/component-previews.ts`: add one for a new component). The same goes for the pattern
   pages (`patterns.json`). The design system's pages load when one opens too: the router takes classes, so
   `lazyPage()` stands for each in `router.ts`; their nav list is `docs/design-pages.ts`, apart from the data they
-  draw (`docs/design.ts`). The site does not load every component: each of its modules gets a `define()` of the
+  draw (`docs/design.ts`). The **Forms** section (`/forms`, `/forms/errors`…) is written as the pattern pages are: its list in
+  `docs/form-pages.ts`, a page's text in `docs/forms/<slug>.ts`, and its live forms in `docs/forms/demos/`: each a Jadis component as an app
+  would write it (never a function that takes a form), which runs in the page and which the page shows with `?raw`. The site does not load every component: each of its modules gets a `define()` of the
   classes of the jl-* tags it writes (`scripts/define-written-tags.ts`), so a component comes with the page that
   shows it. Write a tag whole (`<jl-table`, `'jl-button'`): one put together in code (`'jl-' + name`) is not seen,
   and the e2e suite fails on the undefined tag.
@@ -148,6 +150,11 @@ documentation site that shows and tests every component.
   `tellPress` emits and answers whether the page refused. The detail carries the browser's event: the page cancels
   it to refuse the press, which keeps the browser's menu away and the component from acting. Tell the page before
   the component acts, and before it cancels the event itself.
+- **`checkForm`** (`lib/form-check.ts`) reads the controls by their `name` at each check, so what a form holds may change. It
+  depends on no schema library: `StandardSchema` in `types/form-check.types.ts` is the interface they share, and Zod,
+  Valibot and ArkType are dev dependencies for the tests and the site (`docs/forms/demos/schemas/`, one schema in each). It does not use `:disabled` nor `form.elements`, which jsdom gets wrong, and hears
+  the controls' events in the capture phase, since they do not bubble. A new form control needs `name`, and `value`, `checked`
+  or `files`; add it to the e2e test "a form checked by checkForm" and to the table of `/forms/values`.
 - **A modal** (a `<dialog>` shown with `showModal()`) goes through `lib/modal.ts`: `modalOpened`/`modalClosed`
   around its opening (the toaster moves into the modal on top, where its toasts can be pressed: everything outside
   a modal is inert), `focusModal` after it (the browser would focus the close button), `onBackdropPress` for the click outside (a selection dragged out of a field ends its click on

@@ -884,6 +884,7 @@ export const saveSettings = (settings: Settings, signal: AbortSignal): Promise<S
 // src/pages/settings-page.tsx
 import { Jadis } from '@jadis/core';
 import {
+  checkForm,
   guardLeave,
   JlAlert,
   JlButton,
@@ -896,6 +897,7 @@ import {
   JlSwitch,
   toast,
 } from '@syware/jlib';
+import { z } from 'zod';
 
 import { APP_NAME } from '../app/app.constants';
 import { ApiError } from '../services/api';
@@ -903,7 +905,7 @@ import { fetchSettings, saveSettings } from '../services/settings';
 import styles from './settings-page.css?inline';
 
 import type { RoutedPage } from '@jadis/core';
-import type { SelectOption } from '@syware/jlib';
+import type { FormCheck, SelectOption } from '@syware/jlib';
 import type { Language, Settings } from '../services/settings';
 
 // Each language in its own words.
@@ -914,6 +916,12 @@ const LANGUAGES: SelectOption<Language>[] = [
 ];
 
 const DEFAULT_LANGUAGE: Language = 'fr';
+
+const SettingsAnswers = z.object({
+  language: z.enum(['fr', 'de', 'en']),
+  notify: z.boolean(),
+  shopName: z.string().trim().min(1, 'Enter the name of the shop, as on its invoices.'),
+});
 
 /** The shop's settings: a form that saves on Save, and asks before it is left with changes not saved. */
 export class SettingsPage extends Jadis implements RoutedPage {
@@ -932,7 +940,6 @@ export class SettingsPage extends Jadis implements RoutedPage {
     notify: ref(JlSwitch),
     save: ref<JlButton>('.save'),
     shopName: ref(JlInput),
-    shopNameField: ref<JlField>('.shop-name'),
     state: ref(JlLoadState),
   }));
 
@@ -940,11 +947,11 @@ export class SettingsPage extends Jadis implements RoutedPage {
     return (
       <JlPage heading="Settings" description="How the shop names itself, and what it tells you." width="form" appName={APP_NAME}>
         <JlLoadState skeleton="lines" errorHeading="The settings could not be loaded">
-          <form noValidate>
+          <form>
             <JlStack>
               <JlAlert tone="danger" hidden />
-              <JlField class="shop-name" label="Shop name" hint="On every invoice." required>
-                <JlInput name="shopName" required />
+              <JlField label="Shop name" hint="On every invoice." required>
+                <JlInput name="shopName" />
               </JlField>
               <JlField label="Language of the invoices">
                 <JlSelect<Language> name="language" options={LANGUAGES} />
@@ -970,11 +977,12 @@ export class SettingsPage extends Jadis implements RoutedPage {
       signal: this.killSignal,
       text: 'Your changes to the settings are lost.',
     });
-    this.on(this._refs.form, 'submit', (event) => {
-      event.preventDefault();
-      void this.save();
+    checkForm(this._refs.form, {
+      alert: this._refs.alert,
+      schema: SettingsAnswers,
+      signal: this.killSignal,
+      submit: (settings, check) => this.save(settings, check),
     });
-    this._refs.shopName.events.register('input', () => this.checkAgain());
     if (this._refs.state.state.get() === 'loading') {
       void this._refs.state.load({
         draw: (settings) => this.draw(settings),
@@ -998,41 +1006,21 @@ export class SettingsPage extends Jadis implements RoutedPage {
     };
   }
 
-  /** Writes what is wrong under its field; whether the settings can be sent. */
-  private check(settings: Settings): boolean {
-    this._refs.shopNameField.error.set(settings.shopName === '' ? 'Enter the name of the shop, as on its invoices.' : '');
-    return settings.shopName !== '';
-  }
-
-  private checkAgain(): void {
-    if (this._refs.shopNameField.error.get() !== '') {
-      this.check(this.read());
-    }
-  }
-
-  private async save(): Promise<void> {
-    const settings = this.read();
-    this._refs.alert.hidden = true;
-    if (!this.check(settings)) {
-      this._refs.shopName.focus();
-      return;
-    }
+  private async save(settings: Settings, check: FormCheck<keyof Settings>): Promise<void> {
     this._refs.save.loading.set(true);
     try {
       this.draw(await saveSettings(settings, this.killSignal));
       toast({ heading: 'Settings saved', tone: 'ok' });
     } catch (error) {
-      this.showRefusal(error);
+      this.showRefusal(error, check);
     } finally {
       this._refs.save.loading.set(false);
     }
   }
 
-  private showRefusal(error: unknown): void {
-    const nameError = error instanceof ApiError ? error.fields.shopName : undefined;
-    if (nameError !== undefined) {
-      this._refs.shopNameField.error.set(nameError);
-      this._refs.shopName.focus();
+  private showRefusal(error: unknown, check: FormCheck<keyof Settings>): void {
+    if (error instanceof ApiError && Object.keys(error.fields).length > 0) {
+      check.showErrors(error.fields);
       return;
     }
     this._refs.alert.description.set(error instanceof ApiError ? error.message : 'The settings were not saved.');

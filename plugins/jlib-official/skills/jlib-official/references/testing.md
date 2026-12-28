@@ -164,8 +164,9 @@ describe('NewOrderDialog', () => {
     dialog.open();
 
     dialog.shadowRoot?.querySelector('form')?.requestSubmit();
+    await settle(); // a schema may take its time: the errors come a moment later
 
-    const customer = dialog.shadowRoot?.querySelector<JlField>('jl-field.customer');
+    const customer = dialog.shadowRoot?.querySelector('[name="customer"]')?.closest<JlField>('jl-field');
     expect(customer?.error.get()).toBe('Enter the customer, as on their invoices.');
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -189,7 +190,7 @@ vi.mock('@syware/jlib', async (importOriginal) => ({
 ```
 
 - **Form values of jl-* controls**: jsdom gives form-associated elements no form value; test what the view reads from
-  the controls (`input.value.get()`), and the submission with `FormData` in a browser.
+  the controls (`input.value.get()`) or what `checkForm` gives, and the submission with `FormData` in a browser.
 - **jlib's language** is module state: a test that needs French sets it (`await jlTexts.setLocale('fr')`) and puts
   it back.
 - **`:disabled` matches every jl-* control** (jsdom reads the element's `disabled` property, which is the control's

@@ -125,7 +125,6 @@ Each rule has a short name; use the name when you cite it in a review.
     buttons); never in a toast. The focus goes to the first wrong field.
 16. **Leaving asks.** A page with changes not saved asks before it is left (`guardLeave`); a dialog with changes asks
     before it closes; what people typed survives a failed save.
-
 17. **Placeholders ask, hints show.** A placeholder says what to do ("Choose a category", "Search orders"); an example of
     an answer goes in the hint ("Like CH-2026-0160"), never in the field, where it looks filled in. Most fields have
     neither.

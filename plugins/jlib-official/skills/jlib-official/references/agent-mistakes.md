@@ -342,14 +342,19 @@ Rule: **Forms are forms.**
 
 ```tsx
 // Good
-<form noValidate>
+<form>
   <JlStack>
     <JlField label="Email" required>
-      <JlInput name="email" type="email" required />
+      <JlInput name="email" type="email" />
     </JlField>
     <JlButton type="submit" variant="primary" label="Send" />
   </JlStack>
 </form>
+```
+
+```ts
+// In onConnect: it checks, writes the errors under the fields, and gives the values
+checkForm(this._refs.form, { schema: Subscriber, signal: this.killSignal, submit: (one) => this.send(one) });
 ```
 
 `JlField` names its control; a `JlButton type="submit"` submits the form around it, and so does Enter in a field of

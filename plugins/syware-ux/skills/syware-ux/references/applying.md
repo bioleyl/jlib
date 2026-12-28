@@ -163,7 +163,8 @@ const STATUS_OPTIONS: ChipGroupOption<StatusFilter>[] = [
 </JlField>
 ```
 
-- The error under its field, from the first submit on, and gone as soon as the answer is right.
+- The error under its field, from the first submit on, and gone as soon as the answer is right: `checkForm(form, { schema,
+  submit, signal, alert })` does it, and focuses the first wrong field.
 - A page with a form: `this.canLeave = guardLeave({ isDirty, signal: this.killSignal, text: 'Your changes to … are lost.' })`.
 
 ## Errors

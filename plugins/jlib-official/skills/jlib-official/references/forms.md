@@ -114,20 +114,51 @@ among options are a multi-combobox's.
 
 ## Checking answers
 
-SyWare's forms check on submit first, then as people fix what is wrong, and write each error under its field:
+`checkForm` checks a form as SyWare's forms do: when it is submitted, then at each change while fields show errors. It
+writes each message under its `JlField`, focuses the first wrong control, and calls `submit` once all is right.
 
-- `<form noValidate>` keeps the browser's bubbles away; the view checks, and writes `field.error.set('…')`.
-- An error says how to put it right: "Enter the job number, like CH-2026-0160", never "Invalid".
-- A submit with errors moves the focus to the first wrong control (`control.focus()`).
-- A form in a `JlDialog` or a `JlDrawer` opens with the focus on its first control: focus nothing yourself. Write
-  `autofocus` on another one (`attrs={{ autofocus: '' }}`) to start there.
-- A field showing an error checks again at each change, and the error goes as soon as the answer is right.
-- `form.checkValidity()` and each control's `checkValidity()` still answer for `required`, `pattern`, `min`…
+```ts
+import { checkForm } from '@syware/jlib';
+import { z } from 'zod';
+
+const Order = z
+  .object({
+    customer: z.string().trim().min(1, 'Enter the customer, as on their invoices.'),
+    from: z.iso.date('Choose the first day.'),
+    total: z.number('Enter the total, like 120.50.').positive('The total is more than 0.'),
+    until: z.iso.date('Choose the last day.'),
+  })
+  .refine((order) => order.from <= order.until, { error: 'It ends after it starts.', path: ['until'] });
+
+// In onConnect.
+checkForm(this._refs.form, {
+  alert: this._refs.alert, // a JlAlert, for what is about no field
+  schema: Order,
+  signal: this.killSignal,
+  submit: (order, check) => this.save(order, check), // typed: z.output<typeof Order>
+});
+```
+
+- The schema's keys are the controls' `name`s; its messages are what the fields say, so write them for people: "Enter
+  the job number, like CH-2026-0160", never "Invalid".
+- Any library that follows Standard Schema works (Zod from 3.24, Valibot from 1.0, ArkType from 2.0): use the one the app has. The app installs it: jlib
+  depends on none.
+- Values come typed from the controls: a number (`null` while empty), a list, a boolean. No `z.coerce`. An empty text is
+  `''`: `.min(1, '…')` asks for an answer, `.or(z.literal(''))` lets an empty one through a format. A disabled control is
+  left out: its key is `.optional()`.
+- Without `schema`, the controls' own checks (`required`, `min`, `type="email"`…) are written under the fields, in the
+  browser's words or jlib's. With one, they still count, after the schema's messages.
+- Every control goes in a `JlField`, a checkbox too (a field without a label). A message with no field of its name goes
+  in `alert`; without an `alert`, `checkForm` throws rather than refuse in silence.
+- It sets `noValidate`, takes no second submission while `submit` runs, and clears its errors at a reset.
+- By hand: `field.error.set('…')`, and `''` to clear. A form in a `JlDialog` or a `JlDrawer` opens with the focus on its
+  first control: focus nothing yourself, or write `autofocus` on another one (`<JlInput name="total" autofocus />`).
 
 ## What the server refuses
 
-An error about a field goes under that field; anything else in a `JlAlert` at the top of the form, or above a
-dialog's buttons. Never a toast: the toast goes, the form stays.
+An error about a field goes under that field, with the check `submit` gets: `check.showErrors({ customer: 'No customer has this name.' })`, where it
+stays until that field changes. Anything else goes in the form's `JlAlert`, at its top or above a dialog's buttons. Never
+a toast: the toast goes, the form stays.
 
 ## A form in a dialog
 
@@ -138,15 +169,18 @@ A small thing created or changed where it is listed: its fields in a `JlDialog`,
 ```tsx
 // src/pages/new-order-dialog.tsx
 import { Jadis } from '@jadis/core';
-import { JlAlert, JlButton, JlDialog, JlField, JlInput, JlNumberInput, JlStack } from '@syware/jlib';
+import { checkForm, JlAlert, JlButton, JlDialog, JlField, JlInput, JlNumberInput, JlStack } from '@syware/jlib';
+import { z } from 'zod';
 
 import { ApiError, createOrder } from '../services/orders';
 
+import type { FormCheck } from '@syware/jlib';
 import type { NewOrder, Order } from '../types/order.types';
 
-type FieldErrors = Record<keyof NewOrder, string>;
-
-const NO_ERRORS: FieldErrors = { customer: '', total: '' };
+const NewOrderAnswers = z.object({
+  customer: z.string().trim().min(1, 'Enter the customer, as on their invoices.'),
+  total: z.number('Enter the total, like 120.50.').positive('The total is more than 0.'),
+});
 
 /** Creates an order: its fields checked on submit, the server's refusals where they belong. */
 export class NewOrderDialog extends Jadis {
@@ -156,18 +190,14 @@ export class NewOrderDialog extends Jadis {
 
   private readonly _refs = this.useRefs((ref) => ({
     alert: ref(JlAlert),
-    customer: ref<JlField>('.customer'),
-    customerInput: ref(JlInput),
     dialog: ref(JlDialog),
     form: ref<HTMLFormElement>('form'),
     save: ref<JlButton>('.save'),
-    total: ref<JlField>('.total'),
-    totalInput: ref(JlNumberInput),
   }));
 
   templateHtml(): Node {
     return (
-      <form noValidate>
+      <form>
         <JlDialog
           heading="New order"
           description="It is created open; its lines are added on its page."
@@ -175,11 +205,11 @@ export class NewOrderDialog extends Jadis {
         >
           <JlStack>
             <JlAlert tone="danger" hidden />
-            <JlField class="customer" label="Customer" required>
-              <JlInput name="customer" autocomplete="organization" required />
+            <JlField label="Customer" required>
+              <JlInput name="customer" autocomplete="organization" />
             </JlField>
-            <JlField class="total" label="Total" hint="In Swiss francs." required>
-              <JlNumberInput name="total" min={0} step={0.05} required />
+            <JlField label="Total" hint="In Swiss francs." required>
+              <JlNumberInput name="total" step={0.05} />
             </JlField>
           </JlStack>
           <JlButton slot="actions" label="Cancel" onPress={() => this._refs.dialog.close()} />
@@ -190,77 +220,37 @@ export class NewOrderDialog extends Jadis {
   }
 
   onConnect(): void {
-    this.on(this._refs.form, 'submit', (event) => {
-      event.preventDefault();
-      void this.submit();
+    checkForm(this._refs.form, {
+      alert: this._refs.alert,
+      schema: NewOrderAnswers,
+      signal: this.killSignal,
+      submit: (order, check) => this.create(order, check),
     });
-    this._refs.customerInput.events.register('input', () => this.checkAgain());
-    this._refs.totalInput.events.register('change', () => this.checkAgain());
   }
 
-  /** Opens the dialog, empty. */
+  /** Opens the dialog, empty: a reset takes the errors of the last time away too. */
   open(): void {
     this._refs.form.reset();
-    this.showErrors(NO_ERRORS);
-    this._refs.alert.hidden = true;
     this._refs.dialog.show();
   }
 
-  private async submit(): Promise<void> {
-    const order = this.readOrder();
-    if (order === null) {
-      this.focusFirstError();
-      return;
-    }
+  private async create(order: NewOrder, check: FormCheck<keyof NewOrder>): Promise<void> {
     this._refs.save.loading.set(true);
     try {
       const created = await createOrder(order, this.killSignal);
       this._refs.dialog.close();
       this.events.emit('created', created);
     } catch (error) {
-      this.showRefusal(error);
+      this.showRefusal(error, check);
     } finally {
       this._refs.save.loading.set(false);
     }
   }
 
-  /** The order the fields describe, or null after writing what is wrong under each field. */
-  private readOrder(): NewOrder | null {
-    const customer = this._refs.customerInput.value.get().trim();
-    const total = this._refs.totalInput.value.get();
-    this.showErrors({
-      customer: customer === '' ? 'Enter the customer, as on their invoices.' : '',
-      total: total === null ? 'Enter the total, like 120.50.' : '',
-    });
-    return customer === '' || total === null ? null : { customer, total };
-  }
-
-  /** Once a field shows an error, each change checks again: the error goes as soon as the answer is right. */
-  private checkAgain(): void {
-    if (this._refs.customer.error.get() !== '' || this._refs.total.error.get() !== '') {
-      this.readOrder();
-    }
-  }
-
-  private showErrors(errors: FieldErrors): void {
-    this._refs.customer.error.set(errors.customer);
-    this._refs.total.error.set(errors.total);
-  }
-
-  private focusFirstError(): void {
-    if (this._refs.customer.error.get() !== '') {
-      this._refs.customerInput.focus();
-      return;
-    }
-    this._refs.totalInput.focus();
-  }
-
-  /** What the server refused: under its field when it names one, above the buttons otherwise. */
-  private showRefusal(error: unknown): void {
-    const fields = error instanceof ApiError ? error.fields : {};
-    this.showErrors({ customer: fields.customer ?? '', total: fields.total ?? '' });
-    if (fields.customer !== undefined || fields.total !== undefined) {
-      this.focusFirstError();
+  /** What the server refused: under its field when it names one, above the fields otherwise. */
+  private showRefusal(error: unknown, check: FormCheck<keyof NewOrder>): void {
+    if (error instanceof ApiError && Object.keys(error.fields).length > 0) {
+      check.showErrors(error.fields);
       return;
     }
     this._refs.alert.description.set(error instanceof ApiError ? error.message : 'The order was not created.');
@@ -318,6 +308,8 @@ The whole page is in [recipes.md](recipes.md#a-settings-form-that-guards-its-cha
   `JlSearch`, and `JlCombobox` or `JlTagInput` when Enter chose or added nothing (a `JlInput` fires `enter` first). In
   jlib 0.11.1 and before it did not, and apps wrote `onEnter={() => form.requestSubmit()}` on their fields: remove it
   when updating, or the form submits twice.
+- `JlInputList` is no control of the form: `FormData` and `checkForm` leave it out. Read its `values.get()` beside them.
+- A `JlSelect` without a `placeholder` counts as answered: it shows and sends its first option.
 - `JlField` names its control: don't give the control a `label` of its own as well.
 - jsdom keeps no form value for form-associated elements: test what the view reads from the controls, and the
   submission in a browser ([testing.md](testing.md)).

@@ -15,6 +15,10 @@ and documented on [the documentation site](https://bioleyl.github.io/jlib/).
   the halo of a focused text field, valid or not.
 - **`--jl-font-2xs`** (11px), the size of the capitals over a group, keycaps and counts, and
   **`--jl-disabled-opacity`** (0.5), the fade of what cannot be used.
+- **`checkForm()`** checks a form and writes each error under its `jl-field`: with a schema of Zod, Valibot, ArkType or any
+  library that follows [Standard Schema](https://standardschema.dev), or with the controls' own checks. It gives the
+  values with their types, focuses the first wrong control, and shows what the server refused. The documentation has a
+  **Forms** section for it all.
 - **`--jl-line-control`**, the edge of what people fill in or tick, and **`--jl-placeholder`** with
   **`--jl-placeholder-weight`**, what an empty field says.
 - **`json` in `jl-code-block`'s languages.**
@@ -40,6 +44,7 @@ and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
 ### Fixed
 
+- **A required `jl-chip-group` with `multiple`** no longer writes `aria-required` on its group, where ARIA has none.
 - **Screen readers say a `jl-field`'s hint or error with its control**, each time it takes the focus: the error was
   said once as it appeared, and the hint never.
 - **A `jl-side-nav` item's `mark` without a `color` reads in the dark theme**: dark letters on the light blue (7:1), where
