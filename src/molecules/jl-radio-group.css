@@ -39,7 +39,7 @@
 
 .option[aria-disabled="true"] {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--jl-disabled-opacity);
 }
 
 /* The focus ring goes on the dot, where the eye looks for the choice. */
@@ -55,7 +55,7 @@
   width: var(--dot);
   height: var(--dot);
   margin-top: 1px;
-  border: 1px solid var(--jl-line-strong);
+  border: 1px solid var(--jl-line-control);
   border-radius: 50%;
   background: var(--jl-surface);
   transition:
@@ -86,7 +86,7 @@
 }
 
 .option:not([aria-disabled="true"], [aria-checked="true"]):hover .dot {
-  border-color: color-mix(in srgb, var(--jl-line-strong) 60%, var(--jl-text) 18%);
+  border-color: color-mix(in srgb, var(--jl-line-control) 70%, var(--jl-text));
 }
 
 .text {

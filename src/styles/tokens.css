@@ -10,6 +10,8 @@
     --jl-font-sans: "Manrope Variable", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
     --jl-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
+    /* The capitals over a group, keycaps, counts: the smallest text there is. */
+    --jl-font-2xs: 11px;
     --jl-font-xs: 12px;
     --jl-font-sm: 13px;
     --jl-font-md: 14px;
@@ -21,8 +23,11 @@
     --jl-text-2: #3a3f47;
     /* Secondary text: 6.2:1 on white. */
     --jl-muted: #5b616b;
-    /* Icons and decorations only: 3.2:1 on white is enough for them, not for text. */
-    --jl-faint: #8a9099;
+    /* Icons and decorations only: 3:1 on every ground (3.5 on white) is enough for them, not for text. */
+    --jl-faint: #848a93;
+    /* What an empty field says: quieter than an answer, by its thinner letters too, and still text (4.5:1). */
+    --jl-placeholder: #71767f;
+    --jl-placeholder-weight: 300;
 
     --jl-bg: #ffffff;
     --jl-surface: #ffffff;
@@ -32,6 +37,8 @@
     --jl-line: #e6e8eb;
     --jl-line-soft: #eef0f2;
     --jl-line-strong: #d5d9de;
+    /* The edge of what people fill in or tick: 3:1 on the surface and on the ground of a disabled field. */
+    --jl-line-control: #8b8f96;
 
     /* The SyWare logo's blue: marks, focus rings, progress. 3.8:1 on white: enough for shapes, never for text. */
     --jl-brand: #0e88d3;
@@ -89,6 +96,8 @@
     --jl-control-lg: 44px;
     /* The text people type in fields. */
     --jl-control-font: var(--jl-font-md);
+    /* What cannot be used: the same fade on every control. */
+    --jl-disabled-opacity: 0.5;
 
     /* The widest a page gets: a form, most pages, and the tables and grids that need the room. */
     --jl-page-form: 720px;
@@ -117,6 +126,8 @@
       --jl-text-2: #c3c8cf;
       --jl-muted: #959ca6;
       --jl-faint: #6b727c;
+      --jl-placeholder: #787e86;
+      --jl-placeholder-weight: 400;
       --jl-bg: #0f1113;
       --jl-surface: #0f1113;
       --jl-surface-2: #16191c;
@@ -125,6 +136,7 @@
       --jl-line: #262a2f;
       --jl-line-soft: #1f2327;
       --jl-line-strong: #343a41;
+      --jl-line-control: #61666d;
       --jl-brand: #1a9be0;
       --jl-accent: #3ea6e8;
       --jl-accent-strong: #6cc0f2;
@@ -162,6 +174,8 @@
     --jl-text-2: #c3c8cf;
     --jl-muted: #959ca6;
     --jl-faint: #6b727c;
+    --jl-placeholder: #787e86;
+    --jl-placeholder-weight: 400;
     --jl-bg: #0f1113;
     --jl-surface: #0f1113;
     --jl-surface-2: #16191c;
@@ -170,6 +184,7 @@
     --jl-line: #262a2f;
     --jl-line-soft: #1f2327;
     --jl-line-strong: #343a41;
+    --jl-line-control: #61666d;
     --jl-brand: #1a9be0;
     --jl-accent: #3ea6e8;
     --jl-accent-strong: #6cc0f2;

@@ -208,7 +208,7 @@ nav {
   padding: 4px 10px 6px;
   overflow: hidden;
   color: var(--jl-muted);
-  font-size: 11px;
+  font-size: var(--jl-font-2xs);
   font-weight: 650;
   letter-spacing: 0.08em;
   text-overflow: ellipsis;
@@ -337,11 +337,11 @@ nav {
   border-radius: var(--jl-radius-xs);
   background: var(--jl-surface-3);
   color: var(--jl-text-2);
-  font-size: 11px;
+  font-size: var(--jl-font-2xs);
   font-weight: 700;
 }
 
-/* An item's mark: its letters on its colour, at every depth and in the rail. */
+/* An item's mark: its letters on its colour, at every depth and in the rail. White on a colour of the page's own. */
 .item-mark {
   display: inline-flex;
   flex: none;
@@ -351,8 +351,8 @@ nav {
   height: 22px;
   border-radius: var(--jl-radius-xs);
   background: var(--jl-mark-color, var(--jl-accent));
-  color: #fff;
-  font-size: 10px;
+  color: var(--jl-mark-ink, var(--jl-on-accent));
+  font-size: var(--jl-font-2xs);
   font-weight: 750;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -404,7 +404,7 @@ nav {
   border-radius: var(--jl-radius-pill);
   background: var(--jl-surface-3);
   color: var(--jl-text-2);
-  font-size: 11px;
+  font-size: var(--jl-font-2xs);
   font-weight: 650;
   line-height: 14px;
   text-align: center;

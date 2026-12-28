@@ -3912,21 +3912,24 @@ describe('forced colours', () => {
   });
 });
 
-// The faint ink is for icons: at 3.2:1 it is too light for text, which starts at the muted one.
+// The faint ink is for icons: at 3.5:1 it is too light for text, which starts at the placeholder's.
 describe('the quietest texts', () => {
-  it('are in the muted ink: a placeholder, an unchosen select, a comment in code', async () => {
+  it('are in inks made for text: a placeholder, an unchosen select, a comment in code', async () => {
     const page = await open('/components/code-block');
     await mount(
       page,
-      `<jl-input label="Name" placeholder="Ada"></jl-input>
+      `<jl-input label="Name" placeholder="Your name"></jl-input>
        <jl-select label="Size" placeholder="Choose"><option value="s">Small</option></jl-select>
        <jl-code-block language="ts" code="// A comment"></jl-code-block>`
     );
     const inks = await page.evaluate(() => {
       const area = document.querySelector('#test-area') as HTMLElement;
-      const probe = document.createElement('span');
-      probe.style.color = 'var(--jl-muted)';
-      area.append(probe);
+      const inkOf = (token: string): string => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${token})`;
+        area.append(probe);
+        return getComputedStyle(probe).color;
+      };
       const inside = (tag: string, selector: string): Element | null | undefined =>
         area.querySelector(tag)?.shadowRoot?.querySelector(selector);
       const input = inside('jl-input', 'input');
@@ -3934,12 +3937,50 @@ describe('the quietest texts', () => {
       const comment = inside('jl-code-block', '.tok-comment');
       return {
         comment: comment ? getComputedStyle(comment).color : 'missing',
-        muted: getComputedStyle(probe).color,
+        muted: inkOf('--jl-muted'),
         placeholder: input ? getComputedStyle(input, '::placeholder').color : 'missing',
+        placeholderInk: inkOf('--jl-placeholder'),
         select: select ? getComputedStyle(select).color : 'missing',
       };
     });
-    expect(inks).toEqual({ comment: inks.muted, muted: inks.muted, placeholder: inks.muted, select: inks.muted });
+    expect(inks).toEqual({
+      comment: inks.muted,
+      muted: inks.muted,
+      placeholder: inks.placeholderInk,
+      placeholderInk: inks.placeholderInk,
+      select: inks.placeholderInk,
+    });
+    expect(inks.placeholderInk).not.toBe(inks.muted);
+    expect(state.errors).toEqual([]);
+  });
+
+  it('go from a disabled field, whose value stays', async () => {
+    const page = await open('/components/field');
+    await mount(
+      page,
+      `<jl-input class="empty" label="Name" placeholder="Your name" disabled></jl-input>
+       <jl-input class="filled" label="Name" value="Ada" disabled></jl-input>
+       <jl-select class="empty" label="Size" placeholder="Choose" disabled><option value="s">Small</option></jl-select>
+       <jl-select class="filled" label="Size" value="s" disabled><option value="s">Small</option></jl-select>
+       <fieldset disabled><jl-textarea label="Notes" placeholder="Anything else?"></jl-textarea></fieldset>`
+    );
+    const inks = await page.evaluate(() => {
+      const inkOf = (selector: string, pseudo?: string): string => {
+        const native = document.querySelector(`#test-area ${selector}`)?.shadowRoot?.querySelector('.native');
+        return native ? getComputedStyle(native, pseudo).color : 'missing';
+      };
+      return {
+        area: inkOf('jl-textarea', '::placeholder'),
+        emptyInput: inkOf('jl-input.empty', '::placeholder'),
+        emptySelect: inkOf('jl-select.empty'),
+        filledInput: inkOf('jl-input.filled'),
+        filledSelect: inkOf('jl-select.filled'),
+      };
+    });
+    const none = 'rgba(0, 0, 0, 0)';
+    expect(inks).toMatchObject({ area: none, emptyInput: none, emptySelect: none });
+    expect(inks.filledInput).not.toBe(none);
+    expect(inks.filledSelect).toBe(inks.filledInput);
     expect(state.errors).toEqual([]);
   });
 });

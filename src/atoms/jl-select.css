@@ -32,7 +32,14 @@
 }
 
 :host([placeholder-shown]) .native {
-  color: var(--jl-muted);
+  color: var(--jl-placeholder);
+  font-weight: var(--jl-placeholder-weight);
+}
+
+/* As a text field's placeholder: nothing to choose, so nothing asked. */
+:host([placeholder-shown][disabled]) .native,
+:host([placeholder-shown]:disabled) .native {
+  color: transparent;
 }
 
 /* The list keeps the text colour even while the placeholder greys the closed field. */
@@ -40,6 +47,10 @@ option,
 optgroup {
   background: var(--jl-surface);
   color: var(--jl-text);
+}
+
+option {
+  font-weight: 400;
 }
 
 .chevron {

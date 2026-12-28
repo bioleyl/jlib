@@ -90,7 +90,7 @@
 
 .chip:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--jl-disabled-opacity);
 }
 
 /* A line box taller than the chip's own line-height of 1: the accents of É, Â, Ö stay inside what overflow clips. */

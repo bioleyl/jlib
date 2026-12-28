@@ -6,7 +6,7 @@
   width: 100%;
   min-height: var(--height, var(--jl-control-md));
   padding: 0 12px;
-  border: 1px solid var(--jl-line-strong);
+  border: 1px solid var(--jl-line-control);
   border-radius: var(--jl-radius-sm);
   background: var(--jl-surface);
   color: var(--jl-text);
@@ -18,7 +18,7 @@
 }
 
 .control:hover {
-  border-color: color-mix(in srgb, var(--jl-line-strong) 60%, var(--jl-text) 18%);
+  border-color: color-mix(in srgb, var(--jl-line-control) 70%, var(--jl-text));
 }
 
 .control:focus-within {
@@ -63,7 +63,14 @@
 }
 
 .native::placeholder {
-  color: var(--jl-muted);
+  color: var(--jl-placeholder);
+  font-weight: var(--jl-placeholder-weight);
+}
+
+/* Nobody can answer a disabled field: what it asks would only look like its answer, in nearly the same grey. */
+:host([disabled]) .native::placeholder,
+:host(:disabled) .native::placeholder {
+  color: transparent;
 }
 
 .native:focus-visible {

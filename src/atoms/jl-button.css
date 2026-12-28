@@ -107,7 +107,7 @@
 .base:disabled,
 .base[aria-disabled="true"] {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--jl-disabled-opacity);
 }
 
 /* Its icons' size, by its own: each icon reads --icon-size. */

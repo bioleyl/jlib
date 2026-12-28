@@ -47,9 +47,8 @@
 }
 
 .tab[aria-disabled] {
-  color: var(--jl-faint);
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: var(--jl-disabled-opacity);
 }
 
 .badge {
@@ -58,7 +57,7 @@
   border-radius: var(--jl-radius-pill);
   background: var(--jl-surface-3);
   color: var(--jl-text-2);
-  font-size: 11px;
+  font-size: var(--jl-font-2xs);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   line-height: 16px;

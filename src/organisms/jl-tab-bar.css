@@ -30,7 +30,7 @@ nav {
   border: none;
   background: none;
   color: var(--jl-muted);
-  font-size: 11px;
+  font-size: var(--jl-font-2xs);
   font-weight: 600;
   line-height: 1.4;
   text-decoration: none;
@@ -94,7 +94,7 @@ nav {
   border-radius: var(--jl-radius-pill);
   background: var(--jl-accent);
   color: var(--jl-on-accent);
-  font-size: 10px;
+  font-size: var(--jl-font-2xs);
   font-weight: 700;
   line-height: 14px;
   text-align: center;

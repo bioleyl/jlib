@@ -86,7 +86,7 @@ nav {
 
 .button:disabled {
   cursor: not-allowed;
-  opacity: 0.4;
+  opacity: var(--jl-disabled-opacity);
 }
 
 .page[aria-current] {
@@ -100,7 +100,7 @@ nav {
   width: calc(var(--entry) - 10px);
   align-items: flex-end;
   justify-content: center;
-  color: var(--jl-faint);
+  color: var(--jl-muted);
   font-size: var(--font-size);
   user-select: none;
 }

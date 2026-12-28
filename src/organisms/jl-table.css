@@ -337,7 +337,7 @@ tbody tr[data-index] {
   width: 16px;
   height: 16px;
   margin: 0;
-  border: 1.5px solid var(--jl-line-strong);
+  border: 1.5px solid var(--jl-line-control);
   border-radius: 4px;
   background: var(--jl-surface);
   cursor: pointer;
@@ -359,7 +359,7 @@ tbody tr[data-index] {
 
 .checkbox:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--jl-disabled-opacity);
 }
 
 .mark {

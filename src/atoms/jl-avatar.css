@@ -58,7 +58,7 @@
   border-radius: 50%;
   background: var(--bg);
   color: var(--fg);
-  font-size: calc(var(--size) * 0.38);
+  font-size: max(var(--jl-font-2xs), var(--size) * 0.38);
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1;

@@ -57,7 +57,8 @@ input {
 }
 
 input::placeholder {
-  color: var(--jl-muted);
+  color: var(--jl-placeholder);
+  font-weight: var(--jl-placeholder-weight);
 }
 
 input:focus-visible {
@@ -76,7 +77,7 @@ kbd {
   border-radius: var(--jl-radius-xs);
   background: var(--jl-surface);
   color: var(--jl-muted);
-  font-size: 11px;
+  font-size: var(--jl-font-2xs);
   font-weight: 500;
   line-height: 1;
 }

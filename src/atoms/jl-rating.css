@@ -89,5 +89,5 @@
 
 :host([disabled]) .rating {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--jl-disabled-opacity);
 }

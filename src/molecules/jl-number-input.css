@@ -19,7 +19,7 @@
   background: none;
   color: var(--jl-faint);
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--jl-disabled-opacity);
 }
 
 :host([size="sm"]) .action {

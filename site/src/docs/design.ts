@@ -38,7 +38,7 @@ export const PRINCIPLES: readonly { title: string; text: string }[] = [
 
 export const COLOUR_FAMILIES: readonly ColourFamily[] = [
   {
-    description: 'Four steps of ink, from the text of a page to the decorations around it.',
+    description: 'Five steps of ink, from the text of a page to the decorations around it.',
     label: 'Ink',
     roles: [
       { against: '--jl-surface', name: 'Text', token: '--jl-text', use: 'Body text and headings.' },
@@ -52,7 +52,13 @@ export const COLOUR_FAMILIES: readonly ColourFamily[] = [
         against: '--jl-surface',
         name: 'Muted',
         token: '--jl-muted',
-        use: 'Hints, captions, labels, placeholders of meaning.',
+        use: 'Hints, captions, labels.',
+      },
+      {
+        against: '--jl-surface',
+        name: 'Placeholder',
+        token: '--jl-placeholder',
+        use: 'What an empty field says, in thinner letters on white.',
       },
       {
         against: '--jl-surface',
@@ -71,7 +77,13 @@ export const COLOUR_FAMILIES: readonly ColourFamily[] = [
       { name: 'Surface 2', token: '--jl-surface-2', use: 'Hover, sunken areas, read-only fields.' },
       { name: 'Surface 3', token: '--jl-surface-3', use: 'Pressed states, tracks, neutral badges.' },
       { name: 'Line', token: '--jl-line', use: 'The lines between things.' },
-      { name: 'Line strong', token: '--jl-line-strong', use: 'The borders of controls.' },
+      { name: 'Line strong', token: '--jl-line-strong', use: 'Around buttons and chips.' },
+      {
+        against: '--jl-surface',
+        name: 'Line control',
+        token: '--jl-line-control',
+        use: 'Around fields, checkboxes, radios and switches.',
+      },
     ],
   },
   {
@@ -113,47 +125,58 @@ export const COLOUR_FAMILIES: readonly ColourFamily[] = [
   },
 ];
 
+/** The scale as the components draw it; a step without a token is one component's own. */
 export const TYPE_SCALE: readonly TypeStep[] = [
   {
-    lineHeight: 1.05,
+    lineHeight: 1.08,
     name: 'Display',
     sample: 'Just the platform.',
-    size: 54,
-    use: 'The one headline of a landing page.',
-    weight: 750,
+    size: 46,
+    use: 'The one headline of a landing page or a sign-in.',
+    weight: 800,
   },
   {
-    lineHeight: 1.15,
+    lineHeight: 1.2,
+    name: 'Figure',
+    sample: '1,284',
+    size: 28,
+    token: '--jl-font-2xl',
+    use: 'The number of a stat.',
+    weight: 700,
+  },
+  {
+    lineHeight: 1.25,
     name: 'Title',
     sample: 'Production deploy',
-    size: 34,
-    use: 'The title of a page (h1).',
-    weight: 750,
+    size: 26,
+    use: 'The title of a page.',
+    weight: 700,
   },
   {
     lineHeight: 1.3,
     name: 'Heading',
     sample: 'Environment variables',
-    size: 22,
-    use: 'Sections of a page (h2).',
+    size: 20,
+    token: '--jl-font-xl',
+    use: 'The sections of a page.',
     weight: 700,
   },
   {
     lineHeight: 1.3,
-    name: 'Subheading',
+    name: 'Window title',
     sample: 'Invite people',
     size: 17,
-    use: 'Dialogs, cards, groups (h3).',
+    use: 'Dialogs and drawers.',
     weight: 650,
   },
   {
-    lineHeight: 1.6,
-    muted: true,
-    name: 'Lead',
-    sample: 'Pick who can see the project.',
-    size: 17,
-    use: 'The sentence under a title.',
-    weight: 400,
+    lineHeight: 1.4,
+    name: 'Subheading',
+    sample: 'Payment method',
+    size: 16,
+    token: '--jl-font-lg',
+    use: 'Cards, empty states, groups.',
+    weight: 650,
   },
   {
     lineHeight: 1.55,
@@ -161,7 +184,7 @@ export const TYPE_SCALE: readonly TypeStep[] = [
     sample: 'Changes are saved as you type.',
     size: 14,
     token: '--jl-font-md',
-    use: 'Text, controls, tables.',
+    use: 'Text, controls, tables, the sentence under a title.',
     weight: 400,
   },
   {
@@ -189,7 +212,8 @@ export const TYPE_SCALE: readonly TypeStep[] = [
     name: 'Label',
     sample: 'Atoms',
     size: 11,
-    use: 'The small capitals over a group.',
+    token: '--jl-font-2xs',
+    use: 'The small capitals over a group, keycaps, counts.',
     weight: 650,
   },
   {
@@ -205,10 +229,11 @@ export const TYPE_SCALE: readonly TypeStep[] = [
 
 export const FONT_WEIGHTS: readonly { weight: number; use: string }[] = [
   { use: 'Body text', weight: 400 },
-  { use: 'Emphasis in text', weight: 500 },
+  { use: 'File names, quiet emphasis', weight: 500 },
   { use: 'Controls and labels', weight: 600 },
-  { use: 'Headings', weight: 700 },
-  { use: 'Titles', weight: 800 },
+  { use: 'Titles of cards, dialogs, alerts', weight: 650 },
+  { use: 'Titles of pages, figures', weight: 700 },
+  { use: 'The headline', weight: 800 },
 ];
 
 export const SPACE_SCALE: readonly SpaceStep[] = [
@@ -227,9 +252,9 @@ export const SPACE_SCALE: readonly SpaceStep[] = [
 export const RADII: readonly RadiusStep[] = [
   { token: '--jl-radius-xs', use: 'Keycaps, inline code, small inner buttons.' },
   { token: '--jl-radius-sm', use: 'Buttons and fields.' },
-  { token: '--jl-radius', use: 'Menus, popovers, code blocks.' },
-  { token: '--jl-radius-lg', use: 'Cards and dialogs.' },
-  { token: '--jl-radius-xl', use: 'Sheets and large frames.' },
+  { token: '--jl-radius', use: 'Menus, popovers, alerts, tables, code blocks.' },
+  { token: '--jl-radius-lg', use: 'Cards, dialogs, toasts.' },
+  { token: '--jl-radius-xl', use: 'The top of a drawer that rises from the bottom.' },
   { token: '--jl-radius-pill', use: 'Badges, chips, switches, avatars.' },
 ];
 
@@ -240,17 +265,35 @@ export const ELEVATIONS: readonly Elevation[] = [
     token: 'border: 1px solid var(--jl-line)',
     use: 'Cards, panels, tables, fields: most of an interface.',
   },
-  { level: '1', name: 'Floating', token: '--jl-shadow', use: 'Menus, popovers, lists of options, tooltips.' },
-  { level: '2', name: 'Overlay', token: '--jl-shadow-lg', use: 'Dialogs, drawers, toasts, the command palette.' },
+  {
+    level: '1',
+    name: 'Raised',
+    token: '--jl-shadow-sm',
+    use: 'A part lifted from its track: the thumb of a segmented control, a step of a flow.',
+  },
+  { level: '2', name: 'Hint', token: '--jl-shadow', use: 'Tooltips.' },
+  {
+    level: '3',
+    name: 'Floating',
+    token: '--jl-shadow-lg',
+    use: 'Menus, popovers, lists of options, dialogs, drawers, toasts, the command palette.',
+  },
 ];
 
 export const MOTION_USES: readonly MotionUse[] = [
-  { duration: '--jl-fast', how: 'Colour and border only.', what: 'Hover and press' },
-  { duration: '--jl-fast', how: 'Fade in, rise 2px.', what: 'Menus, popovers, tooltips' },
-  { duration: '--jl-slow', how: 'Fade in, rise 8px from 98%.', what: 'Dialogs and the command palette' },
+  { duration: '--jl-fast', how: 'Colour, border and halo.', what: 'Hover, press and focus' },
+  { duration: '--jl-fast', how: 'Fade in from 98%, dropping 2px into place.', what: 'Menus, popovers, tooltips' },
+  { duration: '--jl-fast', how: 'Fade in from 98%, dropping 6px.', what: 'The command palette' },
+  { duration: '--jl-fast', how: 'Slide to the other side.', what: 'The thumb of a switch' },
+  { duration: '--jl-slow', how: 'Fade in from 98%, rising 8px.', what: 'Dialogs' },
   { duration: '--jl-slow', how: 'Slide from their edge.', what: 'Drawers and toasts' },
-  { duration: '--jl-slow', how: 'Slide to the chosen item.', what: 'Tab and segment indicators, switch thumbs' },
+  { duration: '--jl-slow', how: 'Slide to the chosen item.', what: 'Tab and segment indicators' },
   { duration: '--jl-slow', how: 'Height grows with the content.', what: 'Accordion panels' },
+  {
+    duration: 'endless',
+    how: 'Turns or travels until the work is done.',
+    what: 'Spinners, unknown progress, skeletons',
+  },
 ];
 
 export const KEY_PATTERNS: readonly KeyPattern[] = [

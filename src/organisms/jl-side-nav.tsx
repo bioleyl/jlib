@@ -28,8 +28,10 @@ export const SIDE_NAV_COLLAPSIBLES: readonly SideNavCollapsible[] = ['none', 'bu
 const ICON_SIZE = 16;
 const CHEVRON_SIZE = 14;
 const ACTION_ICON_SIZE = 14;
-// The mark's colour, set on the row for its CSS.
+// The mark's colour, set on the row for its CSS, and the ink that goes with a colour the page gives: white in both themes.
 const MARK_COLOR = '--jl-mark-color';
+const MARK_INK = '--jl-mark-ink';
+const INK_ON_COLOR = 'var(--jl-on-brand)';
 const COLLAPSE_ICON = 'panel-left-close';
 const EXPAND_ICON = 'panel-left-open';
 const FOLD_BUTTON = 'fold-button';
@@ -560,6 +562,7 @@ export class JlSideNav<Id extends string = string> extends JlElement {
     // Through the CSSOM, which a page's content security policy allows where a style attribute is refused.
     if (item.color !== undefined) {
       row.style.setProperty(MARK_COLOR, item.color);
+      row.style.setProperty(MARK_INK, INK_ON_COLOR);
     }
     return row;
   }
