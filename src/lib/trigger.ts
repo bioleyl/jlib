@@ -42,11 +42,18 @@ export function deepActiveElement(root: DocumentOrShadowRoot): Element | null {
 const isFormComponent = (element: Element): boolean =>
   (element.constructor as { formAssociated?: boolean }).formAssociated === true;
 
+/** A component drawn: before its first connection its shadow root is empty, and `focus()` finds nothing inside. */
+const isDrawn = (element: Element): boolean => element.shadowRoot?.childNodes.length !== 0;
+
+/** jsdom has no `checkVisibility`: everything shows there, as an app's test that opens a dialog expects. */
+const isShown = (element: Element): boolean =>
+  typeof element.checkVisibility !== 'function' || element.checkVisibility();
+
 const canFocus = (element: Element): element is HTMLElement =>
   element instanceof HTMLElement
-  && (element.matches(NATIVE_FOCUSABLE) || isFormComponent(element))
+  && (element.matches(NATIVE_FOCUSABLE) || (isFormComponent(element) && isDrawn(element)))
   && !element.matches(':disabled')
-  && element.checkVisibility();
+  && isShown(element);
 
 /** What stands under an element in the page: a slot's assigned elements, a shadow root's, or else its children. */
 function shownChildren(element: Element): Element[] {
@@ -65,4 +72,14 @@ const shownTree = (element: Element): Element[] => [element, ...shownChildren(el
  */
 export function firstFocusable(elements: readonly Element[]): HTMLElement | null {
   return elements.flatMap(shownTree).find(canFocus) ?? null;
+}
+
+/** The control the page marked with `autofocus` among some elements and everything inside them, jlib's own included. */
+export function autofocused(elements: readonly Element[]): HTMLElement | null {
+  return (
+    elements
+      .flatMap(shownTree)
+      .filter((element) => element.matches('[autofocus]'))
+      .find(canFocus) ?? null
+  );
 }

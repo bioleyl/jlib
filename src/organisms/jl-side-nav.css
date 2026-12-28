@@ -283,6 +283,11 @@ nav {
     color var(--jl-fast) var(--jl-ease);
 }
 
+/* The rows fill the part that scrolls: a ring drawn around one would be cut on its side. */
+.item:focus-visible {
+  box-shadow: var(--jl-focus-ring-inset);
+}
+
 .item[data-depth="1"] {
   padding-left: 36px;
 }

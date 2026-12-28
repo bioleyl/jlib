@@ -2,6 +2,7 @@ import { css } from '@jadis/core';
 import { Check, Minus } from 'lucide';
 
 import { JlFormControl } from '../base/jl-form-control';
+import { setAriaFlag } from '../lib/dom';
 import { registerIcons } from '../lib/icons';
 import { BASE_STYLES } from '../styles/shared';
 import styles from './jl-checkbox.css?inline';
@@ -57,6 +58,15 @@ export class JlCheckbox extends JlFormControl {
       this.mirrorValidity(this._refs.native);
     },
     { attribute: 'required' }
+  );
+  /** Drawn in the danger colour, for an error the page found. */
+  readonly invalid = this.useChange(
+    false,
+    (value) => {
+      this.reflect('invalid', value);
+      setAriaFlag(this._refs.native, 'aria-invalid', value);
+    },
+    { attribute: 'invalid' }
   );
   readonly disabled = this.useChange(
     false,

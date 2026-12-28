@@ -40,6 +40,10 @@
   background: var(--jl-surface-2);
 }
 
+:host([invalid]) .group {
+  border-color: var(--jl-danger);
+}
+
 .segment {
   position: relative;
   z-index: 1;
@@ -127,7 +131,7 @@
 
 /* The track scrolls when the options do not fit: a ring drawn outside the segment would be cut. */
 .segment:focus-visible {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--jl-brand) 60%, transparent);
+  box-shadow: var(--jl-focus-ring-inset);
 }
 
 /* The segments' icons' size, by the control's: each icon reads --icon-size. */

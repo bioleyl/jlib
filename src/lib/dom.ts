@@ -25,6 +25,32 @@ export function uniqueId(prefix: string): string {
   return `${prefix}-${sequence.next}`;
 }
 
+const NOTE_ID = 'field-note';
+
+/**
+ * Describes an element of a shadow root to screen readers, after what already describes it there (a checkbox's own
+ * description, a text area's counter). The text is copied into a hidden element beside it, made for the first one:
+ * an id does not reach out of a shadow root, to the text the page shows.
+ */
+export function describeElement(element: Element, text: string): void {
+  const root = element.getRootNode() as ShadowRoot;
+  const note = root.getElementById(NOTE_ID);
+  if (note !== null) {
+    note.textContent = text;
+    return;
+  }
+  if (text === '') {
+    return;
+  }
+  const added = document.createElement('span');
+  added.id = NOTE_ID;
+  added.hidden = true;
+  added.textContent = text;
+  root.append(added);
+  const others = element.getAttribute('aria-describedby');
+  element.setAttribute('aria-describedby', others === null ? NOTE_ID : `${others} ${NOTE_ID}`);
+}
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** An SVG element with its attributes: JSX makes HTML elements only. */

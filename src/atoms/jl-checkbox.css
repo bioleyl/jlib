@@ -57,6 +57,10 @@
   background: var(--jl-accent-strong);
 }
 
+:host([invalid]) .wrap .native:not(:disabled) {
+  border-color: var(--jl-danger);
+}
+
 .mark {
   position: absolute;
   inset: 0;

@@ -99,7 +99,6 @@
     --jl-shadow-sm: 0 1px 2px rgb(11 11 12 / 0.05);
     --jl-shadow: 0 6px 16px -6px rgb(11 11 12 / 0.12);
     --jl-shadow-lg: 0 18px 44px -14px rgb(11 11 12 / 0.22);
-    --jl-focus-ring: 0 0 0 3px color-mix(in srgb, var(--jl-brand) 35%, transparent);
     --jl-scrim: rgb(11 11 12 / 0.38);
 
     --jl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -198,6 +197,23 @@
     --jl-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.6);
     --jl-shadow-lg: 0 18px 44px -12px rgb(0 0 0 / 0.7);
     --jl-scrim: rgb(0 0 0 / 0.55);
+  }
+
+  /*
+   * The focus, in the brand's blue undiluted: 3.8:1 on white and 6.1:1 on dark, where a mark needs 3:1. Declared for
+   * each theme, or a dark part of a light page would take the light page's colours.
+   */
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    /* A line around what has the focus, set off from it by a pixel of the surface. */
+    --jl-focus-ring: 0 0 0 1px var(--jl-surface), 0 0 0 3px var(--jl-brand);
+    /* The same line inside the edge, for what a scroller or a neighbour would cut. */
+    --jl-focus-ring-inset: inset 0 0 0 2px var(--jl-brand);
+    /* A soft halo, for a text field: its border already takes the accent, for a mouse press too. */
+    --jl-focus-halo: 0 0 0 3px color-mix(in srgb, var(--jl-brand) 35%, transparent);
+    /* The same on a field marked invalid. */
+    --jl-focus-halo-danger: 0 0 0 3px color-mix(in srgb, var(--jl-danger) 25%, transparent);
   }
 
   /*

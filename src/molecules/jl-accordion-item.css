@@ -63,7 +63,7 @@ details[open] .chevron {
 }
 
 summary:focus-visible {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--jl-brand) 60%, transparent);
+  box-shadow: var(--jl-focus-ring-inset);
 }
 
 /*

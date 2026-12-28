@@ -101,6 +101,10 @@
   line-height: 18px;
 }
 
+:host([invalid]) .option .dot {
+  border-color: var(--jl-danger);
+}
+
 /* Cards: each option is a bordered box; the chosen one takes the accent. */
 :host([variant="cards"]) .options {
   gap: 8px;
@@ -129,6 +133,10 @@
 :host([variant="cards"]) .option[aria-checked="true"] {
   border-color: var(--jl-accent);
   background: var(--jl-accent-soft);
+}
+
+:host([invalid][variant="cards"]) .option[role="radio"] {
+  border-color: var(--jl-danger);
 }
 
 :host([variant="cards"]) .option:focus-visible {

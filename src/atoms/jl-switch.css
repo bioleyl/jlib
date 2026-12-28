@@ -67,6 +67,10 @@
   background: var(--jl-accent-strong);
 }
 
+:host([invalid]) .wrap .native:not(:disabled) {
+  border-color: var(--jl-danger);
+}
+
 .thumb {
   position: absolute;
   top: calc((var(--track-height) - var(--thumb)) / 2);

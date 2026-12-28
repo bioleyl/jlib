@@ -1,6 +1,7 @@
 import { Bus } from '@jadis/core';
 
 import { setOrRemove } from './dom';
+import { autofocused, firstFocusable } from './trigger';
 
 // The native dialogs jlib's modals show, in the order they opened: the last one is on top.
 const shown: HTMLDialogElement[] = [];
@@ -72,4 +73,24 @@ const CLOSED_BY_NOTHING = 'none';
  */
 export function setPersistent(dialog: HTMLDialogElement, persistent: boolean): void {
   setOrRemove(dialog, CLOSED_BY, persistent ? CLOSED_BY_NOTHING : '');
+}
+
+/** Whether an element starts in what a scroller shows, so that its focus does not scroll the beginning away. */
+function startsInView(element: Element, scroller: Element): boolean {
+  const { top } = element.getBoundingClientRect();
+  const view = scroller.getBoundingClientRect();
+  return top >= view.top && top <= view.bottom;
+}
+
+/**
+ * Gives the focus of a modal just shown to what it is about, where the browser gives it to the first button of its
+ * header, the close one, which Enter then presses. It goes to the control marked `autofocus`, or the first of the
+ * body, or, when the body has none in view (a text, a long record), the first of the footer. With none of them, it
+ * stays where the browser put it.
+ */
+export function focusModal(dialog: HTMLDialogElement, body: Element, footer: Element): void {
+  const first = firstFocusable([body]);
+  const inBody = first !== null && startsInView(first, body) ? first : null;
+  const target = autofocused([dialog]) ?? inBody ?? firstFocusable([footer]);
+  target?.focus();
 }

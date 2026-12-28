@@ -84,6 +84,15 @@ export class JlRadioGroup<Value extends string = string> extends JlFormControl {
     },
     { attribute: 'required' }
   );
+  /** Drawn in the danger colour, for an error the page found. */
+  readonly invalid = this.useChange(
+    false,
+    (value) => {
+      this.reflect('invalid', value);
+      setAriaFlag(this._refs.group, 'aria-invalid', value);
+    },
+    { attribute: 'invalid' }
+  );
   readonly disabled = this.useChange(
     false,
     (value) => {
@@ -128,6 +137,10 @@ export class JlRadioGroup<Value extends string = string> extends JlFormControl {
       }
     });
     this.on(list, 'keydown', (event) => this.onKey(event));
+  }
+
+  protected override describedElement(): Element {
+    return this._refs.group;
   }
 
   protected resetValue(): void {

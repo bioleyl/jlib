@@ -22,6 +22,12 @@ const VISIBLE_LABEL_TAGS: readonly string[] = ['jl-checkbox', 'jl-switch'];
 /** A component input the field drives, such as a control's `invalid` or `label`. */
 type Settable<Value> = { get(): Value; set(value: Value): void };
 
+/** A control screen readers can be told more about: jlib's form controls. */
+type Describable = { describe(text: string): void };
+
+const isDescribable = (control: HTMLElement): control is HTMLElement & Describable =>
+  typeof Reflect.get(control, 'describe') === 'function';
+
 function inputOf<Value>(element: Element, name: string): Settable<Value> | null {
   const candidate: unknown = Reflect.get(element, name);
   const settable =
@@ -51,6 +57,7 @@ export class JlField extends JlElement {
     (value) => {
       // The CSS hides it while empty, and while there is an error.
       this._refs.hint.textContent = value;
+      this.withControl((control) => this.syncDescription(control));
     },
     { attribute: 'hint' }
   );
@@ -59,7 +66,10 @@ export class JlField extends JlElement {
     '',
     (value) => {
       this.renderError(value);
-      this.withControl((control) => this.syncInvalid(control));
+      this.withControl((control) => {
+        this.syncInvalid(control);
+        this.syncDescription(control);
+      });
     },
     { attribute: 'error' }
   );
@@ -158,6 +168,7 @@ export class JlField extends JlElement {
     this.withControl((control) => {
       this.syncLabel(control);
       this.syncInvalid(control);
+      this.syncDescription(control);
     });
   }
 
@@ -190,6 +201,13 @@ export class JlField extends JlElement {
   private hasOwnLabel(control: HTMLElement, label: string): boolean {
     const { named } = this._state;
     return label !== '' && !(named.control === control && named.label === label);
+  }
+
+  /** Tells the control the text under it, for screen readers to say with its name: the live region says it only once. */
+  private syncDescription(control: HTMLElement): void {
+    if (isDescribable(control)) {
+      control.describe(this.error.get() || this.hint.get());
+    }
   }
 
   /** Marks the control invalid, remembering it unless the page had marked it already. */

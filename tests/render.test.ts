@@ -164,7 +164,7 @@ describe('render budget', () => {
     const group = watch<JlChipGroup>('jl-chip-group');
     group.element.options.set(OPTIONS);
     group.element.value.set(['o2']);
-    expectBuild(await group.measure(), { changes: 52, nodes: 10, renders: 11 });
+    expectBuild(await group.measure(), { changes: 53, nodes: 10, renders: 11 });
     group.remove();
   });
 

@@ -2,6 +2,7 @@ import { css } from '@jadis/core';
 
 import { JlFormControl } from '../base/jl-form-control';
 import { oneOf } from '../lib/attributes';
+import { setAriaFlag } from '../lib/dom';
 import { BASE_STYLES } from '../styles/shared';
 import styles from './jl-switch.css?inline';
 
@@ -52,6 +53,15 @@ export class JlSwitch extends JlFormControl {
   });
   /** What the form gets while the switch is on. */
   readonly value = this.useChange(DEFAULT_VALUE, () => this.renderFormValue(), { attribute: 'value' });
+  /** Drawn in the danger colour, for an error the page found. */
+  readonly invalid = this.useChange(
+    false,
+    (value) => {
+      this.reflect('invalid', value);
+      setAriaFlag(this._refs.native, 'aria-invalid', value);
+    },
+    { attribute: 'invalid' }
+  );
   readonly disabled = this.useChange(
     false,
     (value) => {

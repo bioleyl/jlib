@@ -23,12 +23,12 @@
 /* An open list takes the focus to its options, out of `:focus-within`'s reach: the frame stays lit, as the combobox's. */
 .control:has(.native:open) {
   border-color: var(--jl-accent);
-  box-shadow: var(--jl-focus-ring);
+  box-shadow: var(--jl-focus-halo);
 }
 
 :host([invalid]) .control:has(.native:open) {
   border-color: var(--jl-danger);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--jl-danger) 25%, transparent);
+  box-shadow: var(--jl-focus-halo-danger);
 }
 
 :host([placeholder-shown]) .native {

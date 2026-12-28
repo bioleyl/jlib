@@ -79,6 +79,10 @@
   color: var(--jl-accent);
 }
 
+:host([invalid]) .group .chip {
+  border-color: var(--jl-danger);
+}
+
 /* A chip without an icon of its own shows its check only while chosen. */
 .chip:not([data-icon], [aria-checked="true"], [aria-pressed="true"]) .icon {
   display: none;

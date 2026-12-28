@@ -2,7 +2,7 @@ import { css } from '@jadis/core';
 
 import { JlFormControl } from '../base/jl-form-control';
 import { jsonOf } from '../lib/attributes';
-import { setOrRemove } from '../lib/dom';
+import { setAriaFlag, setOrRemove } from '../lib/dom';
 import { fractionOf, marksOf, parseNumber } from '../lib/numeric';
 import { BASE_STYLES } from '../styles/shared';
 import styles from './jl-slider.css?inline';
@@ -61,6 +61,15 @@ export class JlSlider extends JlFormControl {
   readonly label = this.useChange('', (value) => setOrRemove(this._refs.native, 'aria-label', value), {
     attribute: 'label',
   });
+  /** Drawn in the danger colour, for an error the page found. */
+  readonly invalid = this.useChange(
+    false,
+    (value) => {
+      this.reflect('invalid', value);
+      setAriaFlag(this._refs.native, 'aria-invalid', value);
+    },
+    { attribute: 'invalid' }
+  );
   readonly disabled = this.useChange(
     false,
     (value) => {

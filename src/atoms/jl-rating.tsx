@@ -106,6 +106,10 @@ export class JlRating extends JlFormControl {
     this.on(slider, 'click', (event) => this.onChoose(event));
   }
 
+  protected override describedElement(): Element {
+    return this._refs.slider;
+  }
+
   protected resetValue(): void {
     this.value.set(clampedNumber(0, 0, MAX_LIMIT)(this.getAttribute('value')));
   }

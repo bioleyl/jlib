@@ -1,3 +1,4 @@
+import { describeElement } from '../lib/dom';
 import { formInternals } from '../lib/internals';
 import { formDisabledState } from './form-disabled';
 import { JlElement } from './jl-element';
@@ -54,6 +55,19 @@ export abstract class JlFormControl extends JlElement {
     return this.internals.reportValidity();
   }
 
+  /**
+   * Says more about the field to screen readers, each time it takes the focus: its hint, or what is wrong with it.
+   * `jl-field` calls it with the text it shows; an empty text says nothing more.
+   */
+  describe(text: string): void {
+    this.whenRendered(() => {
+      const described = this.describedElement();
+      if (described !== null) {
+        describeElement(described, text);
+      }
+    });
+  }
+
   /** Called by the browser when the form resets: back to the value the page first gave. */
   formResetCallback(): void {
     this.resetValue();
@@ -66,6 +80,11 @@ export abstract class JlFormControl extends JlElement {
 
   protected isOff(ownDisabled: boolean): boolean {
     return this._formDisabled.isOff(ownDisabled);
+  }
+
+  /** What screen readers stop on in the field: its native element, or the element with the role in its place. */
+  protected describedElement(): Element | null {
+    return this.shadowRoot?.querySelector('.native') ?? null;
   }
 
   protected abstract resetValue(): void;

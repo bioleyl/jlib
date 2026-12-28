@@ -23,7 +23,7 @@
 
 .control:focus-within {
   border-color: var(--jl-accent);
-  box-shadow: var(--jl-focus-ring);
+  box-shadow: var(--jl-focus-halo);
 }
 
 :host([invalid]) .control {
@@ -31,7 +31,7 @@
 }
 
 :host([invalid]) .control:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--jl-danger) 25%, transparent);
+  box-shadow: var(--jl-focus-halo-danger);
 }
 
 :host([disabled]) .control,

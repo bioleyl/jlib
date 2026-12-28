@@ -6,6 +6,8 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { contrastRatio, parseColour } from '../site/src/lib/contrast';
+
 import type { Browser, Page } from 'playwright-core';
 import type { PreviewServer } from 'vite';
 import type { JlAvatar } from '../src/atoms/jl-avatar';
@@ -115,6 +117,13 @@ const TOOLTIP_SHOWN_MS = 900;
 const COPY_SAYS_MS = 1800;
 // The most a closed toast may take to leave, its animation drawn late on a busy machine.
 const TOAST_LEFT_MS = 2000;
+
+// Taller than any dialog: what comes after it is out of view.
+const LONG_CONTENT = '<p>A line.</p>'.repeat(120);
+// What a form says of a wrong answer.
+const WRONG = 'Say which one.';
+// What WCAG asks between a mark and what is around it.
+const MARK_CONTRAST = 3;
 
 const componentPaths = readdirSync(DOCS)
   .filter((file) => file.endsWith('.doc.ts'))
@@ -1238,13 +1247,19 @@ describe('the field', () => {
       field.error.set('Required');
       await wait(0);
       const error = root?.querySelector('.error');
-      const withError = { error: shown('.error'), hint: shown('.hint'), invalid: input.invalid.get() };
+      const said = () => input.shadowRoot?.getElementById('field-note')?.textContent;
+      const withError = {
+        error: shown('.error'),
+        hint: shown('.hint'),
+        invalid: input.invalid.get(),
+        said: said(),
+      };
       field.error.set('Too short');
       await wait(0);
       const changed = { sameError: root?.querySelector('.error') === error, text: error?.textContent };
       field.error.set('');
       await wait(0);
-      const cleared = { error: shown('.error'), hint: shown('.hint'), invalid: input.invalid.get() };
+      const cleared = { error: shown('.error'), hint: shown('.hint'), invalid: input.invalid.get(), said: said() };
       field.label.set('');
       await wait(0);
       const unlabelled = shown('.label-row');
@@ -1253,11 +1268,11 @@ describe('the field', () => {
     });
     expect(result).toEqual({
       changed: { sameError: true, text: 'Too short' },
-      cleared: { error: false, hint: true, invalid: false },
+      cleared: { error: false, hint: true, invalid: false, said: 'As on the cover' },
       // Named once as the field appears, however many of its callbacks and slot changes run.
       named: { label: 'Title', namings: 1 },
       unlabelled: false,
-      withError: { error: true, hint: false, invalid: true },
+      withError: { error: true, hint: false, invalid: true, said: 'Required' },
     });
   });
 });
@@ -3152,6 +3167,36 @@ describe('the dialog', () => {
 });
 
 // A modal makes what is outside it inert, the top layer included: the toaster sits inside the modal meanwhile.
+describe.each(['dialog', 'drawer'])('the focus of a jl-%s that opens', (name) => {
+  const button = `<jl-button id="wanted" slot="${name === 'dialog' ? 'actions' : 'footer'}" label="Cancel"></jl-button>`;
+  const contents: [where: string, html: string][] = [
+    [
+      'the first control of its content',
+      `<p>A form.</p><input id="wanted" />${button.replace('wanted', 'other')}`,
+    ],
+    ['the control marked autofocus', '<input /><input id="wanted" autofocus />'],
+    ['its first button, with a text alone', `<p>A text.</p>${button}`],
+    ['its first button, the only control out of view', `${LONG_CONTENT}<a href="#end">End</a>${button}`],
+  ];
+
+  it.each(contents)('goes to %s', async (_where, html) => {
+    const page = await open(`/components/${name}`);
+    await mount(page, `<jl-${name} heading="Edit">${html}</jl-${name}>`);
+    const focused = await page.evaluate(() => {
+      (document.querySelector('#test-area > *') as JlDialog).show();
+      return document.activeElement?.id;
+    });
+    expect(focused).toBe('wanted');
+    expect(state.errors).toEqual([]);
+  });
+
+  it('goes to its content when it was open as it came in the page', async () => {
+    const page = await open(`/components/${name}`);
+    await mount(page, `<jl-${name} heading="Edit" open><input id="wanted" /></jl-${name}>`);
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('wanted');
+  });
+});
+
 describe('the toaster over a modal', () => {
   it('lets a toast be closed without closing the dialog, and shows the next one after it closed', async () => {
     const page = await open('/components/toaster');
@@ -3230,6 +3275,85 @@ describe('a disabled control', () => {
     });
     expect(enabled).toBe(true);
     expect(state.errors).toEqual([]);
+  });
+});
+
+describe('an invalid control', () => {
+  // How each says it is invalid: with aria-invalid, or by its look alone where its role takes none.
+  const controls: [name: string, attributes: string, state: 'marked' | 'drawn'][] = [
+    ['calendar', '', 'drawn'],
+    ['checkbox', 'description="Its own text"', 'marked'],
+    ['chip-group', `options='[{"label":"A","value":"a"}]'`, 'marked'],
+    ['combobox', '', 'marked'],
+    ['date-picker', '', 'marked'],
+    ['file-drop', '', 'drawn'],
+    ['input', '', 'marked'],
+    ['input-list', `values='["A"]'`, 'marked'],
+    ['multi-combobox', '', 'marked'],
+    ['number-input', '', 'marked'],
+    ['radio-group', `options='[{"label":"A","value":"a"}]'`, 'marked'],
+    ['rating', '', 'marked'],
+    ['segmented', `options='[{"label":"A","value":"a"}]'`, 'marked'],
+    ['select', '', 'marked'],
+    ['slider', '', 'marked'],
+    ['switch', '', 'marked'],
+    ['tag-input', '', 'marked'],
+    ['textarea', 'max-length="20"', 'marked'],
+  ];
+
+  it.each(controls)('jl-%s says so, and what is wrong, until it is right', async (name, attributes, marking) => {
+    const page = await open(`/components/${name}`);
+    await mount(page, `<jl-${name} label="Field" ${attributes}></jl-${name}>`);
+    const tell = (text: string) =>
+      page.evaluate(async (wrong) => {
+        const control = document.querySelector('#test-area > *') as JlInput;
+        control.toggleAttribute('invalid', wrong !== '');
+        control.describe(wrong);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }, text);
+    const session = await page.context().newCDPSession(page);
+    const described = async () => {
+      const { nodes } = await session.send('Accessibility.getFullAXTree');
+      const node = nodes.find((one) => String(one.description?.value ?? '').endsWith(WRONG));
+      return node && { invalid: node.properties?.find((property) => property.name === 'invalid')?.value.value };
+    };
+    await tell(WRONG);
+    const wrong = await described();
+    await tell('');
+    const right = await described();
+    await session.detach();
+    expect(wrong).toBeDefined();
+    expect(wrong?.invalid === 'true').toBe(marking === 'marked');
+    expect(right).toBeUndefined();
+    expect(state.errors).toEqual([]);
+  });
+});
+
+describe('the focus ring', () => {
+  it.each(['light', 'dark'])('is told from the surface in a %s part of the page', async (theme) => {
+    const page = await open('/components/button');
+    await mount(
+      page,
+      `<div data-theme="${theme}" style="background: var(--jl-surface)"><jl-button label="Save"></jl-button></div>`
+    );
+    await page.keyboard.press('Tab');
+    const { shadow, surface } = await page.evaluate(() => {
+      const base = document.querySelector('#test-area jl-button')?.shadowRoot?.activeElement;
+      if (!base) {
+        throw new Error('The button has no focus');
+      }
+      const themed = document.querySelector('#test-area > div') as HTMLElement;
+      return {
+        shadow: getComputedStyle(base).boxShadow,
+        surface: getComputedStyle(themed).backgroundColor,
+      };
+    });
+    const [gap, line] = (shadow.match(/rgb\([^)]+\)/g) ?? []).map(parseColour);
+    if (!gap || !line) {
+      throw new Error(`No ring of two solid colours: ${shadow}`);
+    }
+    expect(gap).toEqual(parseColour(surface));
+    expect(contrastRatio(line, gap)).toBeGreaterThanOrEqual(MARK_CONTRAST);
   });
 });
 

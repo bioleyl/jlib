@@ -5,7 +5,7 @@ import { JlButton } from '../atoms/jl-button';
 import { JlElement } from '../base/jl-element';
 import { oneOf } from '../lib/attributes';
 import { registerIcons } from '../lib/icons';
-import { modalClosed, modalOpened, onBackdropPress, setPersistent } from '../lib/modal';
+import { focusModal, modalClosed, modalOpened, onBackdropPress, setPersistent } from '../lib/modal';
 import { jlText } from '../lib/texts';
 import { BASE_STYLES } from '../styles/shared';
 import styles from './jl-dialog.css?inline';
@@ -57,6 +57,7 @@ export class JlDialog extends JlElement {
 
   private readonly _refs = this.useRefs((ref) => ({
     actions: ref<HTMLSlotElement>('slot[name="actions"]'),
+    body: ref('.body'),
     close: ref<JlButton>('.close'),
     description: ref('.description'),
     dialog: ref('dialog'),
@@ -118,11 +119,20 @@ export class JlDialog extends JlElement {
     // The first slotchange can come before onConnect: draw the footer now, then follow the changes.
     this.renderFooter();
     this.on(this._refs.actions, 'slotchange', () => this.renderFooter());
+    // Opened as it connected, its content was not drawn yet: the focus is still on the dialog's own frame.
+    if (dialog.open && this.shadowRoot?.activeElement) {
+      this.focusContent();
+    }
   }
 
   /** A dialog taken out of the page while it shows is no longer the modal on top. */
   onDisconnect(): void {
     modalClosed(this._refs.dialog);
+  }
+
+  /** The focus goes to the content, not to the close button the browser finds first. */
+  private focusContent(): void {
+    focusModal(this._refs.dialog, this._refs.body, this._refs.footer);
   }
 
   private closeUnlessPersistent(): void {
@@ -146,6 +156,7 @@ export class JlDialog extends JlElement {
       this.renderFooter();
       dialog.showModal();
       modalOpened(dialog);
+      this.focusContent();
       this.events.emit('open');
       return;
     }

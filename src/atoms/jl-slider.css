@@ -80,6 +80,10 @@
   box-shadow: var(--jl-focus-ring);
 }
 
+:host([invalid]) {
+  --fill: var(--jl-danger);
+}
+
 :host([disabled]),
 :host(:disabled) {
   --fill: var(--jl-faint);

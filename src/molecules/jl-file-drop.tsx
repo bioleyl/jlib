@@ -195,6 +195,10 @@ export class JlFileDrop extends JlFormControl {
     this._nameWatch.disconnect();
   }
 
+  protected override describedElement(): Element {
+    return this._refs.browse;
+  }
+
   protected resetValue(): void {
     this.renderRefused([]);
     this.setFiles([]);

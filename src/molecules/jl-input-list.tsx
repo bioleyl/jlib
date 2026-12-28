@@ -80,6 +80,8 @@ export class JlInputList extends JlElement {
   readonly placeholder = this.useChange('', () => this.drawRows(), { attribute: 'placeholder' });
   /** The name of each row for screen readers: the field's label. */
   readonly label = this.useChange('', () => this.drawRows(), { attribute: 'label' });
+  /** Draws every row in the danger colour, for an error the page found. */
+  readonly invalid = this.useChange(false, () => this.drawRows(), { attribute: 'invalid' });
   readonly disabled = this.useChange(false, (value) => this.renderDisabled(value), { attribute: 'disabled' });
   /** The add button's text; jlib's own when empty. */
   readonly addLabel = this.useChange('', () => this.renderAdd(), { attribute: 'add-label' });
@@ -88,8 +90,8 @@ export class JlInputList extends JlElement {
     attribute: 'remove-label',
   });
 
-  // The rows shown, those left empty included: `values` keeps the filled ones.
-  private readonly _state = { rows: rowsOf([]) };
+  // The rows shown, those left empty included (`values` keeps the filled ones), and what describes each of them.
+  private readonly _state = { description: '', rows: rowsOf([]) };
   // The rows as drawn and their kind of control: the inputs change them in place.
   private readonly _drawn: { kind: RowKind | undefined; rows: DrawnRow[] } = { kind: undefined, rows: [] };
   // Set around the list's own `values.set`, so `follow` knows the rows need no work.
@@ -119,6 +121,12 @@ export class JlInputList extends JlElement {
    */
   origins(): (number | undefined)[] {
     return filledOrigins(this._state.rows);
+  }
+
+  /** Says more about each row to screen readers: `jl-field` calls it with its hint or its error. */
+  describe(text: string): void {
+    this._state.description = text;
+    this.whenRendered(() => this.drawRows());
   }
 
   onConnect(): void {
@@ -198,6 +206,8 @@ export class JlInputList extends JlElement {
   private drawRow({ control, remove }: DrawnRow): void {
     control.label.set(this.label.get());
     control.disabled.set(this.disabled.get());
+    control.invalid.set(this.invalid.get());
+    control.describe(this._state.description);
     remove.hint.set(this.removeLabel.get() || jlText('removeValue'));
     if (control instanceof JlSelect) {
       control.options.set(this.options.get());

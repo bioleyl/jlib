@@ -190,6 +190,10 @@ export class JlCalendar extends JlFormControl {
     this.on(this._refs.days, 'keydown', (event) => this.onKey(event));
   }
 
+  protected override describedElement(): Element {
+    return this._refs.base;
+  }
+
   protected resetValue(): void {
     this.value.set(this.getAttribute('value') ?? '');
   }
