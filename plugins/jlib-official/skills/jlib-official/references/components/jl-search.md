@@ -108,9 +108,9 @@ show('');
 
 ```html
 <div class="stack narrow">
-  <jl-search size="sm" placeholder="Small"></jl-search>
-  <jl-search placeholder="Medium" value="Medium, with text"></jl-search>
-  <jl-search size="lg" placeholder="Large"></jl-search>
+  <jl-search size="sm" placeholder="Search in a toolbar"></jl-search>
+  <jl-search placeholder="Search" value="With a text"></jl-search>
+  <jl-search size="lg" placeholder="Search with a thumb"></jl-search>
 </div>
 ```
 
@@ -119,6 +119,6 @@ show('');
 ```html
 <div class="stack narrow">
   <jl-search placeholder="Searching…" value="invoices 2026" loading></jl-search>
-  <jl-search placeholder="Disabled" disabled></jl-search>
+  <jl-search label="Search" value="Disabled" disabled></jl-search>
 </div>
 ```

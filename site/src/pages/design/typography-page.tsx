@@ -4,7 +4,7 @@ import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { FONT_WEIGHTS, TYPE_SCALE } from '../../docs/design';
 import { codeSample } from '../../lib/blocks';
-import { designIntro, guideline } from '../../lib/design-blocks';
+import { guideline, pageIntro } from '../../lib/design-blocks';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 
 import type { TypeStep } from '../../types/design.types';
@@ -33,7 +33,7 @@ export class TypographyPage extends JlElement {
   templateHtml(): Node {
     return (
       <article class="page">
-        {designIntro(
+        {pageIntro(
           'Typography',
           'Two families: Manrope for the interface and its text, JetBrains Mono for code and data. A short scale, used the same way everywhere.'
         )}
@@ -128,7 +128,11 @@ export class TypographyPage extends JlElement {
               Body text is 14px with a line height of 1.55; long text stays under about 70 characters a line.
             </li>
             <li>Headings step down by size and one weight step, never by colour alone.</li>
-            <li>Secondary text uses the muted ink, never a smaller size than 12px.</li>
+            <li>
+              Secondary text uses the muted ink, never a smaller size than 12px: 11 is for the capitals over a
+              group, keycaps and counts.
+            </li>
+            <li>This site is made for reading: its own titles are a step larger than an app's.</li>
           </ul>
         </section>
       </article>

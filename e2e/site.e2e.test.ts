@@ -91,6 +91,9 @@ const PATTERN_DOCS = join(ROOT, 'site', 'src', 'docs', 'patterns');
 const PATTERN_PATH = /path: '(\/patterns\/[^']+)'/;
 // A phone, and how long a finger holds a tooltip's trigger (its long press is 500 ms) and waits for it to go (1.5 s).
 const PHONE = { height: 844, width: 390 };
+const SMALL_PHONE = { height: 640, width: 320 };
+// The palette tells the page once typing pauses; the page then looks into its index.
+const SEARCH_SETTLE_MS = 700;
 const LONG_PRESS_WAIT_MS = 700;
 const TOUCH_LINGER_WAIT_MS = 1800;
 // How far a finger moves to scroll.
@@ -1526,6 +1529,16 @@ describe('the routes', () => {
     expect(await page.evaluate("document.querySelector('site-shell > jl-page-outlet > *').localName")).toBe(
       'site-not-found-page'
     );
+  });
+
+  it('propose the page a mistyped address meant', async () => {
+    const page = await open('/components/buton');
+    const near = await page.evaluate(() => {
+      const root = document.querySelector('site-shell > jl-page-outlet > *')?.shadowRoot;
+      return [...(root?.querySelectorAll('article ul a') ?? [])].map((link) => link.textContent);
+    });
+    expect(near).toEqual(['Button']);
+    expect(await page.evaluate('document.title')).toBe('Page not found · jlib');
   });
 });
 
@@ -3531,7 +3544,7 @@ describe('the page outline', () => {
     expect(await outline(page)).toEqual({
       current: null,
       shown: true,
-      titles: ['Playground', 'Examples', 'Typing', 'API'],
+      titles: ['Playground', 'Examples', 'Behaviour', 'Typing', 'API'],
     });
     await page.evaluate(() =>
       document
@@ -3549,16 +3562,156 @@ describe('the page outline', () => {
     expect(state.errors).toEqual([]);
   });
 
-  it('steps aside in a window too narrow for it', async () => {
+  it('folds into a bar in a window too narrow for it, which opens, and closes on the place chosen', async () => {
     const page = await open('/components/table');
     const size = page.viewportSize();
     await page.setViewportSize({ height: 800, width: 1100 });
-    const narrow = await outline(page);
+    /** Whether the list shows, after a press on what `selector` names. */
+    const listAfter = (selector: string): Promise<boolean | undefined> =>
+      page.evaluate(async (pressed) => {
+        const root = document.querySelector('site-shell')?.shadowRoot?.querySelector('site-toc')?.shadowRoot;
+        root?.querySelector<HTMLElement>(pressed)?.click();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return root?.querySelector('.list')?.checkVisibility();
+      }, selector);
+    const lists = [
+      await listAfter('.no-press'),
+      await listAfter('.toggle'),
+      await listAfter('a[href="#api-events"]'),
+    ];
     if (size !== null) {
       await page.setViewportSize(size);
     }
-    expect(narrow.shown).toBe(false);
+    expect(lists).toEqual([false, true, false]);
+    expect(page.url()).toMatch(/#api-events$/);
   });
+});
+
+/** What has the focus, through every shadow root: its tag, and its text. */
+const FOCUSED = `(() => {
+  let element = document.activeElement;
+  while (element?.shadowRoot?.activeElement) {
+    element = element.shadowRoot.activeElement;
+  }
+  return { tag: element?.localName, text: element?.firstChild?.textContent?.trim() };
+})()`;
+
+describe('the site from the keyboard', () => {
+  it('offers to skip to the content first', async () => {
+    const page = await open('/components/button');
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(FOCUSED)).toEqual({ tag: 'a', text: 'Skip to content' });
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.localName), 'the next Tab goes into the page').toBe(
+      'site-component-page'
+    );
+  });
+
+  it("puts the focus on a page's title when it opens from another, not on the first page", async () => {
+    const page = await open('/components/button');
+    expect(await page.evaluate('document.activeElement === document.body')).toBe(true);
+    await page.evaluate(() => {
+      const nav = document.querySelector('site-shell')?.shadowRoot?.querySelector('site-nav')?.shadowRoot;
+      nav?.querySelector<HTMLElement>('a[data-path="/theming"]')?.click();
+    });
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await page.evaluate(FOCUSED)).toEqual({ tag: 'h1', text: 'Theming' });
+  });
+
+  it('keeps the closed menu of a phone out of the way, and gives the focus back when it closes', async () => {
+    const page = await open('/components/button');
+    const size = page.viewportSize();
+    await page.setViewportSize(PHONE);
+    const menu = (): Promise<unknown> =>
+      page.evaluate(() => {
+        const root = document.querySelector('site-shell')?.shadowRoot;
+        return {
+          expanded: root?.querySelector('.menu')?.shadowRoot?.querySelector('button')?.ariaExpanded,
+          focused: root?.activeElement?.className,
+          reachable: root?.querySelector('.side')?.checkVisibility({ visibilityProperty: true }),
+        };
+      });
+    await page.waitForTimeout(SETTLE_MS);
+    const closed = await menu();
+    await page.evaluate(() =>
+      document.querySelector('site-shell')?.shadowRoot?.querySelector<HTMLElement>('.menu')?.focus()
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(SETTLE_MS);
+    const opened = await menu();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(SETTLE_MS);
+    const closedAgain = await menu();
+    if (size !== null) {
+      await page.setViewportSize(size);
+    }
+    expect(closed).toMatchObject({ expanded: 'false', reachable: false });
+    expect(opened).toEqual({ expanded: 'true', focused: 'side', reachable: true });
+    expect(closedAgain).toEqual({ expanded: 'false', focused: 'menu', reachable: false });
+  });
+});
+
+describe("the site's search", () => {
+  /** What the palette lists for a query, and what it says when nothing matches. */
+  const search = async (page: Page, query: string): Promise<{ empty?: string | null; labels: string[] }> => {
+    await page.keyboard.press('Control+k');
+    await page.waitForTimeout(SETTLE_MS);
+    await page.keyboard.type(query);
+    await page.waitForTimeout(SEARCH_SETTLE_MS);
+    return page.evaluate(() => {
+      const root = document
+        .querySelector('site-shell')
+        ?.shadowRoot?.querySelector('jl-command-palette')?.shadowRoot;
+      return {
+        empty: root?.querySelector('.empty')?.textContent,
+        labels: [...(root?.querySelectorAll('[role="option"]') ?? [])].map((option) => option.textContent ?? ''),
+      };
+    });
+  };
+
+  it.each([
+    ['modal', 'Dialog'],
+    ['dropdown', 'Menu'],
+    ['toggle', 'Switch'],
+    ['dark mode', 'Theming'],
+    ['upload', 'File drop'],
+    ['install', 'Getting started'],
+  ])('finds by %s the page named %s', async (query, label) => {
+    const page = await open('/changelog');
+    expect((await search(page, query)).labels[0]).toBe(label);
+  });
+
+  it('opens a property at its place, and names what it did not find', async () => {
+    const page = await open('/changelog');
+    expect((await search(page, 'xyzzy')).empty).toContain('xyzzy');
+    await page.keyboard.press('Escape');
+    await search(page, 'sort-direction');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(SEARCH_SETTLE_MS);
+    expect(page.url()).toMatch(/\/components\/table#api-properties$/);
+    expect(state.errors).toEqual([]);
+  });
+});
+
+describe('the site on a small phone', () => {
+  it.each(['/', '/components', '/components/table', '/patterns/collections'])(
+    'does not scroll sideways at 320px: %s',
+    async (path) => {
+      const page = await open(path);
+      const size = page.viewportSize();
+      await page.setViewportSize(SMALL_PHONE);
+      await page.waitForTimeout(SETTLE_MS);
+      const width = await page.evaluate('document.documentElement.scrollWidth');
+      const inner = await page.evaluate(`Math.max(...[...document.querySelector('site-shell').shadowRoot
+        .querySelector('.top').children].map((child) => child.getBoundingClientRect().right))`);
+      if (size !== null) {
+        await page.setViewportSize(size);
+      }
+      expect(width).toBe(SMALL_PHONE.width);
+      expect(inner).toBeLessThanOrEqual(SMALL_PHONE.width);
+    }
+  );
 });
 
 describe("the table's frozen columns", () => {

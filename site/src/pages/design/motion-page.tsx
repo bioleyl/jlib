@@ -3,7 +3,7 @@ import { JlButton, JlElement } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { MOTION_USES } from '../../docs/design';
-import { designIntro } from '../../lib/design-blocks';
+import { pageIntro } from '../../lib/design-blocks';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -63,7 +63,7 @@ export class MotionPage extends JlElement {
   templateHtml(): Node {
     return (
       <article class="page">
-        {designIntro(
+        {pageIntro(
           'Motion',
           'Two durations and one curve. Things move to show where they come from and where they went: never to decorate, and never when the system asks for less motion.'
         )}

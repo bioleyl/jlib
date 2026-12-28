@@ -64,6 +64,8 @@ pixels, horizontal steps keep their markers and the current step's text.`,
       title: 'All done',
     },
   ],
+  job: 'navigation',
+  keywords: 'stepper, wizard, progress, process',
   level: 'molecule',
   name: 'Steps',
   playground: {

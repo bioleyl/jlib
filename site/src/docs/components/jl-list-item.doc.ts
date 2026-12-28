@@ -126,6 +126,8 @@ when they form a list for screen readers.`,
       title: 'Links and interactive rows',
     },
   ],
+  job: 'data',
+  keywords: 'row, list, entry',
   level: 'molecule',
   methods: [
     {
@@ -164,7 +166,7 @@ when they form a list for screen readers.`,
     },
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "''",
       description: 'An icon at the start; slot="start" takes an avatar instead.',
       name: 'icon',

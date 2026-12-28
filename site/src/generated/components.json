@@ -1,6 +1,8 @@
 [
   {
     "className": "JlAppIcon",
+    "job": "data",
+    "keywords": "logo, brand, app",
     "level": "atom",
     "name": "App icon",
     "summary": "An app's own icon: its glyph in white on the brand's blue, one family for every SyWare app.",
@@ -8,6 +10,8 @@
   },
   {
     "className": "JlAvatar",
+    "job": "data",
+    "keywords": "user, person, picture, initials, photo, profile",
     "level": "atom",
     "name": "Avatar",
     "summary": "A person, a team or a bot: a picture, or initials on a colour their name picks.",
@@ -15,6 +19,8 @@
   },
   {
     "className": "JlBadge",
+    "job": "data",
+    "keywords": "status, label, count, tag, pill",
     "level": "atom",
     "name": "Badge",
     "summary": "A short status, coloured by its tone.",
@@ -22,6 +28,8 @@
   },
   {
     "className": "JlButton",
+    "job": "actions",
+    "keywords": "action, submit, cta, icon button, press",
     "level": "atom",
     "name": "Button",
     "summary": "A button for actions, from the main one of a page to quiet ones in a toolbar.",
@@ -29,6 +37,8 @@
   },
   {
     "className": "JlCheckbox",
+    "job": "forms",
+    "keywords": "tick, check, boolean, terms, consent",
     "level": "atom",
     "name": "Checkbox",
     "summary": "A box to tick, with its label beside it.",
@@ -36,6 +46,8 @@
   },
   {
     "className": "JlChip",
+    "job": "data",
+    "keywords": "tag, pill, token, filter, label",
     "level": "atom",
     "name": "Chip",
     "summary": "A compact token: a filter to turn on and off, a tag to take away, or a label.",
@@ -43,6 +55,8 @@
   },
   {
     "className": "JlDivider",
+    "job": "layout",
+    "keywords": "separator, line, hr, rule",
     "level": "atom",
     "name": "Divider",
     "summary": "A line between groups of content, across or up and down, with an optional label.",
@@ -50,6 +64,8 @@
   },
   {
     "className": "JlIcon",
+    "job": "data",
+    "keywords": "lucide, svg, symbol, glyph",
     "level": "atom",
     "name": "Icon",
     "summary": "A lucide icon by name, sized in pixels and coloured by its text.",
@@ -57,6 +73,8 @@
   },
   {
     "className": "JlInput",
+    "job": "forms",
+    "keywords": "text field, textbox, email, password, form",
     "level": "atom",
     "name": "Input",
     "summary": "A single-line text field that takes part in forms.",
@@ -64,6 +82,8 @@
   },
   {
     "className": "JlKbd",
+    "job": "actions",
+    "keywords": "shortcut, hotkey, keycap, keyboard, keys",
     "level": "atom",
     "name": "Kbd",
     "summary": "A keyboard shortcut, one keycap per key, written the way the platform does.",
@@ -71,6 +91,8 @@
   },
   {
     "className": "JlLink",
+    "job": "actions",
+    "keywords": "anchor, href, url, hyperlink",
     "level": "atom",
     "name": "Link",
     "summary": "A link in text, a list or a footer, with safe external links.",
@@ -78,6 +100,8 @@
   },
   {
     "className": "JlLoadingBar",
+    "job": "feedback",
+    "keywords": "loading, progress, navigation, top bar",
     "level": "atom",
     "name": "Loading bar",
     "summary": "A thin line that says something is on its way: nothing for a moment, then growing, never at the end.",
@@ -85,6 +109,8 @@
   },
   {
     "className": "JlProgress",
+    "job": "feedback",
+    "keywords": "bar, percent, upload, loading",
     "level": "atom",
     "name": "Progress",
     "summary": "A bar that shows how much of a task is done, or that work goes on.",
@@ -92,6 +118,8 @@
   },
   {
     "className": "JlProgressRing",
+    "job": "feedback",
+    "keywords": "circle, donut, percent, loading",
     "level": "atom",
     "name": "Progress ring",
     "summary": "A ring that shows how much of a task is done, for small places.",
@@ -99,6 +127,8 @@
   },
   {
     "className": "JlRating",
+    "job": "forms",
+    "keywords": "stars, score, review",
     "level": "atom",
     "name": "Rating",
     "summary": "A row of stars to give a score, or to show one.",
@@ -106,6 +136,8 @@
   },
   {
     "className": "JlSelect",
+    "job": "forms",
+    "keywords": "dropdown, drop-down, picker, list, options",
     "level": "atom",
     "name": "Select",
     "summary": "A choice among a list, on the browser's own select.",
@@ -113,6 +145,8 @@
   },
   {
     "className": "JlSkeleton",
+    "job": "feedback",
+    "keywords": "placeholder, loading, shimmer",
     "level": "atom",
     "name": "Skeleton",
     "summary": "A shimmering placeholder in the shape of content that is loading.",
@@ -120,6 +154,8 @@
   },
   {
     "className": "JlSlider",
+    "job": "forms",
+    "keywords": "range, volume",
     "level": "atom",
     "name": "Slider",
     "summary": "A number picked by dragging along a track that fills in the accent colour.",
@@ -127,6 +163,8 @@
   },
   {
     "className": "JlSpinner",
+    "job": "feedback",
+    "keywords": "loading, loader, wait, busy",
     "level": "atom",
     "name": "Spinner",
     "summary": "A turning ring for work in progress.",
@@ -134,6 +172,8 @@
   },
   {
     "className": "JlSwitch",
+    "job": "forms",
+    "keywords": "toggle, on off, boolean, setting",
     "level": "atom",
     "name": "Switch",
     "summary": "An on/off setting that applies at once.",
@@ -141,6 +181,8 @@
   },
   {
     "className": "JlTextarea",
+    "job": "forms",
+    "keywords": "multiline, long text, comment, message",
     "level": "atom",
     "name": "Textarea",
     "summary": "A text field of several lines that can grow with its text and count its characters.",
@@ -148,6 +190,8 @@
   },
   {
     "className": "JlAccordion",
+    "job": "layout",
+    "keywords": "collapse, expand, faq, disclosure, details",
     "level": "molecule",
     "name": "Accordion",
     "summary": "A list of sections that open under their headings, one at a time or several.",
@@ -155,6 +199,8 @@
   },
   {
     "className": "JlAccordionItem",
+    "job": "layout",
+    "keywords": "collapse, expand, disclosure, details, summary",
     "level": "molecule",
     "name": "Accordion item",
     "summary": "A section that opens and closes under its heading: a disclosure, or one item of an accordion.",
@@ -162,6 +208,8 @@
   },
   {
     "className": "JlAccountButton",
+    "job": "navigation",
+    "keywords": "user, profile, avatar, sign out, logout",
     "level": "molecule",
     "name": "Account button",
     "summary": "The person signed in, in the frame of an app: avatar, name and role, opening their account.",
@@ -169,6 +217,8 @@
   },
   {
     "className": "JlAlert",
+    "job": "feedback",
+    "keywords": "banner, message, notice, callout, warning, error",
     "level": "molecule",
     "name": "Alert",
     "summary": "A message in the page, coloured by its tone: a tip, a success, a warning, a failure.",
@@ -176,6 +226,8 @@
   },
   {
     "className": "JlAvatarGroup",
+    "job": "data",
+    "keywords": "people, team, users, stack",
     "level": "molecule",
     "name": "Avatar group",
     "summary": "A few people at a glance: overlapping avatars, and a count for the others.",
@@ -183,6 +235,8 @@
   },
   {
     "className": "JlBreadcrumb",
+    "job": "navigation",
+    "keywords": "path, trail, hierarchy",
     "level": "molecule",
     "name": "Breadcrumb",
     "summary": "Where a page sits in a hierarchy: a trail of links that ends with the current page.",
@@ -190,6 +244,8 @@
   },
   {
     "className": "JlCalendar",
+    "job": "forms",
+    "keywords": "month, days, date",
     "level": "molecule",
     "name": "Calendar",
     "summary": "A month grid to pick a day, in any locale, from the pointer or the keyboard.",
@@ -197,6 +253,8 @@
   },
   {
     "className": "JlCard",
+    "job": "layout",
+    "keywords": "tile, panel, box, surface",
     "level": "molecule",
     "name": "Card",
     "summary": "A flat surface for one subject: heading, content, media, actions and a footer.",
@@ -204,6 +262,8 @@
   },
   {
     "className": "JlChipGroup",
+    "job": "forms",
+    "keywords": "filters, pills, multiple choice, tags",
     "level": "molecule",
     "name": "Chip group",
     "summary": "A row of chips to choose from: one, as radios, or several, each turned on and off.",
@@ -211,6 +271,8 @@
   },
   {
     "className": "JlCodeBlock",
+    "job": "data",
+    "keywords": "source, syntax highlighting, snippet, pre",
     "level": "molecule",
     "name": "Code block",
     "summary": "Source code, coloured, with a button to copy it.",
@@ -218,6 +280,8 @@
   },
   {
     "className": "JlCombobox",
+    "job": "forms",
+    "keywords": "autocomplete, typeahead, autosuggest, searchable select, dropdown",
     "level": "molecule",
     "name": "Combobox",
     "summary": "A text field with a list of options that narrows as people type, or that the server finds.",
@@ -225,6 +289,8 @@
   },
   {
     "className": "JlCopyButton",
+    "job": "actions",
+    "keywords": "clipboard, copy",
     "level": "molecule",
     "name": "Copy button",
     "summary": "Copies a text to the clipboard, and says so.",
@@ -232,6 +298,8 @@
   },
   {
     "className": "JlDatePicker",
+    "job": "forms",
+    "keywords": "calendar, day, datepicker",
     "level": "molecule",
     "name": "Date picker",
     "summary": "A date field that shows the date for people and opens a calendar to pick it.",
@@ -239,6 +307,8 @@
   },
   {
     "className": "JlEmpty",
+    "job": "feedback",
+    "keywords": "no data, no results, blank, placeholder, zero state",
     "level": "molecule",
     "name": "Empty state",
     "summary": "What a list, a table or a page shows when it has nothing yet, and the way to fill it.",
@@ -246,6 +316,8 @@
   },
   {
     "className": "JlFacts",
+    "job": "data",
+    "keywords": "description list, key value, details, properties, metadata",
     "level": "molecule",
     "name": "Facts",
     "summary": "The facts about one thing, label and value, the ones without a value left out.",
@@ -253,6 +325,8 @@
   },
   {
     "className": "JlField",
+    "job": "forms",
+    "keywords": "label, hint, error, validation, form group, helper text",
     "level": "molecule",
     "name": "Field",
     "summary": "A control with its label, a hint and an error message.",
@@ -260,6 +334,8 @@
   },
   {
     "className": "JlFileDrop",
+    "job": "forms",
+    "keywords": "upload, attachment, dropzone, drag and drop, files, browse",
     "level": "molecule",
     "name": "File drop",
     "summary": "A zone to drop files on or browse for them, with the chosen files listed under it.",
@@ -267,6 +343,8 @@
   },
   {
     "className": "JlInputList",
+    "job": "forms",
+    "keywords": "repeater, several values, add row, multiple",
     "level": "molecule",
     "name": "Input list",
     "summary": "A field with several values, each in its own row, added and removed.",
@@ -274,6 +352,8 @@
   },
   {
     "className": "JlListItem",
+    "job": "data",
+    "keywords": "row, list, entry",
     "level": "molecule",
     "name": "List item",
     "summary": "A row of a list: icon or avatar, heading, description, a note and trailing controls.",
@@ -281,6 +361,8 @@
   },
   {
     "className": "JlLoadMore",
+    "job": "data",
+    "keywords": "infinite scroll, pagination, more",
     "level": "molecule",
     "name": "Load more",
     "summary": "The end of a long list: how much shows, and a button for the next page.",
@@ -288,6 +370,8 @@
   },
   {
     "className": "JlLoadState",
+    "job": "feedback",
+    "keywords": "loading, error, retry, skeleton, fetch",
     "level": "molecule",
     "name": "Load state",
     "summary": "What a list shows while its data comes, when there is none, and when it failed to come.",
@@ -295,6 +379,8 @@
   },
   {
     "className": "JlMenu",
+    "job": "actions",
+    "keywords": "dropdown, drop-down, context menu, actions, kebab, more",
     "level": "molecule",
     "name": "Menu",
     "summary": "A list of actions that opens from a button, driven by the pointer or entirely by the keyboard.",
@@ -302,6 +388,8 @@
   },
   {
     "className": "JlMultiCombobox",
+    "job": "forms",
+    "keywords": "multiselect, multi-select, autocomplete, several, tags",
     "level": "molecule",
     "name": "Multi-combobox",
     "summary": "A combobox that holds several values as chips, from a list or from what the server finds.",
@@ -309,6 +397,8 @@
   },
   {
     "className": "JlNumberInput",
+    "job": "forms",
+    "keywords": "stepper, quantity, spinner, increment",
     "level": "molecule",
     "name": "Number input",
     "summary": "A number field with − and + buttons, arrow keys and bounds.",
@@ -316,6 +406,8 @@
   },
   {
     "className": "JlOutline",
+    "job": "navigation",
+    "keywords": "table of contents, toc, on this page, scrollspy",
     "level": "molecule",
     "name": "Outline",
     "summary": "The outline of a long page: one entry per section, the one read marked.",
@@ -323,6 +415,8 @@
   },
   {
     "className": "JlPagination",
+    "job": "navigation",
+    "keywords": "pages, pager, next, previous",
     "level": "molecule",
     "name": "Pagination",
     "summary": "Moves through pages of results, with the current page, its neighbours and the ends a click away.",
@@ -330,6 +424,8 @@
   },
   {
     "className": "JlPopover",
+    "job": "overlays",
+    "keywords": "popup, floating, dropdown, panel",
     "level": "molecule",
     "name": "Popover",
     "summary": "A floating panel that opens from a button: a small form, settings or details, closed by a click outside.",
@@ -337,6 +433,8 @@
   },
   {
     "className": "JlRadioGroup",
+    "job": "forms",
+    "keywords": "radio button, options, single choice, option cards",
     "level": "molecule",
     "name": "Radio group",
     "summary": "One choice among a few, all in view, as radios or as cards.",
@@ -344,6 +442,8 @@
   },
   {
     "className": "JlSearch",
+    "job": "forms",
+    "keywords": "search field, filter, find, query",
     "level": "molecule",
     "name": "Search",
     "summary": "A search field that waits for a pause in the typing, with a keyboard shortcut.",
@@ -351,6 +451,8 @@
   },
   {
     "className": "JlSearchButton",
+    "job": "actions",
+    "keywords": "search bar, open search",
     "level": "molecule",
     "name": "Search button",
     "summary": "What opens the command palette: a search field to press, with its keys.",
@@ -358,6 +460,8 @@
   },
   {
     "className": "JlSegmented",
+    "job": "forms",
+    "keywords": "toggle group, button group, tabs, view switcher",
     "level": "molecule",
     "name": "Segmented control",
     "summary": "A few exclusive choices in a row, with a thumb that slides to the chosen one.",
@@ -365,6 +469,8 @@
   },
   {
     "className": "JlStat",
+    "job": "data",
+    "keywords": "kpi, metric, number, figure, dashboard, sparkline",
     "level": "molecule",
     "name": "Stat",
     "summary": "A key figure with its label, its change and a sparkline of recent values.",
@@ -372,6 +478,8 @@
   },
   {
     "className": "JlSteps",
+    "job": "navigation",
+    "keywords": "stepper, wizard, progress, process",
     "level": "molecule",
     "name": "Steps",
     "summary": "The steps of a process and where people are: done, current, and still to come.",
@@ -379,6 +487,8 @@
   },
   {
     "className": "JlTabPanel",
+    "job": "navigation",
+    "keywords": "tabs, panel",
     "level": "molecule",
     "name": "Tab panel",
     "summary": "One panel of a jl-tabs: its content, and the label, icon and badge of its tab.",
@@ -386,6 +496,8 @@
   },
   {
     "className": "JlTabStrip",
+    "job": "navigation",
+    "keywords": "open documents, editor tabs, browser tabs",
     "level": "molecule",
     "name": "Tab strip",
     "summary": "A row of tabs over a page, one per page people opened: documents, records, conversations.",
@@ -393,6 +505,8 @@
   },
   {
     "className": "JlTabs",
+    "job": "navigation",
+    "keywords": "tab, panels, sections",
     "level": "molecule",
     "name": "Tabs",
     "summary": "Tabs over panels of content: one panel shows at a time, the others a click or an arrow key away.",
@@ -400,6 +514,8 @@
   },
   {
     "className": "JlTagInput",
+    "job": "forms",
+    "keywords": "keywords, tokens, chips, labels",
     "level": "molecule",
     "name": "Tag input",
     "summary": "A field that collects short texts as removable chips.",
@@ -407,6 +523,8 @@
   },
   {
     "className": "JlTimeline",
+    "job": "data",
+    "keywords": "history, activity, log, events, feed",
     "level": "molecule",
     "name": "Timeline",
     "summary": "What happened, in order, along a vertical line with markers coloured by tone.",
@@ -414,6 +532,8 @@
   },
   {
     "className": "JlToast",
+    "job": "feedback",
+    "keywords": "snackbar, notification, message, undo",
     "level": "molecule",
     "name": "Toast",
     "summary": "A short notification that something happened, with an optional action, that can close by itself.",
@@ -421,6 +541,8 @@
   },
   {
     "className": "JlTooltip",
+    "job": "overlays",
+    "keywords": "hint, hover, help, title",
     "level": "molecule",
     "name": "Tooltip",
     "summary": "A short hint in a dark bubble, shown when the pointer rests on its trigger or the keyboard reaches it.",
@@ -428,6 +550,8 @@
   },
   {
     "className": "JlCommandPalette",
+    "job": "actions",
+    "keywords": "spotlight, quick search, launcher, shortcuts, cmdk, omnibox",
     "level": "organism",
     "name": "Command palette",
     "summary": "A search box over every command of an app, opened by ⌘K or Ctrl+K, with fuzzy matching, and the app's own results for what was typed.",
@@ -435,6 +559,8 @@
   },
   {
     "className": "JlConfirm",
+    "job": "feedback",
+    "keywords": "are you sure, delete, prompt, modal, question",
     "level": "organism",
     "name": "Confirm",
     "summary": "A yes-or-no question in a small modal, and confirmDialog() to ask it with await.",
@@ -442,6 +568,8 @@
   },
   {
     "className": "JlDialog",
+    "job": "overlays",
+    "keywords": "modal, popup, window, lightbox",
     "level": "organism",
     "name": "Dialog",
     "summary": "A modal window over the page, for a task or a decision that needs full attention.",
@@ -449,6 +577,8 @@
   },
   {
     "className": "JlDrawer",
+    "job": "overlays",
+    "keywords": "side panel, sheet, bottom sheet, slide-over, modal",
     "level": "organism",
     "name": "Drawer",
     "summary": "A panel that slides over the page from an edge, for a task beside the page rather than in place of it.",
@@ -456,6 +586,8 @@
   },
   {
     "className": "JlFlow",
+    "job": "data",
+    "keywords": "workflow, graph, nodes, diagram, canvas, editor",
     "level": "organism",
     "name": "Flow",
     "summary": "Nodes joined by edges, to move, connect and extend: a workflow editor.",
@@ -463,6 +595,8 @@
   },
   {
     "className": "JlNavbar",
+    "job": "navigation",
+    "keywords": "header, top bar, app bar, menu",
     "level": "organism",
     "name": "Navbar",
     "summary": "The bar at the top of an app: brand, main links and actions, folding its links on a narrow width.",
@@ -470,6 +604,8 @@
   },
   {
     "className": "JlPageHeader",
+    "job": "layout",
+    "keywords": "title, heading, toolbar, hero",
     "level": "organism",
     "name": "Page header",
     "summary": "The top of a page: breadcrumb, heading, description, actions and a row of badges.",
@@ -477,6 +613,8 @@
   },
   {
     "className": "JlPageOutlet",
+    "job": "layout",
+    "keywords": "router, routes, transition, view",
     "level": "organism",
     "name": "Page outlet",
     "summary": "Where the pages show: the next one loads out of sight, under a line, and shows once it has its data.",
@@ -484,6 +622,8 @@
   },
   {
     "className": "JlSideNav",
+    "job": "navigation",
+    "keywords": "sidebar, menu, navigation, rail, drawer",
     "level": "organism",
     "name": "Side nav",
     "summary": "The navigation down the side of an app, with nested items and a collapsed rail.",
@@ -491,6 +631,8 @@
   },
   {
     "className": "JlTabBar",
+    "job": "navigation",
+    "keywords": "bottom navigation, mobile, phone",
     "level": "organism",
     "name": "Tab bar",
     "summary": "The bar along the bottom of a phone: the main places of an app, one tap away.",
@@ -498,6 +640,8 @@
   },
   {
     "className": "JlTable",
+    "job": "data",
+    "keywords": "data grid, datagrid, rows, columns, sort, spreadsheet",
     "level": "organism",
     "name": "Table",
     "summary": "Rows of records under column headings, with sorting (by the table or the server), selection, columns people choose or freeze at the sides, rows that open on their details, formats and a sticky header.",
@@ -505,6 +649,8 @@
   },
   {
     "className": "JlToaster",
+    "job": "feedback",
+    "keywords": "snackbar, notifications, toasts",
     "level": "organism",
     "name": "Toaster",
     "summary": "The corner of the window where toasts stack, and toast() to show one from anywhere.",
@@ -512,6 +658,8 @@
   },
   {
     "className": "JlTree",
+    "job": "data",
+    "keywords": "files, folders, hierarchy, nested, explorer",
     "level": "organism",
     "name": "Tree",
     "summary": "Nested items that open and close, as files in folders, with the keyboard of a tree; loaded a page at a time for large ones.",
@@ -519,6 +667,8 @@
   },
   {
     "className": "JlAppShell",
+    "job": "layout",
+    "keywords": "frame, layout, sidebar, skeleton",
     "level": "template",
     "name": "App shell",
     "summary": "The frame of an app: top bar, sidebar, scrolling main area and side panel, with a drawer and a tab bar when narrow.",
@@ -526,6 +676,8 @@
   },
   {
     "className": "JlAuthLayout",
+    "job": "layout",
+    "keywords": "login, log in, sign in, password, authentication",
     "level": "template",
     "name": "Auth layout",
     "summary": "The sign-in screen every SyWare app shares: the brand on a dark panel, the form beside it.",
@@ -533,6 +685,8 @@
   },
   {
     "className": "JlPage",
+    "job": "layout",
+    "keywords": "layout, width, container, back link",
     "level": "template",
     "name": "Page",
     "summary": "A page of an app: its header with a named back link, then its content at one of four widths.",
@@ -540,6 +694,8 @@
   },
   {
     "className": "JlSplitView",
+    "job": "layout",
+    "keywords": "resize, panes, master detail, splitter",
     "level": "template",
     "name": "Split view",
     "summary": "Two panes with a divider to drag between them, side by side or stacked.",
@@ -547,6 +703,8 @@
   },
   {
     "className": "JlStack",
+    "job": "layout",
+    "keywords": "spacing, gap, vstack, flex, form layout",
     "level": "template",
     "name": "Stack",
     "summary": "Its children one under the other, with one space between them: the layout of a form.",

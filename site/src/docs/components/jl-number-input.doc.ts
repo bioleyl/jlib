@@ -79,6 +79,8 @@ while it is empty. Decimal steps (0.1, 0.25) add up without float noise.`,
       title: 'Listening',
     },
   ],
+  job: 'forms',
+  keywords: 'stepper, quantity, spinner, increment',
   level: 'molecule',
   methods: [
     {

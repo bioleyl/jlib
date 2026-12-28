@@ -225,6 +225,8 @@ it, or "Open rr_12" for an ID pasted whole.`,
       title: 'Searching the app’s data',
     },
   ],
+  job: 'actions',
+  keywords: 'spotlight, quick search, launcher, shortcuts, cmdk, omnibox',
   level: 'organism',
   methods: [
     { description: 'Opens the palette, with an empty search.', name: 'show', signature: 'show(): void' },

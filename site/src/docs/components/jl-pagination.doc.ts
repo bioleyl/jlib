@@ -78,6 +78,8 @@ page from code when the results move for another reason.`,
       title: 'Paging results',
     },
   ],
+  job: 'navigation',
+  keywords: 'pages, pager, next, previous',
   level: 'molecule',
   name: 'Pagination',
   playground: {

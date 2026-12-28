@@ -40,6 +40,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `max` (attribute `max`): `number`, default `0`. How many values it takes at most; 0 takes any number.
 - `placeholder` (attribute `placeholder`): `string`, default `''`. What an empty row shows.
 - `label` (attribute `label`): `string`, default `''`. The name of each row for screen readers: the field's label.
+- `invalid` (attribute `invalid`): `boolean`, default `false`. Every row drawn in the danger colour, for an error the page found.
 - `disabled` (attribute `disabled`): `boolean`, default `false`. Locked: the values show, nothing can be added or removed.
 - `addLabel` (attribute `add-label`): `string`, default `''`. The add button's text. Empty: jlib's own text, in the language shown.
 - `removeLabel` (attribute `remove-label`): `string`, default `''`. What a screen reader says for each row's remove button. Empty: jlib's own text, in the language shown.

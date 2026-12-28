@@ -3,6 +3,7 @@
 }
 
 .heading {
+  display: none;
   margin: 0 0 10px;
   color: var(--jl-text);
   font-size: var(--jl-font-sm);
@@ -49,4 +50,75 @@ a[aria-current] {
   border-left-color: var(--jl-accent);
   color: var(--jl-accent);
   font-weight: 600;
+}
+
+/* Without a column of its own, the outline is a bar that opens over the page. */
+@media (max-width: 1279px) {
+  .toc {
+    border-bottom: 1px solid var(--jl-line);
+    background: var(--jl-bg);
+  }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: calc(var(--site-places) - 1px);
+    padding: 0 clamp(20px, 5vw, 56px);
+    border: none;
+    background: none;
+    color: var(--jl-text-2);
+    font-size: var(--jl-font-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toggle:hover {
+    color: var(--jl-text);
+  }
+
+  .toggle:focus-visible {
+    box-shadow: var(--jl-focus-ring-inset);
+  }
+
+  .toggle jl-icon {
+    color: var(--jl-muted);
+    transition: rotate var(--jl-fast) var(--jl-ease);
+  }
+
+  .toggle[aria-expanded="true"] jl-icon {
+    rotate: 180deg;
+  }
+
+  .list {
+    position: absolute;
+    right: 0;
+    left: 0;
+    max-height: calc(100dvh - var(--site-top) - var(--site-places) - 40px);
+    padding: 4px clamp(20px, 5vw, 56px) 16px;
+    border-bottom: 1px solid var(--jl-line);
+    border-left: none;
+    background: var(--jl-bg);
+    box-shadow: var(--jl-shadow-lg);
+    overflow-y: auto;
+  }
+
+  .list a {
+    padding-block: 8px;
+  }
+
+  .toggle[aria-expanded="false"] + .list {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .heading {
+    display: block;
+  }
+
+  .toggle {
+    display: none;
+  }
 }

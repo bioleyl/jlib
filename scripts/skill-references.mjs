@@ -30,7 +30,7 @@ const PRINCIPLES = /UX_PRINCIPLES: readonly UxPrinciple\[\] = \[([\s\S]*?)\n\];/
 const PRINCIPLE = new RegExp(String.raw`text:\s*${STRING},\s*title:\s*(['"])((?:(?!\3)[^\\]|\\.)*)\3`, 'g');
 const EXAMPLES_NOTE =
   "HTML as the site renders it, with its layout classes (`row`, `stack`, `narrow`, `muted`), which are not jlib's: a view writes the same components by class in JSX. A script's `root` is the example's element.";
-const CODE_FENCES = { bash: 'bash', css: 'css', html: 'html', text: 'text', ts: 'ts' };
+const CODE_FENCES = { bash: 'bash', css: 'css', html: 'html', json: 'json', text: 'text', ts: 'ts' };
 
 const FENCE = '```';
 const fence = (language, code) => [`${FENCE}${language}`, code, FENCE];

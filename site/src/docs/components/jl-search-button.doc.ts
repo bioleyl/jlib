@@ -47,6 +47,8 @@ button only shows them, and fires press when clicked. See the Search and shortcu
       title: 'Opening the palette',
     },
   ],
+  job: 'actions',
+  keywords: 'search bar, open search',
   level: 'molecule',
   methods: [
     { description: 'Focuses the button.', name: 'focus', signature: 'focus(options?: FocusOptions): void' },

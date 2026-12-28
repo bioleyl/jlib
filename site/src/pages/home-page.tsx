@@ -3,7 +3,7 @@ import { JlButton, JlCodeBlock, JlElement, JlIcon } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { SiteLogo } from '../components/site-logo';
-import { COMPONENTS, docsOfLevel, LEVEL_DESCRIPTIONS, LEVEL_LABELS, LEVELS } from '../docs/registry';
+import { COMPONENTS } from '../docs/registry';
 import { codeSample } from '../lib/blocks';
 import { githubMark, REPOSITORY_URL } from '../lib/project';
 import { assetHref, pageHref } from '../services/navigation';
@@ -46,46 +46,45 @@ const PRINCIPLES: readonly { icon: string; title: string; text: string }[] = [
   },
 ];
 
-// A small screen of an app, written in HTML like a page would: every element is a jlib component.
-const SHOWCASE_HTML = `
-  <div class="showcase-head">
-    <div>
-      <p class="showcase-title">Production deploy</p>
-      <p class="showcase-sub">main · a3f9c2e · 2 minutes ago</p>
-    </div>
-    <jl-badge tone="accent" dot label="Building"></jl-badge>
-  </div>
-  <jl-progress value="64" label="Uploading assets" show-value></jl-progress>
-  <jl-field label="Environment">
-    <jl-segmented value="production" block
-      options='[{"value":"preview","label":"Preview"},{"value":"staging","label":"Staging"},{"value":"production","label":"Production"}]'>
-    </jl-segmented>
-  </jl-field>
-  <jl-field label="Domain">
-    <jl-input value="app.example.com" icon="globe"></jl-input>
-  </jl-field>
-  <jl-switch label="Tell the team when it is live" checked></jl-switch>
-  <div class="showcase-actions">
-    <jl-button label="Cancel"></jl-button>
-    <jl-button variant="primary" icon="rocket" label="Deploy"></jl-button>
-  </div>`;
-
-const showcase = (): HTMLElement => {
-  const card = <div class="showcase" />;
-  card.innerHTML = SHOWCASE_HTML;
-  return card;
-};
+/** Where to go from here: the four parts of the site. */
+const DOORS: readonly { icon: string; title: string; text: string; path: string }[] = [
+  {
+    icon: 'layout-grid',
+    path: '/components',
+    text: `${COMPONENTS.length} of them, by what they are for, each with a playground, examples and its API.`,
+    title: 'Components',
+  },
+  {
+    icon: 'compass',
+    path: '/patterns',
+    text: 'How an app behaves: lists, forms, confirmations, empty states, phones. Read them before a new screen.',
+    title: 'UX patterns',
+  },
+  {
+    icon: 'palette',
+    path: '/design',
+    text: 'The colours, type, spacing and motion every component is drawn with, and how to make them yours.',
+    title: 'Design system',
+  },
+  {
+    icon: 'sparkles',
+    path: '/vibe-coding',
+    text: 'Skills that teach a coding agent jlib and its patterns, so what it writes looks and works like the rest.',
+    title: 'Vibe coding',
+  },
+];
 
 /** The introduction: what jlib is, the ideas behind it, and where to go next. */
 export class HomePage extends JlElement {
   static readonly selector = 'site-home-page';
+
+  private readonly _refs = this.useRefs((ref) => ({ demo: ref('.demo') }));
 
   templateHtml(): Node {
     return (
       <article class="page">
         <section class="hero">
           <div class="hero-text">
-            <p class="label">{`Jadis · Web Components · ${COMPONENTS.length} components`}</p>
             <h1>Components that are just the platform.</h1>
             <p class="lead">
               jlib is a component library on Jadis and native Web Components. Tags that work in any page, typed
@@ -107,19 +106,24 @@ export class HomePage extends JlElement {
             </div>
             <JlCodeBlock language="bash" code="npm install @syware/jlib @jadis/core" />
           </div>
-          <div class="hero-demo">{showcase()}</div>
+          <div class="hero-demo">
+            <div class="demo" />
+          </div>
         </section>
 
-        <section class="principles">
-          {PRINCIPLES.map((principle) => (
-            <div class="principle">
-              <span class="principle-icon">
-                <JlIcon name={principle.icon} size={18} />
-              </span>
-              <h3>{principle.title}</h3>
-              <p>{principle.text}</p>
-            </div>
-          ))}
+        <section class="ideas">
+          <h2>What you get</h2>
+          <div class="principles">
+            {PRINCIPLES.map((principle) => (
+              <div class="principle">
+                <span class="principle-icon">
+                  <JlIcon name={principle.icon} size={18} />
+                </span>
+                <h3>{principle.title}</h3>
+                <p>{principle.text}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section class="usage">
@@ -152,14 +156,16 @@ export class HomePage extends JlElement {
           </div>
         </section>
 
-        <section class="levels">
-          <h2>Four levels</h2>
-          <div class="level-grid">
-            {LEVELS.map((level) => (
-              <a class="level" href={pageHref('/components')}>
-                <span class="level-count">{String(docsOfLevel(level).length)}</span>
-                <span class="level-name">{LEVEL_LABELS[level]}</span>
-                <span class="level-text">{LEVEL_DESCRIPTIONS[level]}</span>
+        <section class="doors">
+          <h2>Where to go next</h2>
+          <div class="door-grid">
+            {DOORS.map((door) => (
+              <a class="door" href={pageHref(door.path)}>
+                <span class="door-name">
+                  <JlIcon name={door.icon} size={18} />
+                  {door.title}
+                </span>
+                <span class="door-text">{door.text}</span>
               </a>
             ))}
           </div>
@@ -197,6 +203,15 @@ export class HomePage extends JlElement {
 
   onConnect(): void {
     document.title = 'jlib · Web Components on Jadis';
+    void this.drawDemo();
+  }
+
+  /** The demo brings the table and what surrounds it: it comes once the page shows, in the room kept for it. */
+  private async drawDemo(): Promise<void> {
+    const { HOME_DEMO_HTML } = await import('../docs/home-demo');
+    if (this._refs.demo.childElementCount === 0) {
+      this._refs.demo.innerHTML = HOME_DEMO_HTML;
+    }
   }
 }
 

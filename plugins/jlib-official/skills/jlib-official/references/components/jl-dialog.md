@@ -12,7 +12,9 @@ click on the backdrop close it (unless persistent). Put the content in the defau
 actions slot; the footer only shows when there are some. The body frames its content and lays out nothing: put a
 form's fields in a jl-stack, which spaces them.
 
-Open it with the open attribute, or show() from code; it emits close however it closed.
+Open it with the open attribute, or show() from code; it emits close however it closed. The focus goes to the first
+control of the content, or, when it has none in view, to the first button of the footer. Write autofocus on another
+control to start there.
 
 ## Use
 
@@ -85,7 +87,7 @@ HTML as the site renders it, with its layout classes (`row`, `stack`, `narrow`, 
 </div>
 <jl-dialog class="basic" heading="Invite people" description="They get an email with a link to join the project.">
   <div class="stack">
-    <jl-input type="email" icon="mail" placeholder="name@example.com"></jl-input>
+    <jl-input type="email" icon="mail"></jl-input>
     <p class="muted">Separate several addresses with commas.</p>
   </div>
   <jl-button slot="actions" label="Cancel"></jl-button>

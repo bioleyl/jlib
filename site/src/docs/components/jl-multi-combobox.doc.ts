@@ -139,7 +139,7 @@ change. For texts people write rather than choose, use jl-tag-input.`,
     {
       html: `
         <div class="stack narrow">
-          <jl-multi-combobox size="sm" label="Small" placeholder="Small" options='${CITIES}'></jl-multi-combobox>
+          <jl-multi-combobox size="sm" label="Small" placeholder="Add a city" options='${CITIES}'></jl-multi-combobox>
           <jl-multi-combobox size="lg" label="Large" value='["kyo"]' options='${CITIES}'></jl-multi-combobox>
           <jl-multi-combobox label="Disabled" value='["kyo","lis"]' disabled options='${CITIES}'></jl-multi-combobox>
           <jl-multi-combobox label="Invalid" placeholder="Nothing chosen" invalid options='${CITIES}'></jl-multi-combobox>
@@ -147,6 +147,8 @@ change. For texts people write rather than choose, use jl-tag-input.`,
       title: 'Sizes and states',
     },
   ],
+  job: 'forms',
+  keywords: 'multiselect, multi-select, autocomplete, several, tags',
   level: 'molecule',
   methods: [
     { description: 'Focuses the text field.', name: 'focus', signature: 'focus(options?: FocusOptions): void' },

@@ -5,7 +5,7 @@ import { BASE_STYLES } from '@syware/jlib/styles/shared';
 import { KEY_PATTERNS } from '../../docs/design';
 import { codeSample } from '../../lib/blocks';
 import { contrastLevel, contrastRatio, parseColour } from '../../lib/contrast';
-import { designIntro } from '../../lib/design-blocks';
+import { pageIntro } from '../../lib/design-blocks';
 import { pageHref } from '../../services/navigation';
 import { themeBus } from '../../services/theme';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
@@ -19,7 +19,7 @@ const PAIRS: readonly { label: string; fg: string; bg: string; note: string }[] 
     bg: '--jl-surface',
     fg: '--jl-faint',
     label: 'Faint',
-    note: 'Icons and decorations only: 3:1 is enough for them.',
+    note: 'Icons and decorations only: 3:1 is enough for them, on every ground.',
   },
   { bg: '--jl-surface', fg: '--jl-accent', label: 'Accent text', note: 'Links, ghost buttons.' },
   { bg: '--jl-accent', fg: '--jl-on-accent', label: 'On accent', note: 'Primary buttons.' },
@@ -36,7 +36,7 @@ export class AccessibilityPage extends JlElement {
   templateHtml(): Node {
     return (
       <article class="page">
-        {designIntro(
+        {pageIntro(
           'Accessibility',
           'Built in, not added later: readable contrast in both themes, every action reachable with the keyboard, a visible focus, names for screen readers, and motion that respects the system.'
         )}
@@ -113,7 +113,8 @@ export class AccessibilityPage extends JlElement {
           <h2>Focus</h2>
           <p>
             The focused element shows a ring for the keyboard (<code>:focus-visible</code>). Dialogs, drawers and
-            popovers move the focus in when they open and give it back to what opened them when they close.
+            popovers move the focus in when they open, to their first control or the one with{' '}
+            <code>autofocus</code>, and give it back to what opened them when they close.
           </p>
         </section>
 
@@ -133,6 +134,10 @@ export class AccessibilityPage extends JlElement {
             </li>
             <li>Toasts and field errors are announced through live regions.</li>
             <li>
+              A <code>jl-field</code> gives its control its hint or its error as a description, said each time the
+              control takes the focus.
+            </li>
+            <li>
               A field without a visible label takes a <code>label</code>; inside <code>jl-field</code> it gets the
               field's label.
             </li>
@@ -144,9 +149,9 @@ export class AccessibilityPage extends JlElement {
             <jl-input icon="search" label="Search projects" placeholder="Search"></jl-input>`
           )}
           <div class="note">
-            A known limit of shadow DOM: an id cannot point from one shadow root into another, so a field's hint
-            and error are not yet linked to its inner input as a description. The input is marked invalid, and the
-            error is announced.
+            An id cannot point from one shadow root into another. An element of the page's own that describes a
+            component's field is therefore not read with it: put the field in a <code>jl-field</code>, which copies
+            its text where the field is.
           </div>
         </section>
 

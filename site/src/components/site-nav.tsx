@@ -4,15 +4,19 @@ import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { DESIGN_PAGES } from '../docs/design-pages';
 import { PATTERN_PAGES, PATTERNS_SECTION } from '../docs/patterns';
-import { docRoute, docsOfLevel, GUIDES, LEVEL_LABELS, LEVELS } from '../docs/registry';
+import { docRoute, docsOfJob, GUIDES, JOB_LABELS, JOBS } from '../docs/registry';
+import { goesBy } from '../lib/page-search';
+import { namesOfPage } from '../lib/search-commands';
 import { router } from '../router';
 import { currentRoute, pageHref } from '../services/navigation';
 import styles from './site-nav.css?inline';
 
 const ICON_SIZE = 15;
+const CHEVRON_SIZE = 14;
+const FILTER_LABEL = 'Filter pages';
 
 const linkTo = (path: string, label: string, icon?: string): HTMLElement => (
-  <li data-label={label.toLowerCase()}>
+  <li>
     <a href={pageHref(path)} data-path={path}>
       {icon === undefined ? null : <JlIcon name={icon} size={ICON_SIZE} />}
       <span>{label}</span>
@@ -20,9 +24,29 @@ const linkTo = (path: string, label: string, icon?: string): HTMLElement => (
   </li>
 );
 
-/** The side navigation: the guide, the design system, the UX patterns, then every component by atomic level, with a filter on top. */
+/** A group of pages, folded under its name: the guide alone starts open, the others as the page shown needs them. */
+const group = (label: string, links: readonly HTMLElement[], open = false): HTMLElement => (
+  <details class="group" open={open}>
+    <summary>
+      {label}
+      <JlIcon class="chevron" name="chevron-right" size={CHEVRON_SIZE} />
+    </summary>
+    <ul>{links}</ul>
+  </details>
+);
+
+const isFound = (link: HTMLAnchorElement, query: string): boolean =>
+  goesBy(namesOfPage(link.dataset.path ?? ''), query);
+
+/**
+ * The side navigation: the guide, the design system, the UX patterns, then the components by what they are for, each
+ * group folded until its page shows, with a filter on top that knows the words the search knows.
+ */
 export class SiteNav extends JlElement {
   static readonly selector = 'site-nav';
+
+  // The groups people had open before they filtered: the filter opens those it finds pages in.
+  private readonly _state = { openBefore: null as ReadonlySet<HTMLDetailsElement> | null };
 
   private readonly _refs = this.useRefs((ref) => ({
     empty: ref('.empty'),
@@ -34,31 +58,31 @@ export class SiteNav extends JlElement {
     return (
       <nav aria-label="Documentation">
         <div class="search">
-          <JlInput icon="search" placeholder="Filter components" size="sm" label="Filter components" clearable />
+          <JlInput icon="search" placeholder={FILTER_LABEL} size="sm" label={FILTER_LABEL} clearable />
         </div>
         <div class="groups">
-          <section data-group="guide">
-            <p class="label">Guide</p>
-            <ul>{GUIDES.map((guide) => linkTo(guide.path, guide.label, guide.icon))}</ul>
-          </section>
-          <section data-group="design">
-            <p class="label">Design system</p>
-            <ul>{DESIGN_PAGES.map((page) => linkTo(page.path, page.label, page.icon))}</ul>
-          </section>
-          <section data-group="patterns">
-            <p class="label">{PATTERNS_SECTION}</p>
-            <ul>{PATTERN_PAGES.map((page) => linkTo(page.path, page.label, page.icon))}</ul>
-          </section>
-          {LEVELS.map((level) => (
-            <section data-group={level}>
-              <p class="label">{LEVEL_LABELS[level]}</p>
-              <ul>{docsOfLevel(level).map((doc) => linkTo(docRoute(doc), doc.name))}</ul>
-            </section>
-          ))}
+          {group(
+            'Guide',
+            GUIDES.map((guide) => linkTo(guide.path, guide.label, guide.icon)),
+            true
+          )}
+          {group(
+            'Design system',
+            DESIGN_PAGES.map((page) => linkTo(page.path, page.label, page.icon))
+          )}
+          {group(
+            PATTERNS_SECTION,
+            PATTERN_PAGES.map((page) => linkTo(page.path, page.label, page.icon))
+          )}
+          <p class="label">Components</p>
+          {JOBS.map((job) =>
+            group(
+              JOB_LABELS[job],
+              docsOfJob(job).map((doc) => linkTo(docRoute(doc), doc.name))
+            )
+          )}
         </div>
-        <p class="empty" hidden>
-          No component matches.
-        </p>
+        <p class="empty" role="status" />
       </nav>
     );
   }
@@ -70,7 +94,11 @@ export class SiteNav extends JlElement {
   onConnect(): void {
     this.markCurrent();
     this.onBus(router.bus, 'change', () => this.markCurrent());
-    this._refs.filter.events.register('input', (text) => this.filter(text));
+    this._refs.filter.events.register('input', (text) => this.filter(text.trim()));
+  }
+
+  private groups(): HTMLDetailsElement[] {
+    return [...this._refs.groups.querySelectorAll('details')];
   }
 
   private markCurrent(): void {
@@ -81,21 +109,27 @@ export class SiteNav extends JlElement {
         continue;
       }
       link.setAttribute('aria-current', 'page');
+      link.closest('details')?.setAttribute('open', '');
       link.scrollIntoView({ block: 'nearest' });
     }
   }
 
-  private filter(text: string): void {
-    const query = text.trim().toLowerCase();
-    const sections = [...this._refs.groups.querySelectorAll<HTMLElement>('section')];
-    for (const section of sections) {
-      const items = [...section.querySelectorAll<HTMLElement>('li')];
-      for (const item of items) {
-        item.hidden = !(item.dataset.label ?? '').includes(query);
+  private filter(query: string): void {
+    const groups = this.groups();
+    this._state.openBefore ??= new Set(groups.filter((details) => details.open));
+    for (const details of groups) {
+      const links = [...details.querySelectorAll('a')];
+      for (const link of links) {
+        link.hidden = !isFound(link, query);
       }
-      section.hidden = items.every((item) => item.hidden);
+      details.hidden = links.every((link) => link.hidden);
+      details.open = query === '' ? this._state.openBefore.has(details) : !details.hidden;
     }
-    this._refs.empty.hidden = sections.some((section) => !section.hidden);
+    if (query === '') {
+      this._state.openBefore = null;
+    }
+    this.reflect('filtering', query !== '');
+    this._refs.empty.textContent = groups.every((details) => details.hidden) ? `No page matches “${query}”.` : '';
   }
 }
 

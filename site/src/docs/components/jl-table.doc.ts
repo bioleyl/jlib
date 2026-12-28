@@ -695,6 +695,8 @@ to keep. A column with hideable false always shows, and the last column shown ca
       title: 'Marked rows',
     },
   ],
+  job: 'data',
+  keywords: 'data grid, datagrid, rows, columns, sort, spreadsheet',
   level: 'organism',
   methods: [
     {

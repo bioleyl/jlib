@@ -192,6 +192,8 @@ stay in place.`,
       title: 'Header, footer and listening',
     },
   ],
+  job: 'navigation',
+  keywords: 'sidebar, menu, navigation, rail, drawer',
   level: 'organism',
   methods: [
     {

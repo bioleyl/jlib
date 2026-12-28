@@ -82,6 +82,8 @@ after that. A maxlength stops the typing at that length and shows a counter unde
       title: 'Listening',
     },
   ],
+  job: 'forms',
+  keywords: 'multiline, long text, comment, message',
   level: 'atom',
   methods: [
     { description: 'Focuses the native field.', name: 'focus', signature: 'focus(options?: FocusOptions): void' },

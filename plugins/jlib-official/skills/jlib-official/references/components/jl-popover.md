@@ -26,7 +26,7 @@ import { JlButton, JlInput, JlPopover } from '@syware/jlib';
 <JlPopover heading="Share this file" placement="bottom-start">
   <JlButton slot="trigger" icon="share" label="Share" />
   <div class="stack">
-    <JlInput label="Email" type="email" placeholder="name@example.com" />
+    <JlInput label="Email" type="email" />
     <JlButton variant="primary" size="sm" label="Send invite" />
   </div>
 </JlPopover>
@@ -36,7 +36,7 @@ import { JlButton, JlInput, JlPopover } from '@syware/jlib';
 <jl-popover heading="Share this file" placement="bottom-start">
   <jl-button slot="trigger" icon="share" label="Share"></jl-button>
   <div class="stack">
-    <jl-input label="Email" type="email" placeholder="name@example.com"></jl-input>
+    <jl-input label="Email" type="email"></jl-input>
     <jl-button variant="primary" size="sm" label="Send invite"></jl-button>
   </div>
 </jl-popover>

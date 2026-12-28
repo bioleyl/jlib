@@ -77,6 +77,8 @@ lines); icon names another one, drawn as lucide draws it, and icon="none" shows 
       title: 'Dismissible',
     },
   ],
+  job: 'feedback',
+  keywords: 'banner, message, notice, callout, warning, error',
   level: 'molecule',
   methods: [
     {
@@ -118,7 +120,7 @@ lines); icon names another one, drawn as lucide draws it, and icon="none" shows 
     },
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "''",
       description: "An icon instead of the tone's own; none shows no icon.",
       name: 'icon',

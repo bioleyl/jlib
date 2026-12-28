@@ -1,6 +1,15 @@
 /* The page itself: the font, the background, and nothing a component should rely on beyond the tokens. */
 html {
-  scroll-padding-top: 72px;
+  /* The bars in view over a scrolled page: the site's, and under it the page's outline where it has no column. */
+  --site-top: 60px;
+  --site-places: 41px;
+  scroll-padding-top: calc(var(--site-top) + var(--site-places) + 12px);
+}
+
+@media (min-width: 1280px) {
+  html {
+    --site-places: 0px;
+  }
 }
 
 body {

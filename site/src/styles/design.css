@@ -16,7 +16,7 @@ section {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 12px;
 }
 
@@ -39,15 +39,10 @@ section {
   line-height: 1.6;
 }
 
-.principle-number {
-  color: var(--jl-accent);
-  font-family: var(--jl-font-mono);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* Do and don't: a live preview over the rule it shows. */
-/* Two columns, so each "do" sits beside its "don't". */
+/*
+ * Do and don't: a live preview over the rule it shows. Two columns, so each "do" sits beside its "don't"; one over
+ * the other where a preview would not fit half the page.
+ */
 .rules {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -57,6 +52,8 @@ section {
 .rule {
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   border: 1px solid var(--jl-line);
   border-radius: var(--jl-radius-lg);
   overflow: hidden;
@@ -73,7 +70,6 @@ section {
   gap: 6px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--jl-line);
-  border-top: 3px solid var(--tone);
   color: var(--tone);
   font-size: var(--jl-font-sm);
   font-weight: 700;
@@ -90,6 +86,11 @@ section {
   background: var(--jl-surface-2);
 }
 
+.rule-preview > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .rule-text {
   padding: 12px 14px;
   border-top: 1px solid var(--jl-line);
@@ -101,7 +102,7 @@ section {
 /* Colour: each swatch shows its light and its dark value side by side. */
 .swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 12px;
 }
 
@@ -184,7 +185,7 @@ section {
 /* Typography. */
 .specimens {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 12px;
 }
 
@@ -332,7 +333,7 @@ section {
 
 .height-row {
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   align-items: center;
   gap: 16px;
 }
@@ -347,12 +348,13 @@ section {
 /* Shape and depth. */
 .radii {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
   gap: 12px;
 }
 
 .radius {
   display: grid;
+  align-content: start;
   gap: 8px;
 }
 
@@ -375,7 +377,7 @@ section {
 
 .elevations {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 20px;
   padding: 28px;
   border-radius: var(--jl-radius-lg);
@@ -551,4 +553,10 @@ section {
 
 .tracks jl-button {
   justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

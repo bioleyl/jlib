@@ -1,6 +1,6 @@
 :host {
   display: block;
-  --top: 60px;
+  --top: var(--site-top);
   --side: 272px;
   --outline: 224px;
 }
@@ -8,8 +8,35 @@
 .app {
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr);
-  grid-template-rows: var(--top) 1fr;
+  grid-template-rows: var(--top) auto 1fr;
   min-height: 100dvh;
+}
+
+.skip {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 40;
+  padding: 10px 16px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: var(--jl-radius);
+  background: var(--jl-surface);
+  color: var(--jl-text);
+  font-size: var(--jl-font-sm);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* Only the keyboard meets it, first of all. */
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+/* They take the focus so that the next Tab starts from them: neither is a control to point out. */
+.side:focus,
+main:focus {
+  box-shadow: none;
+  outline: none;
 }
 
 .top {
@@ -93,6 +120,7 @@
 .side {
   position: sticky;
   top: var(--top);
+  grid-row: 2 / -1;
   height: calc(100dvh - var(--top));
   border-right: 1px solid var(--jl-line);
   background: var(--jl-bg);
@@ -110,6 +138,8 @@
  */
 main {
   display: flex;
+  grid-row: 3;
+  grid-column: 2;
   flex-direction: column;
   min-width: 0;
   padding-bottom: 40px;
@@ -123,7 +153,7 @@ main {
 ::slotted(jl-page-outlet) {
   flex: 1 0 auto;
   min-height: 0;
-  --line-top: var(--top);
+  --line-top: calc(var(--top) + var(--site-places));
 }
 
 /* Who makes jlib, at the foot of every page. */
@@ -154,9 +184,22 @@ main {
   color: var(--jl-text-2);
 }
 
-/* The page's outline: on the right of a window wide enough, beside a page that has titles, in view as it scrolls. */
+/*
+ * The outline of a page that has titles, in view as it scrolls: a bar that opens under the top one, or a column on the
+ * right of a window wide enough.
+ */
 .outline {
   display: none;
+}
+
+:host([has-outline]) .outline {
+  position: sticky;
+  top: var(--top);
+  z-index: 15;
+  display: block;
+  grid-row: 2;
+  grid-column: 2;
+  min-width: 0;
 }
 
 @media (min-width: 1280px) {
@@ -165,10 +208,7 @@ main {
   }
 
   :host([has-outline]) .outline {
-    position: sticky;
-    top: var(--top);
-    display: block;
-    grid-row: 2;
+    grid-row: 2 / -1;
     grid-column: 3;
     align-self: start;
     max-height: calc(100dvh - var(--top));
@@ -183,6 +223,11 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  main,
+  :host([has-outline]) .outline {
+    grid-column: 1;
+  }
+
   .menu {
     display: inline-flex;
   }
@@ -195,11 +240,18 @@ main {
     z-index: 25;
     width: min(300px, 86vw);
     height: auto;
+    /* Hidden, not only out of sight: nothing in a closed drawer takes the focus. */
+    visibility: hidden;
     transform: translateX(-100%);
-    transition: transform var(--jl-slow) var(--jl-ease);
+    transition:
+      transform var(--jl-slow) var(--jl-ease),
+      visibility var(--jl-slow);
   }
 
   :host([nav-open]) .side {
+    /* At once: it takes the focus as it opens, which a hidden element cannot. */
+    visibility: visible;
+    transition: transform var(--jl-slow) var(--jl-ease);
     transform: none;
     box-shadow: var(--jl-shadow-lg);
   }
@@ -228,6 +280,18 @@ main {
   .top-link:not(.github),
   .github-text,
   .version {
+    display: none;
+  }
+}
+
+/* The foot of every page links to GitHub too: the bar keeps what has no other place. */
+@media (max-width: 400px) {
+  .top {
+    gap: 6px;
+    padding: 0 12px;
+  }
+
+  .github {
     display: none;
   }
 }

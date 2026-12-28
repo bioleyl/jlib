@@ -121,6 +121,8 @@ refuses a form while nothing is chosen.`,
       title: 'Sizes',
     },
   ],
+  job: 'forms',
+  keywords: 'filters, pills, multiple choice, tags',
   level: 'molecule',
   methods: [
     {
@@ -199,6 +201,14 @@ refuses a form while nothing is chosen.`,
       default: 'false',
       description: 'A form refuses to submit while nothing is chosen.',
       name: 'required',
+      type: 'boolean',
+    },
+    {
+      attribute: 'invalid',
+      control: { kind: 'boolean' },
+      default: 'false',
+      description: 'Drawn in the danger colour, for an error the page found.',
+      name: 'invalid',
       type: 'boolean',
     },
     {

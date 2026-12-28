@@ -141,6 +141,8 @@ bottom: calc(var(--jl-shell-bottom, 0px) + 16px).`,
       title: 'Only a header',
     },
   ],
+  job: 'layout',
+  keywords: 'frame, layout, sidebar, skeleton',
   level: 'template',
   methods: [
     {

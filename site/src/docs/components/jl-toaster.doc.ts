@@ -208,6 +208,8 @@ close button, unless the options say otherwise. Write a jl-toaster in the page y
       title: 'Over a dialog',
     },
   ],
+  job: 'feedback',
+  keywords: 'snackbar, notifications, toasts',
   level: 'organism',
   methods: [
     {

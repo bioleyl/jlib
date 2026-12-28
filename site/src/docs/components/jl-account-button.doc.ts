@@ -30,6 +30,8 @@ With an href it is a link to their account page; without one it is a button that
       title: 'Compact',
     },
   ],
+  job: 'navigation',
+  keywords: 'user, profile, avatar, sign out, logout',
   level: 'molecule',
   methods: [
     { description: 'Focuses the button.', name: 'focus', signature: 'focus(options?: FocusOptions): void' },

@@ -67,6 +67,8 @@ show whole on hover.`,
       title: 'Over a page title',
     },
   ],
+  job: 'navigation',
+  keywords: 'path, trail, hierarchy',
   level: 'molecule',
   name: 'Breadcrumb',
   playground: {

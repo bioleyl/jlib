@@ -76,6 +76,8 @@ locale (the page's language by default); first-day sets the day weeks start on. 
       title: 'Large, and disabled',
     },
   ],
+  job: 'forms',
+  keywords: 'month, days, date',
   level: 'molecule',
   methods: [
     {

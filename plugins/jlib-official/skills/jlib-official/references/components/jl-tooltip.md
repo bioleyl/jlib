@@ -105,7 +105,7 @@ Icon buttons in a toolbar: the hint names them, the tooltip shows it. delay="0" 
 
 ### On a word
 
-Any element can be the trigger; text that is not focusable gets tabindex to reach it by keyboard.
+Any element can be the trigger. Text that is not focusable gets tabindex to reach it by keyboard.
 
 ```html
 <p>

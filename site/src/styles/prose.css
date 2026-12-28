@@ -28,6 +28,12 @@ article header {
   font-size: var(--jl-font-sm);
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 h1 {
   font-size: 34px;
   font-weight: 750;
@@ -51,9 +57,12 @@ h3 {
   line-height: 1.4;
 }
 
+/* About 75 characters a line, however wide the page. */
 p,
 li {
+  max-width: 72ch;
   color: var(--jl-text-2);
+  text-wrap: pretty;
 }
 
 .lead {
@@ -145,7 +154,7 @@ td code {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: 12px;
 }
 
@@ -175,7 +184,7 @@ td code {
 /* Two cases side by side: what works, what does not. */
 .cases {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 12px;
 }
 
@@ -185,7 +194,6 @@ td code {
   gap: 10px;
   padding: 16px;
   border: 1px solid var(--jl-line);
-  border-top: 3px solid var(--tone);
   border-radius: var(--jl-radius-lg);
   --tone: var(--jl-ok);
 }

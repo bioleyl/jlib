@@ -325,6 +325,8 @@ outline, a faded icon and muted text.`,
       title: 'A press on an item',
     },
   ],
+  job: 'data',
+  keywords: 'files, folders, hierarchy, nested, explorer',
   level: 'organism',
   methods: [
     {

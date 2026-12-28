@@ -99,6 +99,8 @@ card: screen readers read it as one button. padding="none" leaves the body edge 
       title: 'With an empty state',
     },
   ],
+  job: 'layout',
+  keywords: 'tile, panel, box, surface',
   level: 'molecule',
   methods: [
     {

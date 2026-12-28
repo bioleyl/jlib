@@ -13,7 +13,8 @@ label becomes the control's name for screen readers when the control has no labe
 a switch, which show their own).
 
 Set error to say what is wrong: it shows in the danger colour, is announced politely, and draws the control as
-invalid until the error is cleared. required only adds the asterisk; put required on the control too, so the form
+invalid until the error is cleared. Screen readers say the error, or else the hint, each time the control takes the
+focus; for a control of your own, extend JlFormControl or give it a describe(text) method. required only adds the asterisk; put required on the control too, so the form
 checks it. orientation="horizontal" puts the label beside the control, and goes back to a column in narrow places.
 
 ## Use
@@ -24,13 +25,13 @@ import { JlField, JlInput } from '@syware/jlib';
 
 ```tsx
 <JlField hint="We never share it." label="Email" required>
-  <JlInput type="email" name="email" placeholder="you@example.com" required />
+  <JlInput type="email" name="email" required />
 </JlField>
 ```
 
 ```html
 <jl-field hint="We never share it." label="Email" required>
-  <jl-input type="email" name="email" placeholder="you@example.com" required></jl-input>
+  <jl-input type="email" name="email" required></jl-input>
 </jl-field>
 ```
 
@@ -61,8 +62,8 @@ HTML as the site renders it, with its layout classes (`row`, `stack`, `narrow`, 
 
 ```html
 <div class="stack narrow">
-  <jl-field label="Project name" hint="Lowercase letters, digits and dashes." required>
-    <jl-input name="project" placeholder="my-project" required></jl-input>
+  <jl-field label="Project name" hint="Lowercase letters, digits and dashes, like my-project." required>
+    <jl-input name="project" required></jl-input>
   </jl-field>
   <jl-field label="Description">
     <jl-textarea rows="3" placeholder="What it does, in a sentence or two"></jl-textarea>
@@ -77,7 +78,7 @@ The error appears while the address has no @, and the field is drawn as invalid 
 ```html
 <div class="narrow">
   <jl-field class="demo-email" label="Email" hint="We send the receipts there.">
-    <jl-input type="email" value="ada.lovelace" placeholder="you@example.com"></jl-input>
+    <jl-input type="email" value="ada.lovelace"></jl-input>
   </jl-field>
 </div>
 ```
@@ -119,7 +120,7 @@ to go back to the values written in the HTML. The required fields stop the submi
 ```html
 <form class="stack narrow demo-form">
   <jl-field label="Full name" required>
-    <jl-input name="name" placeholder="Ada Lovelace" required></jl-input>
+    <jl-input name="name" required></jl-input>
   </jl-field>
   <jl-field label="Country" required>
     <jl-select name="country" placeholder="Choose a country" required options='[{"label":"Switzerland","value":"CH"},{"label":"France","value":"FR"},{"label":"Germany","value":"DE"},{"label":"Italy","value":"IT"}]'></jl-select>

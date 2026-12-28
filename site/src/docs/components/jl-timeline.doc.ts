@@ -52,6 +52,8 @@ compact tightens it for a side panel.`,
       title: 'Compact',
     },
   ],
+  job: 'data',
+  keywords: 'history, activity, log, events, feed',
   level: 'molecule',
   name: 'Timeline',
   playground: {

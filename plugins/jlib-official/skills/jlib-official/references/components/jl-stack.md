@@ -21,17 +21,17 @@ import { JlInput, JlStack } from '@syware/jlib';
 
 ```tsx
 <JlStack gap="md">
-  <JlInput placeholder="First" />
-  <JlInput placeholder="Second" />
-  <JlInput placeholder="Third" />
+  <JlInput label="First" value="First" />
+  <JlInput label="Second" value="Second" />
+  <JlInput label="Third" value="Third" />
 </JlStack>
 ```
 
 ```html
 <jl-stack gap="md">
-  <jl-input placeholder="First"></jl-input>
-  <jl-input placeholder="Second"></jl-input>
-  <jl-input placeholder="Third"></jl-input>
+  <jl-input label="First" value="First"></jl-input>
+  <jl-input label="Second" value="Second"></jl-input>
+  <jl-input label="Third" value="Third"></jl-input>
 </jl-stack>
 ```
 
@@ -61,7 +61,7 @@ The fields of a form, each in its jl-field.
 ```html
 <jl-stack class="narrow">
   <jl-field label="Name" required>
-    <jl-input placeholder="Warehouse North"></jl-input>
+    <jl-input></jl-input>
   </jl-field>
   <jl-field label="Category">
     <jl-select options='[{"value":"store","label":"Store"},{"value":"depot","label":"Depot"}]'></jl-select>
@@ -83,10 +83,10 @@ The fields of a dialog: the stack spaces them, the dialog only frames them.
 <jl-dialog class="form" heading="New category">
   <jl-stack>
     <jl-field label="Name" required>
-      <jl-input placeholder="Spare parts"></jl-input>
+      <jl-input></jl-input>
     </jl-field>
-    <jl-field label="Code" hint="Three letters, on the labels.">
-      <jl-input placeholder="SPA"></jl-input>
+    <jl-field label="Code" hint="Three letters, on the labels, like SPA.">
+      <jl-input></jl-input>
     </jl-field>
   </jl-stack>
   <jl-button slot="actions" label="Cancel"></jl-button>

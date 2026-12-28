@@ -110,6 +110,8 @@ In a form, each tag is its own entry under the field's name, like checkboxes sha
       title: 'Sizes, states and listening',
     },
   ],
+  job: 'forms',
+  keywords: 'keywords, tokens, chips, labels',
   level: 'molecule',
   methods: [
     { description: 'Focuses the text field.', name: 'focus', signature: 'focus(options?: FocusOptions): void' },

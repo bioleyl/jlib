@@ -79,6 +79,8 @@ people pick.`,
       title: 'In a form',
     },
   ],
+  job: 'forms',
+  keywords: 'toggle group, button group, tabs, view switcher',
   level: 'molecule',
   methods: [
     {
@@ -140,6 +142,14 @@ people pick.`,
       default: 'false',
       description: 'Takes the whole width, the options sharing it.',
       name: 'block',
+      type: 'boolean',
+    },
+    {
+      attribute: 'invalid',
+      control: { kind: 'boolean' },
+      default: 'false',
+      description: 'Drawn in the danger colour, for an error the page found.',
+      name: 'invalid',
       type: 'boolean',
     },
     {

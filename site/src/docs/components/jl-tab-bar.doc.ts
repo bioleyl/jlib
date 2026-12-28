@@ -99,6 +99,8 @@ opens the drawer on more.`,
       title: 'Buttons',
     },
   ],
+  job: 'navigation',
+  keywords: 'bottom navigation, mobile, phone',
   level: 'organism',
   name: 'Tab bar',
   playground: {

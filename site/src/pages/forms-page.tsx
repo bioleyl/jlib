@@ -16,7 +16,7 @@ const FIELDS_HTML = `
     <jl-input name="name" value="Ada Lovelace" required></jl-input>
   </jl-field>
   <jl-field label="Email" hint="We never share it." required>
-    <jl-input name="email" type="email" placeholder="you@example.com" required></jl-input>
+    <jl-input name="email" type="email" required></jl-input>
   </jl-field>
   <jl-field label="Role">
     <jl-select name="role" value="developer">
@@ -74,7 +74,6 @@ export class FormsPage extends JlElement implements RoutedPage {
     return (
       <article class="page">
         <header class="intro">
-          <p class="label">Guide</p>
           <h1>Forms</h1>
           <p class="lead">
             The fields of jlib are form-associated custom elements: inside a form they behave like native fields,

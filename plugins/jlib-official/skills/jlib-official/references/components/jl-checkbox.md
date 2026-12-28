@@ -45,6 +45,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `value` (attribute `value`): `string`, default `'on'`. What the form gets while the box is checked.
 - `name` (attribute `name`): `string`, default `''`. The field's name in the form's data.
 - `required` (attribute `required`): `boolean`, default `false`. The form cannot be submitted until it is checked.
+- `invalid` (attribute `invalid`): `boolean`, default `false`. Drawn in the danger colour, for an error the page found.
 - `disabled` (attribute `disabled`): `boolean`, default `false`. Cannot be changed or focused.
 
 ## Events

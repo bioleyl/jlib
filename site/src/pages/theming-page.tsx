@@ -59,7 +59,6 @@ export class ThemingPage extends JlElement {
     return (
       <article class="page">
         <header class="intro">
-          <p class="label">Guide</p>
           <h1>Theming</h1>
           <p class="lead">
             Every colour, radius and size comes from a CSS custom property. Custom properties cross shadow roots,

@@ -18,9 +18,9 @@ const DATES = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC'
 
 type BlockRenderers = { [K in MarkdownBlock['kind']]: (block: Extract<MarkdownBlock, { kind: K }>) => Node };
 
-// Under a version, every heading is one of its parts (Added, Fixed…).
+// Under a version, every heading is one of its parts (Added, Fixed…): the outline lists the versions alone.
 const BLOCKS: BlockRenderers = {
-  heading: (block) => <h3>{richText(block.text)}</h3>,
+  heading: (block) => <h3 data-outline="off">{richText(block.text)}</h3>,
   list: (block) => (
     <ul>
       {block.items.map((item) => (
@@ -55,7 +55,6 @@ export class ChangelogPage extends JlElement {
     return (
       <article class="page">
         <header class="intro">
-          <p class="label">Guide</p>
           <h1>Changelog</h1>
           <p class="lead">
             What changed in each version of jlib, the newest first, and what to look at when an app updates. The

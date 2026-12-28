@@ -131,6 +131,8 @@ open tab is in the Tab order, then the focus goes into the panel.`,
       title: 'Panels added later',
     },
   ],
+  job: 'navigation',
+  keywords: 'tab, panels, sections',
   level: 'molecule',
   name: 'Tabs',
   playground: {

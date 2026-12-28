@@ -83,7 +83,7 @@ invalid, as a native date field would. Listen to change.`,
             </jl-field>
           </div>
           <jl-field label="Guests" hint="Email addresses: each guest gets the confirmation.">
-            <jl-tag-input name="guests" placeholder="name@example.com"></jl-tag-input>
+            <jl-tag-input name="guests" placeholder="Add an address"></jl-tag-input>
           </jl-field>
           <div class="row">
             <jl-button type="submit" variant="primary" label="Check availability"></jl-button>
@@ -152,14 +152,16 @@ invalid, as a native date field would. Listen to change.`,
     {
       html: `
         <div class="stack narrow">
-          <jl-date-picker size="sm" label="Small" placeholder="Small"></jl-date-picker>
+          <jl-date-picker size="sm" label="Small"></jl-date-picker>
           <jl-date-picker size="lg" label="Large" value="${CHECK_IN}"></jl-date-picker>
           <jl-date-picker label="Disabled" value="${CHECK_IN}" disabled></jl-date-picker>
-          <jl-date-picker label="Invalid" placeholder="Required" invalid></jl-date-picker>
+          <jl-date-picker label="Invalid" placeholder="Choose a date" invalid></jl-date-picker>
         </div>`,
       title: 'Sizes and states',
     },
   ],
+  job: 'forms',
+  keywords: 'calendar, day, datepicker',
   level: 'molecule',
   methods: [
     { description: 'Opens the calendar, with the focus on its day.', name: 'show', signature: 'show(): void' },

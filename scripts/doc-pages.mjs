@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DOC_FILE = /^jl-.+\.doc\.ts$/;
-const COMPONENT_FIELDS = ['className', 'level', 'name', 'summary', 'tag'];
+const COMPONENT_FIELDS = ['className', 'job', 'keywords', 'level', 'name', 'summary', 'tag'];
 const PATTERN_FIELDS = ['icon', 'label', 'lead', 'path', 'summary', 'title'];
 const LEVELS = [
   { heading: 'Atoms', level: 'atom' },

@@ -24,6 +24,8 @@ without https has none, a permission denied), a press says that it could not cop
       title: 'With a label',
     },
   ],
+  job: 'actions',
+  keywords: 'clipboard, copy',
   level: 'molecule',
   methods: [
     {

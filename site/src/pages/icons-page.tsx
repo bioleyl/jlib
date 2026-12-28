@@ -28,7 +28,6 @@ export class IconsPage extends JlElement {
     return (
       <article class="page">
         <header class="intro">
-          <p class="label">Design system</p>
           <h1>Icons</h1>
           <p class="lead">
             jl-icon draws lucide icons by name. These are the common ones; press one to copy its tag. Any other

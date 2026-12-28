@@ -30,7 +30,7 @@ value.get(), write it with value.set().`,
       html: `
         <div class="stack narrow">
           <jl-input placeholder="Your name"></jl-input>
-          <jl-input type="email" icon="mail" placeholder="you@example.com"></jl-input>
+          <jl-input type="email" icon="mail" placeholder="Your email address"></jl-input>
           <jl-input type="password" value="hunter2" placeholder="Password"></jl-input>
         </div>`,
       title: 'Kinds',
@@ -38,9 +38,9 @@ value.get(), write it with value.set().`,
     {
       html: `
         <div class="stack narrow">
-          <jl-input size="sm" placeholder="Small"></jl-input>
-          <jl-input placeholder="Medium"></jl-input>
-          <jl-input size="lg" placeholder="Large"></jl-input>
+          <jl-input size="sm" label="Small" value="Small"></jl-input>
+          <jl-input label="Medium" value="Medium"></jl-input>
+          <jl-input size="lg" label="Large" value="Large"></jl-input>
         </div>`,
       title: 'Sizes',
     },
@@ -90,6 +90,8 @@ value.get(), write it with value.set().`,
       title: 'Listening',
     },
   ],
+  job: 'forms',
+  keywords: 'text field, textbox, email, password, form',
   level: 'atom',
   methods: [
     { description: 'Focuses the native field.', name: 'focus', signature: 'focus(options?: FocusOptions): void' },
@@ -128,7 +130,8 @@ value.get(), write it with value.set().`,
       attribute: 'placeholder',
       control: { kind: 'text' },
       default: "''",
-      description: 'Shown while empty.',
+      description:
+        'Shown while empty, and never while disabled. It says what to do ("Search projects"); an example of an answer goes in the hint of the jl-field, where it cannot be taken for one.',
       name: 'placeholder',
       type: 'string',
     },
@@ -141,7 +144,7 @@ value.get(), write it with value.set().`,
     },
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "''",
       description: 'An icon at the start.',
       name: 'icon',

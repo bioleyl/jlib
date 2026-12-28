@@ -92,6 +92,8 @@ emits action and closes the toast. Every way it closes ends with dismiss.`,
       title: 'Rich content',
     },
   ],
+  job: 'feedback',
+  keywords: 'snackbar, notification, message, undo',
   level: 'molecule',
   methods: [
     {
@@ -142,7 +144,7 @@ emits action and closes the toast. Every way it closes ends with dismiss.`,
     },
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "''",
       description: "An icon name; the tone's icon when empty.",
       name: 'icon',

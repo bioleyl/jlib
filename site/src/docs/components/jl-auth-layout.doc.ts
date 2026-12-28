@@ -43,6 +43,8 @@ password, or anything else before the app opens. See the Accounts and settings p
       title: 'Signing in',
     },
   ],
+  job: 'layout',
+  keywords: 'login, log in, sign in, password, authentication',
   level: 'template',
   name: 'Auth layout',
   playground: {

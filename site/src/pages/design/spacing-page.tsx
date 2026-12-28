@@ -4,7 +4,7 @@ import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { SPACE_SCALE } from '../../docs/design';
 import { codeSample } from '../../lib/blocks';
-import { designIntro } from '../../lib/design-blocks';
+import { pageIntro } from '../../lib/design-blocks';
 import { pageHref } from '../../services/navigation';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 
@@ -17,17 +17,24 @@ const CONTROL_HEIGHTS: readonly { size: ControlSize; px: number; token: string }
 ];
 
 const WIDTHS: readonly { what: string; value: string }[] = [
-  { value: '820px', what: 'Reading: guides, forms, settings' },
-  { value: '980px', what: 'A component page, a design page' },
-  { value: '1120px', what: 'Galleries and landing pages' },
-  { value: '440px', what: 'A form column inside a wider page' },
+  { value: '--jl-page-form (720px)', what: 'One column of fields: a form, settings' },
+  { value: '--jl-page-standard (1120px)', what: 'Most pages' },
+  { value: '--jl-page-wide (1400px)', what: 'Tables and grids that need the room' },
+  { value: 'the whole main area', what: 'Work surfaces: a board, an editor, a split view' },
 ];
 
 const CONTAINERS: readonly { what: string; value: string }[] = [
   { value: '960px', what: 'App shell: the navigation becomes a drawer' },
   { value: '720px', what: 'Navbar: the links fold into a menu' },
   { value: '560px', what: 'Steps: only the current step keeps its text' },
-  { value: '420px', what: 'Horizontal field: the label goes above' },
+  { value: '420px', what: 'Horizontal field and facts: the label goes above' },
+];
+
+const WINDOWS: readonly { what: string; value: string }[] = [
+  { value: '860px', what: 'Auth layout: the panel beside the form goes' },
+  { value: '720px', what: 'Page: less room at its sides' },
+  { value: '520px', what: 'Command palette: the keys at its foot go' },
+  { value: '480px', what: 'Pagination: the page numbers go, the current one stays' },
 ];
 
 const pairTable = (title: string, rows: readonly { what: string; value: string }[]): Node => (
@@ -60,7 +67,7 @@ export class SpacingPage extends JlElement {
   templateHtml(): Node {
     return (
       <article class="page">
-        {designIntro(
+        {pageIntro(
           'Spacing and layout',
           'Space comes in steps of a 4px grid, controls in three heights, and components adapt to the room they are given rather than to the window.'
         )}
@@ -68,8 +75,9 @@ export class SpacingPage extends JlElement {
         <section>
           <h2>Spacing scale</h2>
           <p>
-            The components follow these steps inside. For the layouts you build around them, the same steps are
-            tokens: <code>gap: var(--jl-space-4)</code>.
+            Between things, space takes these steps, which are tokens for the layouts you build:{' '}
+            <code>gap: var(--jl-space-4)</code>. Inside a control, where a glyph meets its label, the components
+            also use the half steps, 2, 6, 10 and 14px.
           </p>
           <div class="space-rows">
             {SPACE_SCALE.map((step) => (
@@ -125,20 +133,23 @@ export class SpacingPage extends JlElement {
           <h2>Widths</h2>
           {pairTable('Page or column', WIDTHS)}
           <p>
-            The pages of an app take one of four widths, which <a href={pageHref('/components/page')}>jl-page</a>{' '}
-            applies: <code>--jl-page-form</code> (720px) for a column of fields, <code>--jl-page-standard</code>{' '}
-            (1120px) for most pages, <code>--jl-page-wide</code> (1400px) for tables and grids, and the whole main
-            area for work surfaces. See <a href={pageHref('/patterns/page-layout')}>Page layout</a>.
+            The pages of an app take one of these four, which <a href={pageHref('/components/page')}>jl-page</a>{' '}
+            applies. See <a href={pageHref('/patterns/page-layout')}>Page layout</a>.
           </p>
         </section>
 
         <section>
           <h2>Responsive components</h2>
           <p>
-            Components respond to their own width, with container queries, not to the window: a navbar folds its
-            links whether it is in a phone or in a narrow side panel of a large screen.
+            Most components respond to their own width, with container queries, not to the window: a navbar folds
+            its links whether it is in a phone or in a narrow side panel of a large screen.
           </p>
-          {pairTable('Component', CONTAINERS)}
+          {pairTable('Component, by its own width', CONTAINERS)}
+          <p>
+            Those that hold a page or cover it follow the window: a container would become the frame of what is
+            fixed to the window inside it.
+          </p>
+          {pairTable("Component, by the window's width", WINDOWS)}
           {codeSample(
             'css',
             `

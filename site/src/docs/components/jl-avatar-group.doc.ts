@@ -50,6 +50,8 @@ readers hear them. Set --ring-color when the group sits on another background th
       title: 'Beside a sentence',
     },
   ],
+  job: 'data',
+  keywords: 'people, team, users, stack',
   level: 'molecule',
   name: 'Avatar group',
   playground: { attributes: { items: TEAM, max: '4', size: 'lg' } },

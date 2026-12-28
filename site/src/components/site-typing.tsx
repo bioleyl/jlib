@@ -2,6 +2,7 @@ import { css } from '@jadis/core';
 import { JlCodeBlock, JlElement, JlSegmented } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
+import { richText } from '../lib/pattern-blocks';
 import { shownSnippet } from '../lib/snippets';
 import styles from './site-typing.css?inline';
 
@@ -51,7 +52,7 @@ export class SiteTyping extends JlElement {
     if (typing === null) {
       return;
     }
-    this._refs.description.textContent = typing.description;
+    this._refs.description.replaceChildren(...richText(typing.description));
     this._refs.code.code.set(shownSnippet(typing.code));
     this._refs.jsx.code.set(shownSnippet(typing.jsx));
   }

@@ -40,6 +40,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `marks` (attribute `marks`): `Array<number | SliderMark>`, default `[]`. Ticks under the track: numbers, or { value, label } for a tick with a label.
 - `label` (attribute `label`): `string`, default `''`. The accessible name, when no visible label names the slider.
 - `name` (attribute `name`): `string`, default `''`. The field's name in the form's data.
+- `invalid` (attribute `invalid`): `boolean`, default `false`. Drawn in the danger colour, for an error the page found.
 - `disabled` (attribute `disabled`): `boolean`, default `false`. Cannot be moved or focused.
 
 ## Events

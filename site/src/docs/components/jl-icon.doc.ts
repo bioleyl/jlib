@@ -49,6 +49,8 @@ its own, with no text beside it.`,
       title: 'Meaningful icon',
     },
   ],
+  job: 'data',
+  keywords: 'lucide, svg, symbol, glyph',
   level: 'atom',
   methods: [
     {

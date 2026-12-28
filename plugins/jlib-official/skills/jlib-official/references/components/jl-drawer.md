@@ -13,7 +13,8 @@ stays inside, Escape and a click on the backdrop close it (unless persistent).
 
 It slides from the right by default, from the left for navigation, or from the bottom as a sheet, with rounded top
 corners and a handle, which suits phones. The content scrolls between a fixed header and footer: the heading and
-the actions slot at the top, the footer slot for the buttons at the bottom. People who ask for less motion see it
+the actions slot at the top, the footer slot for the buttons at the bottom. It opens with the focus on the first
+control of the content, or else of the footer; autofocus on another control starts there instead. People who ask for less motion see it
 appear without sliding.
 
 ## Use
@@ -100,8 +101,8 @@ A small form, its buttons in the footer and a quiet action in the header.
     <jl-field label="Email" hint="Only members of your workspace see it.">
       <jl-input type="email" value="ada@example.com" icon="mail"></jl-input>
     </jl-field>
-    <jl-field label="Website">
-      <jl-input type="url" placeholder="https://" icon="globe"></jl-input>
+    <jl-field label="Website" hint="Starts with https://">
+      <jl-input type="url" icon="globe"></jl-input>
     </jl-field>
   </div>
   <jl-button slot="actions" variant="ghost" icon="external-link" hint="View public page" size="sm"></jl-button>

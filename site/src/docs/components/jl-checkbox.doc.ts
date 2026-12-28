@@ -93,6 +93,8 @@ dash, for a box that stands for a list whose items are partly checked; the next 
       title: 'Select all',
     },
   ],
+  job: 'forms',
+  keywords: 'tick, check, boolean, terms, consent',
   level: 'atom',
   methods: [
     {
@@ -169,6 +171,14 @@ dash, for a box that stands for a list whose items are partly checked; the next 
       default: 'false',
       description: 'The form cannot be submitted until it is checked.',
       name: 'required',
+      type: 'boolean',
+    },
+    {
+      attribute: 'invalid',
+      control: { kind: 'boolean' },
+      default: 'false',
+      description: 'Drawn in the danger colour, for an error the page found.',
+      name: 'invalid',
       type: 'boolean',
     },
     {

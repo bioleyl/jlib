@@ -51,6 +51,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `variant` (attribute `variant`): `'plain' | 'cards'`, default `'plain'`. A dot beside each label, or a bordered card per option.
 - `name` (attribute `name`): `string`, default `''`. The field's name in the form's data.
 - `required` (attribute `required`): `boolean`, default `false`. The form cannot be submitted until an option is chosen.
+- `invalid` (attribute `invalid`): `boolean`, default `false`. Drawn in the danger colour, for an error the page found.
 - `disabled` (attribute `disabled`): `boolean`, default `false`. No option can be chosen or focused.
 
 ## Events

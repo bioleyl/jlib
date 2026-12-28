@@ -63,6 +63,8 @@ unless trend says otherwise; invert swaps the colours for figures where down is 
       title: 'Sparkline',
     },
   ],
+  job: 'data',
+  keywords: 'kpi, metric, number, figure, dashboard, sparkline',
   level: 'molecule',
   name: 'Stat',
   playground: {
@@ -119,7 +121,7 @@ unless trend says otherwise; invert swaps the colours for figures where down is 
     },
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "''",
       description: 'An icon beside the label.',
       name: 'icon',

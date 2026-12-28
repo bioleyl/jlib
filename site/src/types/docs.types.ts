@@ -1,9 +1,14 @@
 /** The atomic level of a component: one element, a few with one job, a section with behaviour, or a layout. */
 export type Level = 'atom' | 'molecule' | 'organism' | 'template';
 
+/** What a component is for: how the navigation and the list of components group them. */
+export type Job = 'actions' | 'forms' | 'navigation' | 'data' | 'feedback' | 'overlays' | 'layout';
+
 /** How the playground lets people change a property. */
 export type Control =
   | { kind: 'text' }
+  /** The name of an icon, found by typing. */
+  | { kind: 'icon' }
   | { kind: 'boolean' }
   | { kind: 'number'; min?: number; max?: number; step?: number }
   | { kind: 'select'; options: readonly string[] }
@@ -99,6 +104,9 @@ export type ComponentDoc = {
   /** The display name: `Button`, `Copy button`. */
   name: string;
   level: Level;
+  job: Job;
+  /** Other words people look for it by, separated by commas: `modal, popup`. */
+  keywords: string;
   /** One sentence: what it is for. */
   summary: string;
   /** More about when and how to use it; paragraphs separated by blank lines. */
@@ -116,4 +124,7 @@ export type ComponentDoc = {
 };
 
 /** What the lists, the search and the pager show of a component, from the generated index: its doc loads on demand. */
-export type ComponentEntry = Pick<ComponentDoc, 'className' | 'level' | 'name' | 'summary' | 'tag'>;
+export type ComponentEntry = Pick<
+  ComponentDoc,
+  'className' | 'job' | 'keywords' | 'level' | 'name' | 'summary' | 'tag'
+>;

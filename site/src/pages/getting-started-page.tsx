@@ -15,7 +15,6 @@ export class GettingStartedPage extends JlElement {
     return (
       <article class="page">
         <header class="intro">
-          <p class="label">Guide</p>
           <h1>Getting started</h1>
           <p class="lead">
             Install the package, then use the components as HTML tags, as typed classes in JSX, or from plain
@@ -121,7 +120,7 @@ export class GettingStartedPage extends JlElement {
           {codeSample(
             'html',
             `
-            <jl-input name="email" type="email" placeholder="you@example.com"></jl-input>
+            <jl-input name="email" type="email"></jl-input>
             <jl-button variant="primary" label="Subscribe"></jl-button>`,
             'index.html'
           )}
@@ -135,7 +134,7 @@ export class GettingStartedPage extends JlElement {
             no input names (a <code>part</code>) needs the tag, and <code>define()</code> beside it.
           </p>
           {codeSample(
-            'ts',
+            'json',
             `
             {
               "compilerOptions": {

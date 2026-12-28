@@ -25,7 +25,6 @@ export class TreeShakingPage extends JlElement {
     return (
       <article class="page">
         <header class="intro">
-          <p class="label">Guide</p>
           <h1>Tree-shaking</h1>
           <p class="lead">
             An app that uses three components ships three components. jlib is one ES module per component, declared

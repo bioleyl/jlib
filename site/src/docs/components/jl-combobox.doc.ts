@@ -192,15 +192,17 @@ For several values, as chips in the field, use jl-multi-combobox.`,
     {
       html: `
         <div class="stack narrow">
-          <jl-combobox size="sm" label="Small" placeholder="Small" options='${CITIES}'></jl-combobox>
+          <jl-combobox size="sm" label="Small" placeholder="Search a city" options='${CITIES}'></jl-combobox>
           <jl-combobox label="Medium" value="lis" options='${CITIES}'></jl-combobox>
-          <jl-combobox size="lg" label="Large" placeholder="Large" options='${CITIES}'></jl-combobox>
+          <jl-combobox size="lg" label="Large" placeholder="Search a city" options='${CITIES}'></jl-combobox>
           <jl-combobox label="Disabled" value="kyo" disabled options='${CITIES}'></jl-combobox>
           <jl-combobox label="Invalid" placeholder="Nothing chosen" invalid options='${CITIES}'></jl-combobox>
         </div>`,
       title: 'Sizes and states',
     },
   ],
+  job: 'forms',
+  keywords: 'autocomplete, typeahead, autosuggest, searchable select, dropdown',
   level: 'molecule',
   methods: [
     { description: 'Focuses the text field.', name: 'focus', signature: 'focus(options?: FocusOptions): void' },

@@ -121,6 +121,8 @@ menu with a right click.`,
       title: 'Where the pointer is',
     },
   ],
+  job: 'actions',
+  keywords: 'dropdown, drop-down, context menu, actions, kebab, more',
   level: 'molecule',
   methods: [
     { description: 'Opens the menu and focuses its first item.', name: 'show', signature: 'show(): void' },

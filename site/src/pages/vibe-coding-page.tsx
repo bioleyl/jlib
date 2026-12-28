@@ -24,7 +24,6 @@ export class VibeCodingPage extends JlElement {
     return (
       <article class="page">
         <header class="intro">
-          <p class="label">Guide</p>
           <h1>Vibe coding</h1>
           <p class="lead">
             Build an app on jlib by asking a coding agent for it. Two skills teach the agent:{' '}
@@ -185,7 +184,7 @@ export class VibeCodingPage extends JlElement {
             people trust, which Claude Code asks about the first time.
           </p>
           {codeSample(
-            'ts',
+            'json',
             `
             {
               "extraKnownMarketplaces": {

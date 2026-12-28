@@ -1,7 +1,9 @@
 import { css } from '@jadis/core';
 import {
+  COMMON_ICONS,
   JlButton,
   JlCodeBlock,
+  JlCombobox,
   JlElement,
   JlInput,
   JlSegmented,
@@ -35,6 +37,8 @@ const CODE_TABS = [
 
 // The width a block component gets on the stage when its docs do not say: a form's column, not the whole stage.
 const BLOCK_WIDTH = 'min(100%, 440px)';
+// The icons the site registers: a name outside them would draw nothing.
+const ICON_OPTIONS = Object.keys(COMMON_ICONS).map((name) => ({ label: name, value: name }));
 const INLINE_DISPLAYS = ['inline', 'inline-block', 'inline-flex', 'inline-grid', 'contents'];
 
 /** Inline components keep their own width; block ones get the docs' width, or a column's. */
@@ -93,8 +97,8 @@ export class SitePlayground extends JlElement {
         </aside>
         <div class="code">
           <JlSegmented class="tabs" size="sm" label="Code" options={CODE_TABS} value="html" />
-          <JlCodeBlock class="html-code" language="html" />
-          <JlCodeBlock class="jsx-code" language="ts" hidden />
+          <JlCodeBlock class="html-code" language="html" wrap />
+          <JlCodeBlock class="jsx-code" language="ts" wrap hidden />
         </div>
         <div class="events">
           <p class="label">Events</p>
@@ -144,6 +148,8 @@ export class SitePlayground extends JlElement {
       });
     }
     const stage = this._refs.stage;
+    // A stage as tall as an app would hide the controls that change it, if it stayed in view on a phone.
+    this.reflect('tall', doc.playground.height !== undefined);
     stage.style.minHeight = doc.playground.height === undefined ? '' : `${doc.playground.height}px`;
     // A block holder: as a flex item of the stage, the element itself would be blockified and lose its display.
     const holder = <div class="holder">{element}</div>;
@@ -161,7 +167,7 @@ export class SitePlayground extends JlElement {
 
   private field(prop: ControlledProp): HTMLElement {
     return (
-      <div class="field">
+      <div class={`field ${prop.control.kind}`}>
         <span class="name">{prop.attribute}</span>
         {this.controlFor(prop)}
       </div>
@@ -179,6 +185,13 @@ export class SitePlayground extends JlElement {
         const toggle: JlSwitch = <JlSwitch size="sm" checked={value === true} label={prop.attribute} hideLabel />;
         toggle.events.register('change', (checked) => set(checked));
         return toggle;
+      },
+      icon: () => {
+        const combobox: JlCombobox = (
+          <JlCombobox size="sm" value={text} label={prop.attribute} options={ICON_OPTIONS} clearable />
+        );
+        combobox.events.register('change', (next) => set(next));
+        return combobox;
       },
       json: () => {
         const area: JlTextarea = (

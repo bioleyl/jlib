@@ -32,6 +32,8 @@ md suits a page or a section; sm suits a card or a panel.`,
       title: 'Small, in a card',
     },
   ],
+  job: 'feedback',
+  keywords: 'no data, no results, blank, placeholder, zero state',
   level: 'molecule',
   name: 'Empty state',
   playground: {
@@ -46,7 +48,7 @@ md suits a page or a section; sm suits a card or a panel.`,
   props: [
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "'inbox'",
       description: 'The icon in the circle; none shows no icon.',
       name: 'icon',

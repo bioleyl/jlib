@@ -62,6 +62,8 @@ the heading once the subject has loaded, and the tab follows. See the Page layou
       title: 'A form',
     },
   ],
+  job: 'layout',
+  keywords: 'layout, width, container, back link',
   level: 'template',
   name: 'Page',
   playground: {

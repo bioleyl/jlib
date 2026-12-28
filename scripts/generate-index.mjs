@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { COMPONENT_PATTERN } from './component-pattern.mjs';
 import { componentDocs, patternDocs, siteModule } from './doc-modules.mjs';
 import { componentPages, patternPages } from './doc-pages.mjs';
+import { searchIndex } from './search-index.mjs';
 import {
   componentCatalogue,
   componentReference,
@@ -103,6 +104,7 @@ const patternIndex = patternPages(join(DOCS, 'patterns'), join(DOCS, 'patterns.t
 const docs = sortedComponents(await componentDocs(join(DOCS, 'components')));
 const patterns = await patternDocs(join(DOCS, 'patterns'));
 const snippets = await siteModule('lib/snippets.ts');
+const anchors = await siteModule('lib/anchors.ts');
 const propsByTag = new Map(docs.map((doc) => [doc.tag, doc.props]));
 const propsOf = (tag) => propsByTag.get(tag);
 
@@ -115,6 +117,17 @@ const outputs = [
       patternIndex.map(({ icon, label, path, summary, title }) => ({ icon, label, path, summary, title }))
     ),
     path: join(GENERATED, 'patterns.json'),
+  },
+  {
+    // One line: read by the search alone, and 2,000 names long.
+    content: `${JSON.stringify(
+      searchIndex(
+        docs,
+        patternIndex.map((page) => patterns.get(page.slug)),
+        anchors
+      )
+    )}\n`,
+    path: join(GENERATED, 'search.json'),
   },
   { content: componentCatalogue(docs), path: join(JLIB_REFERENCES, 'components.md') },
   ...docs.map((doc) => ({

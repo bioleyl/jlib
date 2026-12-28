@@ -75,6 +75,8 @@ so its heading works with the keyboard and screen readers, and the browser's fin
       title: 'Settings sections',
     },
   ],
+  job: 'layout',
+  keywords: 'collapse, expand, faq, disclosure, details',
   level: 'molecule',
   name: 'Accordion',
   playground: {

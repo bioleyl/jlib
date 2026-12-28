@@ -455,6 +455,8 @@ with a detail line).`,
       title: 'Empty',
     },
   ],
+  job: 'data',
+  keywords: 'workflow, graph, nodes, diagram, canvas, editor',
   level: 'organism',
   methods: [
     { description: 'Moves and zooms the view to show every node.', name: 'fit', signature: 'fit(): void' },

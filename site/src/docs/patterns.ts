@@ -36,7 +36,7 @@ registerIcons({
 // The site's build finds the routes by their `path: '…'` (vite.config.ts): the overview's is written out here.
 export const PATTERNS_OVERVIEW: GuideLink = {
   icon: 'compass',
-  label: 'Overview',
+  label: 'UX principles',
   path: '/patterns',
   summary: 'The principles of how SyWare apps behave.',
 };

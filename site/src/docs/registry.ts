@@ -3,7 +3,7 @@ import { ScrollText } from 'lucide';
 
 import componentIndex from '../generated/components.json';
 
-import type { ComponentDoc, ComponentEntry, Level } from '../types/docs.types';
+import type { ComponentDoc, ComponentEntry, Job, Level } from '../types/docs.types';
 import type { GuideLink } from '../types/site.types';
 
 // The icon of the guide's pages that the common set lacks.
@@ -13,15 +13,6 @@ registerIcons({ 'scroll-text': ScrollText });
 // loads when the page opens: the lists, the search and the pager need only what the generated index holds.
 const loaders = import.meta.glob<ComponentDoc>('./components/*.doc.ts', { import: 'doc' });
 
-export const LEVELS: readonly Level[] = ['atom', 'molecule', 'organism', 'template'];
-
-export const LEVEL_LABELS: Record<Level, string> = {
-  atom: 'Atoms',
-  molecule: 'Molecules',
-  organism: 'Organisms',
-  template: 'Templates',
-};
-
 export const LEVEL_SINGULAR: Record<Level, string> = {
   atom: 'Atom',
   molecule: 'Molecule',
@@ -29,15 +20,25 @@ export const LEVEL_SINGULAR: Record<Level, string> = {
   template: 'Template',
 };
 
-export const LEVEL_DESCRIPTIONS: Record<Level, string> = {
-  atom: 'One element with one job: a button, an icon, a field. They know nothing of each other.',
-  molecule: 'A few atoms that do one thing together: a labelled field, a search box, a menu.',
-  organism: 'A section of an interface with its own behaviour: a dialog, a data table, a command palette.',
-  template: 'Layouts with slots that place the rest: an app shell, a split view.',
+/** What components are for, in the order an interface is made: the groups of the navigation and of the list. */
+export const JOBS: readonly Job[] = ['actions', 'forms', 'data', 'navigation', 'overlays', 'feedback', 'layout'];
+
+export const JOB_LABELS: Record<Job, string> = {
+  actions: 'Actions',
+  data: 'Showing data',
+  feedback: 'States and feedback',
+  forms: 'Fields and choices',
+  layout: 'Layout',
+  navigation: 'Navigation',
+  overlays: 'Over the page',
 };
 
-/** Every documented component, by level then by name. */
-export const COMPONENTS = componentIndex as readonly ComponentEntry[];
+const ENTRIES = componentIndex as readonly ComponentEntry[];
+
+export const docsOfJob = (job: Job): ComponentEntry[] => ENTRIES.filter((component) => component.job === job);
+
+/** Every documented component, by job then by level and name, as the navigation and the pager go through them. */
+export const COMPONENTS: readonly ComponentEntry[] = JOBS.flatMap(docsOfJob);
 
 export const slugOf = (component: ComponentEntry): string => component.tag.replace(/^jl-/, '');
 
@@ -51,50 +52,68 @@ export const componentBySlug = (slug: string): ComponentEntry | undefined =>
 export const loadDoc = (slug: string): Promise<ComponentDoc | undefined> =>
   loaders[`./components/jl-${slug}.doc.ts`]?.() ?? Promise.resolve(undefined);
 
-export const docsOfLevel = (level: Level): ComponentEntry[] =>
-  COMPONENTS.filter((component) => component.level === level);
-
 export const GUIDES: readonly GuideLink[] = [
-  { icon: 'house', label: 'Introduction', path: '/', summary: 'What jlib is and the ideas behind it.' },
+  {
+    icon: 'house',
+    keywords: ['home', 'about'],
+    label: 'Introduction',
+    path: '/',
+    summary: 'What jlib is and the ideas behind it.',
+  },
   {
     icon: 'rocket',
+    keywords: ['install', 'setup', 'npm', 'import', 'define', 'typescript', 'jsx', 'cdn'],
     label: 'Getting started',
     path: '/getting-started',
     summary: 'Install jlib and use it from HTML, JSX or TypeScript.',
   },
   {
     icon: 'package',
+    keywords: ['bundle', 'size', 'unused', 'sideEffects'],
     label: 'Tree-shaking',
     path: '/tree-shaking',
     summary: 'Ship only the components a page uses.',
   },
   {
     icon: 'palette',
+    keywords: [
+      'dark mode',
+      'dark theme',
+      'light mode',
+      'colours',
+      'colors',
+      'tokens',
+      'css variables',
+      'custom properties',
+    ],
     label: 'Theming',
     path: '/theming',
     summary: 'Design tokens, dark mode and your own colours.',
   },
   {
     icon: 'list',
-    keywords: ['FormData', 'leave', 'unsaved', 'canLeave', 'guardLeave'],
-    label: 'Forms',
+    keywords: ['form', 'FormData', 'validation', 'reset', 'leave', 'unsaved', 'canLeave', 'guardLeave'],
+    label: 'Submitting forms',
     path: '/forms',
     summary: 'Fields that submit with a form like native ones.',
   },
   {
     icon: 'sparkles',
+    keywords: ['ai', 'agent', 'claude', 'codex', 'cursor', 'skill', 'plugin'],
     label: 'Vibe coding',
     path: '/vibe-coding',
     summary: "Build apps on jlib with a coding agent and jlib's skills.",
   },
   {
     icon: 'layout-grid',
+    keywords: ['list', 'index', 'atoms', 'molecules', 'organisms', 'templates'],
     label: 'All components',
     path: '/components',
-    summary: 'Every component, by atomic level.',
+    summary: 'Every component, by what it is for.',
   },
   {
     icon: 'scroll-text',
+    keywords: ['versions', 'releases', 'upgrade', 'update', 'breaking changes'],
     label: 'Changelog',
     path: '/changelog',
     summary: 'What changed in each version, and what to look at when you update.',

@@ -58,6 +58,8 @@ alone for the other waits that replace what is shown. With reduced motion, it sh
       title: 'Colour and height',
     },
   ],
+  job: 'feedback',
+  keywords: 'loading, progress, navigation, top bar',
   level: 'atom',
   name: 'Loading bar',
   playground: { attributes: { active: true } },

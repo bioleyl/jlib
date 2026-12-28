@@ -35,6 +35,8 @@ as files: see the Logo page. \`setFavicon('workflow')\` makes the tile the page'
       title: 'Sizes',
     },
   ],
+  job: 'data',
+  keywords: 'logo, brand, app',
   level: 'atom',
   methods: [
     {
@@ -49,7 +51,7 @@ as files: see the Logo page. \`setFavicon('workflow')\` makes the tile the page'
   props: [
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "''",
       description: "The app's glyph: a registered icon name.",
       name: 'icon',

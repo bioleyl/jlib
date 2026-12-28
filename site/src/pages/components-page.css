@@ -8,41 +8,136 @@
   gap: 10px;
 }
 
-.level {
-  display: grid;
-  gap: 10px;
+.finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 6px;
 }
 
-.level-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
+.finder jl-search {
+  flex: 0 1 440px;
 }
 
 .count {
   color: var(--jl-muted);
-  font-family: var(--jl-font-mono);
   font-size: var(--jl-font-sm);
+}
+
+.job {
+  display: grid;
+  gap: 12px;
+}
+
+/* A group the filter finds nothing in goes with its title. */
+.job:not(:has(.tile-card:not([hidden]))),
+.tile-card[hidden] {
+  display: none;
+}
+
+.tile-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--jl-line);
+  border-radius: var(--jl-radius-lg);
+  background: var(--jl-surface);
+  overflow: hidden;
+  transition: border-color var(--jl-fast) var(--jl-ease);
+}
+
+.tile-card:hover {
+  border-color: var(--jl-accent-line);
+}
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* Taller than the card, a picture is seen from its top. */
+  align-content: safe center;
+  justify-content: center;
+  gap: 8px;
+  height: 116px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--jl-line);
+  background: var(--jl-surface-2);
+  overflow: hidden;
+}
+
+.preview > :not(.sketch) {
+  max-width: 100%;
+  zoom: 0.88;
+}
+
+.preview > .wide {
+  width: min(100%, 260px);
+}
+
+.note-text {
+  color: var(--jl-muted);
+  font-size: var(--jl-font-sm);
+}
+
+/* What floats over a page or lays one out: the page in lines, the component in the accent. */
+.sketch {
+  position: relative;
+  width: 136px;
+  height: 88px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: var(--jl-radius-sm);
+  background: var(--jl-surface);
+  overflow: hidden;
+}
+
+.sketch > span {
+  position: absolute;
+  border-radius: 2px;
+}
+
+.sketch .part {
+  border: 1px solid var(--jl-line-strong);
+  background: var(--jl-surface);
+}
+
+.sketch .text {
+  background: var(--jl-line);
+}
+
+.sketch .self {
+  border: 1px solid var(--jl-accent);
+  background: var(--jl-accent-soft);
 }
 
 .tile {
   display: grid;
   align-content: start;
-  gap: 6px;
-  padding: 16px 18px;
-  border: 1px solid var(--jl-line);
-  border-radius: var(--jl-radius-lg);
-  background: var(--jl-surface);
+  gap: 4px;
+  padding: 14px 16px 0;
   text-decoration: none;
-  transition:
-    border-color var(--jl-fast) var(--jl-ease),
-    background var(--jl-fast) var(--jl-ease);
+}
+
+/* The link is the whole card. */
+.tile::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
 }
 
 .tile:hover {
-  border-color: var(--jl-accent-line);
-  background: var(--jl-accent-soft);
   text-decoration: none;
+}
+
+.tile:focus-visible {
+  box-shadow: none;
+}
+
+.tile:focus-visible::after {
+  border-radius: calc(var(--jl-radius-lg) - 1px);
+  box-shadow: var(--jl-focus-ring-inset);
 }
 
 .tile-name {
@@ -58,8 +153,15 @@
   line-height: 1.5;
 }
 
-.tile-tag {
-  justify-self: start;
-  margin-top: 4px;
+.tile-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 16px 14px;
+}
+
+.tile-foot code {
   font-size: 11.5px;
 }

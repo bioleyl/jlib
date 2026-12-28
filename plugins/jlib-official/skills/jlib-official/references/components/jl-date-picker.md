@@ -102,7 +102,7 @@ A destination from a combobox, the stay from two date pickers (check-out starts 
     </jl-field>
   </div>
   <jl-field label="Guests" hint="Email addresses: each guest gets the confirmation.">
-    <jl-tag-input name="guests" placeholder="name@example.com"></jl-tag-input>
+    <jl-tag-input name="guests" placeholder="Add an address"></jl-tag-input>
   </jl-field>
   <div class="row">
     <jl-button type="submit" variant="primary" label="Check availability"></jl-button>
@@ -151,9 +151,9 @@ picker.events.register('change', (iso) => {
 
 ```html
 <div class="stack narrow">
-  <jl-date-picker size="sm" label="Small" placeholder="Small"></jl-date-picker>
+  <jl-date-picker size="sm" label="Small"></jl-date-picker>
   <jl-date-picker size="lg" label="Large" value="2026-11-16"></jl-date-picker>
   <jl-date-picker label="Disabled" value="2026-11-16" disabled></jl-date-picker>
-  <jl-date-picker label="Invalid" placeholder="Required" invalid></jl-date-picker>
+  <jl-date-picker label="Invalid" placeholder="Choose a date" invalid></jl-date-picker>
 </div>
 ```

@@ -5,23 +5,59 @@
 nav {
   display: grid;
   gap: 4px;
-  padding: 16px 12px 32px;
+  padding: 0 12px 32px;
 }
 
 .search {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 0 4px 12px;
+  padding: 16px 0 12px;
   background: var(--jl-bg);
 }
 
 .groups {
   display: grid;
-  gap: 18px;
+  gap: 2px;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--jl-radius-sm);
+  color: var(--jl-text);
+  font-size: var(--jl-font-sm);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover {
+  background: var(--jl-surface-2);
+}
+
+.chevron {
+  color: var(--jl-muted);
+  transition: rotate var(--jl-fast) var(--jl-ease);
+}
+
+details[open] .chevron {
+  rotate: 90deg;
+}
+
+details[open] {
+  margin-bottom: 12px;
 }
 
 .label {
+  margin-top: 12px;
   padding: 0 10px 6px;
   color: var(--jl-muted);
   font-size: 11px;
@@ -54,6 +90,15 @@ a {
     color var(--jl-fast) var(--jl-ease);
 }
 
+/* While filtering, the names found stand by themselves. */
+:host([filtering]) .label {
+  display: none;
+}
+
+a[hidden] {
+  display: none;
+}
+
 a jl-icon {
   color: var(--jl-faint);
 }
@@ -71,6 +116,10 @@ a[aria-current] {
 
 a[aria-current] jl-icon {
   color: var(--jl-accent);
+}
+
+.empty:empty {
+  display: none;
 }
 
 .empty {

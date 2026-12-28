@@ -1,5 +1,5 @@
 import { css } from '@jadis/core';
-import { JlElement } from '@syware/jlib';
+import { JlElement, JlIcon } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { currentPlace, outlineOf } from '../lib/outline';
@@ -12,6 +12,7 @@ const READING_SLACK = 8;
 // How near the page's foot counts as its end, where the last titles cannot reach the line.
 const END_SLACK = 2;
 const CURRENT = 'location';
+const CHEVRON_SIZE = 15;
 
 /** A place of the page with its link in the outline. */
 type LinkedPlace = { kind: PagePlace['kind']; link: HTMLAnchorElement };
@@ -35,7 +36,10 @@ export class SiteToc extends JlElement {
     links: [] as HTMLAnchorElement[],
   };
 
-  private readonly _refs = this.useRefs((ref) => ({ list: ref('.list') }));
+  private readonly _refs = this.useRefs((ref) => ({
+    list: ref('.list'),
+    toggle: ref<HTMLButtonElement>('.toggle'),
+  }));
 
   templateHtml(): Node {
     return (
@@ -43,7 +47,11 @@ export class SiteToc extends JlElement {
         <p class="heading" id="toc-heading">
           On this page
         </p>
-        <ul class="list" />
+        <button type="button" class="toggle" aria-expanded="false" aria-controls="toc-list">
+          On this page
+          <JlIcon name="chevron-down" size={CHEVRON_SIZE} />
+        </button>
+        <ul class="list" id="toc-list" />
       </nav>
     );
   }
@@ -53,6 +61,9 @@ export class SiteToc extends JlElement {
   }
 
   onConnect(): void {
+    this.on(this._refs.toggle, 'click', () => this.openList(!this.isListOpen()));
+    this.on(this._refs.list, 'click', () => this.openList(false));
+    document.addEventListener('keydown', (event) => this.closeListOnEscape(event), { signal: this.killSignal });
     for (const type of ['scroll', 'resize']) {
       window.addEventListener(type, () => this.scheduleCurrent(), { passive: true, signal: this.killSignal });
     }
@@ -61,6 +72,23 @@ export class SiteToc extends JlElement {
   onDisconnect(): void {
     cancelAnimationFrame(this._state.frame);
     this._state.frame = 0;
+  }
+
+  private isListOpen(): boolean {
+    return this._refs.toggle.ariaExpanded === 'true';
+  }
+
+  /** Opens the list under its bar, where the outline has no column of its own (the CSS shows it always there). */
+  private openList(open: boolean): void {
+    this._refs.toggle.ariaExpanded = String(open);
+  }
+
+  private closeListOnEscape(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !this.isListOpen()) {
+      return;
+    }
+    this.openList(false);
+    this._refs.toggle.focus();
   }
 
   /** The links of the page's places, each title's subtitles in a list under it. */
@@ -82,6 +110,7 @@ export class SiteToc extends JlElement {
         </li>
       ))
     );
+    this.openList(false);
     this._state.links = linked.map(({ link }) => link);
     this._state.current = null;
     this._state.line = this.readingLine();

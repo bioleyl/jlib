@@ -60,6 +60,8 @@ Without a value it turns: the work has no known end. Name it with label, for scr
       title: 'In a card',
     },
   ],
+  job: 'feedback',
+  keywords: 'circle, donut, percent, loading',
   level: 'atom',
   name: 'Progress ring',
   playground: { attributes: { 'show-value': true, size: '64', thickness: '6', value: '62' } },

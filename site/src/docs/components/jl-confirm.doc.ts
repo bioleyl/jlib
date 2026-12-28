@@ -109,6 +109,8 @@ question several times, with ask().`,
       title: 'As an element',
     },
   ],
+  job: 'feedback',
+  keywords: 'are you sure, delete, prompt, modal, question',
   level: 'organism',
   methods: [
     {

@@ -48,6 +48,8 @@ divided draws a line under it, between the header and the content.`,
       title: 'With people',
     },
   ],
+  job: 'layout',
+  keywords: 'title, heading, toolbar, hero',
   level: 'organism',
   name: 'Page header',
   playground: {

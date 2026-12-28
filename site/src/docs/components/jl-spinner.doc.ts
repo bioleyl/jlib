@@ -24,6 +24,8 @@ says more. The spinner follows the text colour and has the status role, so scree
       title: 'With text, and coloured',
     },
   ],
+  job: 'feedback',
+  keywords: 'loading, loader, wait, busy',
   level: 'atom',
   name: 'Spinner',
   playground: { attributes: { size: '24' } },

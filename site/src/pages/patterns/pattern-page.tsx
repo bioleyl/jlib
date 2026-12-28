@@ -2,9 +2,10 @@ import { css } from '@jadis/core';
 import { JlElement, JlIcon, JlLoadState } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
-import { loadPattern, PATTERNS, PATTERNS_OVERVIEW, PATTERNS_PATH, PATTERNS_SECTION } from '../../docs/patterns';
+import { loadPattern, PATTERNS, PATTERNS_OVERVIEW, PATTERNS_SECTION } from '../../docs/patterns';
 import { componentBySlug, docRoute } from '../../docs/registry';
-import { sectionIntro } from '../../lib/design-blocks';
+import { pageIntro } from '../../lib/design-blocks';
+import { missingPage } from '../../lib/missing-page';
 import { patternBlock } from '../../lib/pattern-blocks';
 import { pageHref } from '../../services/navigation';
 import { DESIGN_STYLES, EXAMPLE_STYLES, PROSE_STYLES } from '../../styles/site-styles';
@@ -87,7 +88,7 @@ export class PatternPage extends JlElement {
 
   private draw(slug: string, pattern: PatternDoc | undefined): void {
     if (pattern === undefined) {
-      this._refs.page.replaceChildren(this.missing(slug));
+      this._refs.page.replaceChildren(missingPage('No such pattern', slug));
       return;
     }
     document.title = `${pattern.title} · ${PATTERNS_SECTION} · jlib`;
@@ -98,7 +99,7 @@ export class PatternPage extends JlElement {
     const index = PATTERNS.findIndex((entry) => entry.path === pattern.path);
     return (
       <article>
-        {sectionIntro(PATTERNS_SECTION, pattern.title, pattern.lead)}
+        {pageIntro(pattern.title, pattern.lead)}
         {pattern.sections.map((part) => (
           <section>
             <h2>{part.heading}</h2>
@@ -110,18 +111,6 @@ export class PatternPage extends JlElement {
           {pagerLink(index === 0 ? PATTERNS_OVERVIEW : PATTERNS[index - 1], 'previous')}
           {pagerLink(PATTERNS[index + 1], 'next')}
         </nav>
-      </article>
-    );
-  }
-
-  private missing(slug: string): Node {
-    document.title = `${PATTERNS_SECTION} · jlib`;
-    return (
-      <article>
-        <h1>No such pattern</h1>
-        <p class="lead">
-          There is no pattern called <code>{slug}</code>. <a href={pageHref(PATTERNS_PATH)}>See them all</a>.
-        </p>
       </article>
     );
   }

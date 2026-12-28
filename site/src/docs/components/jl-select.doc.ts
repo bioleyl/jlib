@@ -99,6 +99,8 @@ while nothing is chosen and cannot be picked back; with required, it stops the s
       title: 'Listening',
     },
   ],
+  job: 'forms',
+  keywords: 'dropdown, drop-down, picker, list, options',
   level: 'atom',
   methods: [
     { description: 'Focuses the native select.', name: 'focus', signature: 'focus(options?: FocusOptions): void' },

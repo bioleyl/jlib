@@ -52,6 +52,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `size` (attribute `size`): `'sm' | 'md' | 'lg'`, default `'md'`. The height: 24, 28 or 36 pixels.
 - `label` (attribute `label`): `string`, default `''`. The name of the group for screen readers, when nothing visible names it.
 - `required` (attribute `required`): `boolean`, default `false`. A form refuses to submit while nothing is chosen.
+- `invalid` (attribute `invalid`): `boolean`, default `false`. Drawn in the danger colour, for an error the page found.
 - `disabled` (attribute `disabled`): `boolean`, default `false`. No chip can be pressed.
 - `name` (attribute `name`): `string`, default `''`. The name of its entries in the form data.
 

@@ -38,6 +38,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `size` (attribute `size`): `'sm' | 'md'`, default `'md'`. The size of the track.
 - `value` (attribute `value`): `string`, default `'on'`. What the form gets while it is on.
 - `name` (attribute `name`): `string`, default `''`. The field's name in the form's data.
+- `invalid` (attribute `invalid`): `boolean`, default `false`. Drawn in the danger colour, for an error the page found.
 - `disabled` (attribute `disabled`): `boolean`, default `false`. Cannot be changed or focused.
 
 ## Events

@@ -82,6 +82,8 @@ Delete on a focused selectable chip do the same.`,
       title: 'Sizes',
     },
   ],
+  job: 'data',
+  keywords: 'tag, pill, token, filter, label',
   level: 'atom',
   methods: [
     {
@@ -108,7 +110,7 @@ Delete on a focused selectable chip do the same.`,
     },
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "''",
       description: 'An icon before the label.',
       name: 'icon',

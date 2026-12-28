@@ -90,6 +90,8 @@ list?.addEventListener('change', () => {
       title: 'Which value a row came from',
     },
   ],
+  job: 'forms',
+  keywords: 'repeater, several values, add row, multiple',
   level: 'molecule',
   methods: [
     {
@@ -160,6 +162,14 @@ list?.addEventListener('change', () => {
       description: "The name of each row for screen readers: the field's label.",
       name: 'label',
       type: 'string',
+    },
+    {
+      attribute: 'invalid',
+      control: { kind: 'boolean' },
+      default: 'false',
+      description: 'Every row drawn in the danger colour, for an error the page found.',
+      name: 'invalid',
+      type: 'boolean',
     },
     {
       attribute: 'disabled',

@@ -7,6 +7,9 @@ import { SiteExample } from '../components/site-example';
 import { SitePlayground } from '../components/site-playground';
 import { SiteTyping } from '../components/site-typing';
 import { COMPONENTS, docRoute, LEVEL_SINGULAR, loadDoc } from '../docs/registry';
+import { withCodeNames } from '../lib/code-names';
+import { missingPage } from '../lib/missing-page';
+import { richText } from '../lib/pattern-blocks';
 import { importSnippet } from '../lib/snippets';
 import { pageHref } from '../services/navigation';
 import { EXAMPLE_STYLES, PROSE_STYLES } from '../styles/site-styles';
@@ -14,12 +17,25 @@ import styles from './component-page.css?inline';
 
 import type { ComponentDoc, ComponentEntry } from '../types/docs.types';
 
-const paragraphs = (text: string | undefined): Node[] =>
-  (text ?? '')
-    .split(/\n\s*\n/)
+const BLANK_LINE = /\n\s*\n/;
+
+/** The paragraphs of a component's description, its API's names in code. */
+const paragraphs = (doc: ComponentDoc): Node[] =>
+  (doc.description ?? '')
+    .split(BLANK_LINE)
     .map((paragraph) => paragraph.trim())
     .filter((paragraph) => paragraph !== '')
-    .map((paragraph) => <p>{paragraph}</p>);
+    .map((paragraph) => <p>{richText(withCodeNames(paragraph, doc))}</p>);
+
+/** The doc with the names of its API in code wherever its examples and its typing describe them. */
+const withMarkedNames = (doc: ComponentDoc): ComponentDoc => ({
+  ...doc,
+  examples: doc.examples.map((example) => ({
+    ...example,
+    description: example.description && withCodeNames(example.description, doc),
+  })),
+  typing: doc.typing && { ...doc.typing, description: withCodeNames(doc.typing.description, doc) },
+});
 
 function pagerLink(doc: ComponentEntry | undefined, direction: 'previous' | 'next'): Node {
   if (doc === undefined) {
@@ -38,8 +54,8 @@ function pagerLink(doc: ComponentEntry | undefined, direction: 'previous' | 'nex
 }
 
 /**
- * The page of one component, made from its documentation: intro, playground, examples, how it is typed for a
- * component typed by what it holds, then the API. The doc loads when the page opens, in a load state the page outlet
+ * The page of one component, made from its documentation: intro, playground, examples, how it behaves, how it is typed
+ * for a component typed by what it holds, then the API. The doc loads when the page opens, in a load state the page outlet
  * waits for.
  */
 export class ComponentPage extends JlElement {
@@ -68,15 +84,16 @@ export class ComponentPage extends JlElement {
 
   private draw(slug: string, doc: ComponentDoc | undefined): void {
     if (doc === undefined) {
-      this._refs.page.replaceChildren(this.missing(slug));
+      this._refs.page.replaceChildren(missingPage('No such component', slug));
       return;
     }
     document.title = `${doc.name} · jlib`;
-    this._refs.page.replaceChildren(this.article(doc));
+    this._refs.page.replaceChildren(this.article(withMarkedNames(doc)));
   }
 
   private article(doc: ComponentDoc): Node {
     const index = COMPONENTS.findIndex((component) => component.tag === doc.tag);
+    const behaviour = paragraphs(doc);
     return (
       <article>
         <header class="intro">
@@ -86,7 +103,6 @@ export class ComponentPage extends JlElement {
           </div>
           <h1>{doc.name}</h1>
           <p class="lead">{doc.summary}</p>
-          {paragraphs(doc.description)}
           <JlCodeBlock language="ts" code={importSnippet(doc.className)} />
           <p class="define-hint">
             Writing <code>{`<${doc.tag}>`}</code> in HTML without using the class in your code? Also call{' '}
@@ -104,6 +120,12 @@ export class ComponentPage extends JlElement {
             <SiteExample example={example} />
           ))}
         </section>
+        {behaviour.length === 0 ? null : (
+          <section class="block">
+            <h2>Behaviour</h2>
+            {behaviour}
+          </section>
+        )}
         {doc.typing === undefined ? null : (
           <section class="block">
             <h2>Typing</h2>
@@ -118,17 +140,6 @@ export class ComponentPage extends JlElement {
           {pagerLink(COMPONENTS[index - 1], 'previous')}
           {pagerLink(COMPONENTS[index + 1], 'next')}
         </nav>
-      </article>
-    );
-  }
-
-  private missing(slug: string): Node {
-    return (
-      <article>
-        <h1>No such component</h1>
-        <p class="lead">
-          There is no component called <code>{slug}</code>. <a href={pageHref('/components')}>See them all</a>.
-        </p>
       </article>
     );
   }

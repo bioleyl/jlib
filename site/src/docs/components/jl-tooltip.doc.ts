@@ -53,7 +53,7 @@ hides its bubble on a tap. A tap elsewhere puts it away.`,
     },
     {
       description:
-        'Any element can be the trigger; text that is not focusable gets tabindex to reach it by keyboard.',
+        'Any element can be the trigger. Text that is not focusable gets tabindex to reach it by keyboard.',
       html: `
         <p>
           Billed every month on the
@@ -64,6 +64,8 @@ hides its bubble on a tap. A tap elsewhere puts it away.`,
       title: 'On a word',
     },
   ],
+  job: 'overlays',
+  keywords: 'hint, hover, help, title',
   level: 'molecule',
   methods: [
     { description: 'Shows the bubble now, without the delay.', name: 'show', signature: 'show(): void' },

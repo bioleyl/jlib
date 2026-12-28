@@ -112,6 +112,8 @@ from a native file input, so a multipart submission sends them. Read them with t
       title: 'States',
     },
   ],
+  job: 'forms',
+  keywords: 'upload, attachment, dropzone, drag and drop, files, browse',
   level: 'molecule',
   methods: [
     { description: 'Opens the file chooser.', name: 'browse', signature: 'browse(): void' },

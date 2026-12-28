@@ -100,6 +100,8 @@ around stays usable: keep a popover for small things, a form of a few fields or 
       title: 'Placements',
     },
   ],
+  job: 'overlays',
+  keywords: 'popup, floating, dropdown, panel',
   level: 'molecule',
   methods: [
     { description: 'Opens the panel.', name: 'show', signature: 'show(): void' },
@@ -115,7 +117,7 @@ around stays usable: keep a popover for small things, a form of a few fields or 
     attributes: { heading: 'Share this file', placement: 'bottom-start' },
     content: `<jl-button slot="trigger" icon="share" label="Share"></jl-button>
 <div class="stack">
-  <jl-input label="Email" type="email" placeholder="name@example.com"></jl-input>
+  <jl-input label="Email" type="email"></jl-input>
   <jl-button variant="primary" size="sm" label="Send invite"></jl-button>
 </div>`,
     height: 320,

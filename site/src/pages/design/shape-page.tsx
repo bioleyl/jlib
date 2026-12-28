@@ -3,13 +3,14 @@ import { JlElement } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { ELEVATIONS, RADII } from '../../docs/design';
-import { designIntro, guideline } from '../../lib/design-blocks';
+import { guideline, pageIntro } from '../../lib/design-blocks';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 
 const LINES: readonly { token: string; use: string }[] = [
   { token: '--jl-line', use: 'Between sections, around cards and panels.' },
   { token: '--jl-line-soft', use: 'Between the rows of a table or a list.' },
-  { token: '--jl-line-strong', use: 'Around the controls people type in or press.' },
+  { token: '--jl-line-strong', use: 'Around what people press: buttons, chips.' },
+  { token: '--jl-line-control', use: 'Around what people fill in or tick: 3:1, so that an empty box shows.' },
 ];
 
 /** How an elevation is drawn: flat ones only by their line, floating ones by their shadow. */
@@ -22,7 +23,7 @@ export class ShapePage extends JlElement {
   templateHtml(): Node {
     return (
       <article class="page">
-        {designIntro(
+        {pageIntro(
           'Shape and depth',
           'Soft corners that grow with the size of a surface, lines that separate, and shadows kept for the few things that float over the page.'
         )}
@@ -57,8 +58,8 @@ export class ShapePage extends JlElement {
         <section>
           <h2>Elevation</h2>
           <p>
-            Three levels only. Most of an interface is flat; a shadow means the thing floats and will go away
-            again.
+            Most of an interface is flat. A deep shadow means the thing floats over the page and will go away
+            again; the two lighter ones lift a part from its track, and a tooltip from the page.
           </p>
           <div class="elevations">
             {ELEVATIONS.map((elevation) => (
@@ -87,8 +88,11 @@ export class ShapePage extends JlElement {
         <section>
           <h2>Focus ring</h2>
           <p>
-            Whatever has the keyboard focus shows a ring in the brand blue, three pixels wide, outside its border.
-            It shows for the keyboard only (<code>:focus-visible</code>), never for a mouse click.
+            Whatever has the keyboard focus shows a line in the brand blue, two pixels wide, a pixel outside its
+            border. It shows for the keyboard only (<code>:focus-visible</code>), never for a mouse click. Where
+            something would cut it, it is drawn inside the edge (<code>--jl-focus-ring-inset</code>). A text field
+            shows its focus for a click too: its border takes the accent, with a soft halo (
+            <code>--jl-focus-halo</code>).
           </p>
           <div class="focus-demo">
             <span class="fake-focus">Focused button</span>

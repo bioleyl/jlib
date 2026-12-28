@@ -1,5 +1,6 @@
 import { Bus } from '@jadis/core';
 import { JlLoadState } from '@syware/jlib';
+import { deepActiveElement } from '@syware/jlib/lib/trigger';
 
 import { freeSlug, slugOf, subtitleSlug } from '../lib/anchors';
 import styles from '../styles/anchors.css?inline';
@@ -10,6 +11,10 @@ import type { PagePlace } from '../types/anchors.types';
 // The titles a link can point at; the page's own title (h1) is the page.
 const TITLE = 'h2';
 const PLACES = 'h2, h3';
+const PAGE_TITLE = 'h1';
+// A subtitle that repeats under every title (a version's Added, Fixed) can be linked to, but does not fill the outline.
+const NOT_IN_OUTLINE = '[data-outline="off"]';
+const TYPED_IN = 'input, textarea';
 // What shows other people's markup: an example's headings are the example's, not the page's.
 const NOT_THE_PAGE = '.example-root, .preview-area, site-playground';
 const ANCHOR = 'anchor';
@@ -58,14 +63,16 @@ function anchor(title: HTMLElement, slug: string): void {
   places.set(slug, title);
 }
 
+/** The titles of a page that match, in its order. It draws in its shadow root; one that loads late holds the real one. */
+const titlesOf = (page: HTMLElement, selector: string): HTMLElement[] =>
+  [...(page.shadowRoot === null ? [] : shownElements(page.shadowRoot)), ...shownElements(page)].filter(
+    (element): element is HTMLElement => element instanceof HTMLElement && element.matches(selector)
+  );
+
 /** Gives every title and subtitle of the page its name and its link, in the order the page shows them. */
 function anchorPage(page: HTMLElement): void {
   places.clear();
-  // A page draws in its shadow root, and one that loads late holds the real page as its child.
-  const drawn = [...(page.shadowRoot === null ? [] : shownElements(page.shadowRoot)), ...shownElements(page)];
-  const titles = drawn.filter(
-    (element): element is HTMLElement => element instanceof HTMLElement && element.matches(PLACES)
-  );
+  const titles = titlesOf(page, PLACES);
   // The title the subtitles that follow stand under.
   const under = { title: '' };
   const named: PagePlace[] = [];
@@ -78,18 +85,34 @@ function anchorPage(page: HTMLElement): void {
     if (slug !== '' && text.trim() !== '') {
       const free = freeSlug(slug, new Set(places.keys()));
       anchor(title, free);
-      named.push({ element: title, kind: isTitle ? 'title' : 'subtitle', slug: free, text: text.trim() });
+      if (!title.matches(NOT_IN_OUTLINE)) {
+        named.push({ element: title, kind: isTitle ? 'title' : 'subtitle', slug: free, text: text.trim() });
+      }
       under.title = isTitle ? free : under.title;
     }
   }
   placesBus.emit('change', named);
 }
 
-/** Brings the place the address names into view; an address that names none, or one the page lacks, moves nothing. */
-function showNamedPlace(): boolean {
-  const place = places.get(decodeURIComponent(window.location.hash.slice(HASH.length)));
-  place?.scrollIntoView({ block: 'start' });
-  return place !== undefined;
+/** The place the address names; none for an address without one, or with one the page lacks. */
+const namedPlace = (): HTMLElement | undefined =>
+  places.get(decodeURIComponent(window.location.hash.slice(HASH.length)));
+
+/** Brings the place the address names into view; without one, nothing moves. */
+const showNamedPlace = (): void => namedPlace()?.scrollIntoView({ block: 'start' });
+
+/**
+ * Puts the focus on the title of what was opened, as a page the browser loads starts from its top: a screen reader
+ * reads it, and the next Tab goes into the page. Someone typing meanwhile (the navigation's filter) keeps the field.
+ */
+function focusTitle(page: HTMLElement): void {
+  const title = namedPlace() ?? titlesOf(page, PAGE_TITLE)[0];
+  if (title === undefined || deepActiveElement(document)?.matches(TYPED_IN) === true) {
+    return;
+  }
+  title.tabIndex = -1;
+  styleRootOf(title);
+  title.focus({ preventScroll: true });
 }
 
 /** The place a link points at (`#api-events`), or nothing for a link elsewhere, or to `#` alone. */
@@ -118,9 +141,9 @@ function followAnchor(event: MouseEvent): void {
 
 /**
  * A page that shows gets its anchors once it has its data (its titles come with it), then the place its address
- * names comes into view; without one, the page starts at its top.
+ * names comes into view; without one, the page starts at its top. A page opened from another takes the focus.
  */
-async function showPlace(page: HTMLElement, signal: AbortSignal): Promise<void> {
+async function showPlace(page: HTMLElement, signal: AbortSignal, takesFocus: boolean): Promise<void> {
   if (window.location.hash === '') {
     window.scrollTo({ top: 0 });
   }
@@ -130,6 +153,9 @@ async function showPlace(page: HTMLElement, signal: AbortSignal): Promise<void> 
   }
   anchorPage(page);
   showNamedPlace();
+  if (takesFocus) {
+    focusTitle(page);
+  }
 }
 
 /**
@@ -137,7 +163,12 @@ async function showPlace(page: HTMLElement, signal: AbortSignal): Promise<void> 
  * For as long as `signal` lives.
  */
 export function followAnchors(outlet: JlPageOutlet, signal: AbortSignal): void {
-  outlet.events.register('show', (page) => void showPlace(page, signal));
+  // The first page is the browser's to begin: it starts at the top, before the skip link.
+  const shown = { any: false };
+  outlet.events.register('show', (page) => {
+    void showPlace(page, signal, shown.any);
+    shown.any = true;
+  });
   document.addEventListener('click', followAnchor, { signal });
   window.addEventListener('hashchange', showNamedPlace, { signal });
 }

@@ -42,7 +42,7 @@ console.log(greeting);"
 Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes the attribute (lists and objects as JSON).
 
 - `code` (attribute `code`): `string`, default `''`. The code; without it, the element's own text.
-- `language` (attribute `language`): `'text' | 'ts' | 'html' | 'css' | 'bash'`, default `'text'`. How to colour it.
+- `language` (attribute `language`): `'text' | 'ts' | 'json' | 'html' | 'css' | 'bash'`, default `'text'`. How to colour it.
 - `heading` (attribute `heading`): `string`, default `''`. A file name or title over the code.
 - `lineNumbers` (attribute `line-numbers`): `boolean`, default `false`. Numbers the lines.
 - `wrap` (attribute `wrap`): `boolean`, default `false`. Wraps long lines instead of scrolling.

@@ -74,6 +74,8 @@ semantic tones for what they mean: ok for done, warn for a real warning, danger 
       title: 'States from a map',
     },
   ],
+  job: 'data',
+  keywords: 'status, label, count, tag, pill',
   level: 'atom',
   methods: [
     {
@@ -111,7 +113,7 @@ semantic tones for what they mean: ok for done, warn for a real warning, danger 
     },
     {
       attribute: 'icon',
-      control: { kind: 'text' },
+      control: { kind: 'icon' },
       default: "''",
       description: 'An icon before the label; it replaces the dot.',
       name: 'icon',

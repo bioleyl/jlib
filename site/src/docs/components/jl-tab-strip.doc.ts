@@ -99,6 +99,8 @@ on a page of their own.`,
       title: 'Many tabs',
     },
   ],
+  job: 'navigation',
+  keywords: 'open documents, editor tabs, browser tabs',
   level: 'molecule',
   name: 'Tab strip',
   playground: {

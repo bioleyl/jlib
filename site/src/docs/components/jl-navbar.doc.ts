@@ -47,6 +47,8 @@ at the top while the page scrolls.`,
       title: 'Actions only',
     },
   ],
+  job: 'navigation',
+  keywords: 'header, top bar, app bar, menu',
   level: 'organism',
   name: 'Navbar',
   playground: {

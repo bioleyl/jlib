@@ -14,7 +14,7 @@ Each child is an item, a bare text included: wrap a sentence that holds a link o
       html: `
         <jl-stack class="narrow">
           <jl-field label="Name" required>
-            <jl-input placeholder="Warehouse North"></jl-input>
+            <jl-input></jl-input>
           </jl-field>
           <jl-field label="Category">
             <jl-select options='[{"value":"store","label":"Store"},{"value":"depot","label":"Depot"}]'></jl-select>
@@ -34,10 +34,10 @@ Each child is an item, a bare text included: wrap a sentence that holds a link o
         <jl-dialog class="form" heading="New category">
           <jl-stack>
             <jl-field label="Name" required>
-              <jl-input placeholder="Spare parts"></jl-input>
+              <jl-input></jl-input>
             </jl-field>
-            <jl-field label="Code" hint="Three letters, on the labels.">
-              <jl-input placeholder="SPA"></jl-input>
+            <jl-field label="Code" hint="Three letters, on the labels, like SPA.">
+              <jl-input></jl-input>
             </jl-field>
           </jl-stack>
           <jl-button slot="actions" label="Cancel"></jl-button>
@@ -74,13 +74,15 @@ Each child is an item, a bare text included: wrap a sentence that holds a link o
       title: 'Gaps',
     },
   ],
+  job: 'layout',
+  keywords: 'spacing, gap, vstack, flex, form layout',
   level: 'template',
   name: 'Stack',
   playground: {
     attributes: { gap: 'md' },
-    content: `<jl-input placeholder="First"></jl-input>
-<jl-input placeholder="Second"></jl-input>
-<jl-input placeholder="Third"></jl-input>`,
+    content: `<jl-input label="First" value="First"></jl-input>
+<jl-input label="Second" value="Second"></jl-input>
+<jl-input label="Third" value="Third"></jl-input>`,
   },
   props: [
     {

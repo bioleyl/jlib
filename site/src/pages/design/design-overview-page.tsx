@@ -5,7 +5,7 @@ import { BASE_STYLES } from '@syware/jlib/styles/shared';
 import { SiteLogo } from '../../components/site-logo';
 import { PRINCIPLES } from '../../docs/design';
 import { DESIGN_PAGES } from '../../docs/design-pages';
-import { designIntro } from '../../lib/design-blocks';
+import { pageIntro } from '../../lib/design-blocks';
 import { pageHref } from '../../services/navigation';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 import styles from './design-overview-page.css?inline';
@@ -75,7 +75,7 @@ export class DesignOverviewPage extends JlElement {
     const foundations = DESIGN_PAGES.filter((page) => page.path !== '/design');
     return (
       <article class="page">
-        {designIntro(
+        {pageIntro(
           'The design system',
           'The look of swai, swcode and jlib, written down: the principles, the foundations every component is built on, and the rules that keep an interface readable for everyone.'
         )}
@@ -83,9 +83,8 @@ export class DesignOverviewPage extends JlElement {
         <section>
           <h2>Principles</h2>
           <div class="cards">
-            {PRINCIPLES.map((principle, index) => (
+            {PRINCIPLES.map((principle) => (
               <div class="principle">
-                <span class="principle-number">{String(index + 1).padStart(2, '0')}</span>
                 <h3>{principle.title}</h3>
                 <p>{principle.text}</p>
               </div>

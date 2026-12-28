@@ -34,7 +34,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 
 - `value` (attribute `value`): `string`, default `''`. The text.
 - `type` (attribute `type`): `InputType`, default `'text'`. The kind of text, as a native input.
-- `placeholder` (attribute `placeholder`): `string`, default `''`. Shown while empty.
+- `placeholder` (attribute `placeholder`): `string`, default `''`. Shown while empty, and never while disabled. It says what to do ("Search projects"); an example of an answer goes in the hint of the jl-field, where it cannot be taken for one.
 - `name` (attribute `name`): `string`, default `''`. The field's name in the form's data.
 - `icon` (attribute `icon`): `string`, default `''`. An icon at the start.
 - `size` (attribute `size`): `'sm' | 'md' | 'lg'`, default `'md'`. The height.
@@ -88,7 +88,7 @@ A password field gets a button to show what was typed.
 ```html
 <div class="stack narrow">
   <jl-input placeholder="Your name"></jl-input>
-  <jl-input type="email" icon="mail" placeholder="you@example.com"></jl-input>
+  <jl-input type="email" icon="mail" placeholder="Your email address"></jl-input>
   <jl-input type="password" value="hunter2" placeholder="Password"></jl-input>
 </div>
 ```
@@ -97,9 +97,9 @@ A password field gets a button to show what was typed.
 
 ```html
 <div class="stack narrow">
-  <jl-input size="sm" placeholder="Small"></jl-input>
-  <jl-input placeholder="Medium"></jl-input>
-  <jl-input size="lg" placeholder="Large"></jl-input>
+  <jl-input size="sm" label="Small" value="Small"></jl-input>
+  <jl-input label="Medium" value="Medium"></jl-input>
+  <jl-input size="lg" label="Large" value="Large"></jl-input>
 </div>
 ```
 

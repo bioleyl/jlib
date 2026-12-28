@@ -84,6 +84,8 @@ pattern.`,
       title: 'Cards',
     },
   ],
+  job: 'feedback',
+  keywords: 'loading, error, retry, skeleton, fetch',
   level: 'molecule',
   methods: [
     {

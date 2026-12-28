@@ -82,6 +82,8 @@ sticky bar, --line-top (the bar's height) keeps the line in sight once the page 
       title: 'From page to page',
     },
   ],
+  job: 'layout',
+  keywords: 'router, routes, transition, view',
   level: 'organism',
   methods: [
     {

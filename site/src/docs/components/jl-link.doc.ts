@@ -76,6 +76,8 @@ or Enter, it fires press, and the app goes there. It stays a link to the keyboar
       title: 'Followed by the app',
     },
   ],
+  job: 'actions',
+  keywords: 'anchor, href, url, hyperlink',
   level: 'atom',
   methods: [{ description: 'Focuses the link.', name: 'focus', signature: 'focus(options?: FocusOptions): void' }],
   name: 'Link',

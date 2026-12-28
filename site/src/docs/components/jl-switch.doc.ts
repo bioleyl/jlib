@@ -79,6 +79,8 @@ on, and nothing while it is off, as with a checkbox.`,
       title: 'Listening',
     },
   ],
+  job: 'forms',
+  keywords: 'toggle, on off, boolean, setting',
   level: 'atom',
   methods: [
     {
@@ -147,6 +149,14 @@ on, and nothing while it is off, as with a checkbox.`,
       description: "The field's name in the form's data.",
       name: 'name',
       type: 'string',
+    },
+    {
+      attribute: 'invalid',
+      control: { kind: 'boolean' },
+      default: 'false',
+      description: 'Drawn in the danger colour, for an error the page found.',
+      name: 'invalid',
+      type: 'boolean',
     },
     {
       attribute: 'disabled',

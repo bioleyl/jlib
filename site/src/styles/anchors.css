@@ -28,3 +28,9 @@
     opacity: 1;
   }
 }
+
+/* A title takes the focus when its page opens: it is where reading starts, not a control to point out. */
+:is(h1, h2, h3):focus {
+  box-shadow: none;
+  outline: none;
+}

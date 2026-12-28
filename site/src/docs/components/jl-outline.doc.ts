@@ -64,6 +64,8 @@ and fires change, which an app can use to keep the section in its address.`,
       title: 'A page of sections',
     },
   ],
+  job: 'navigation',
+  keywords: 'table of contents, toc, on this page, scrollspy',
   level: 'molecule',
   name: 'Outline',
   playground: {

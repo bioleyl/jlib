@@ -1,8 +1,10 @@
 import { css } from '@jadis/core';
 import { JlButton, JlCodeBlock, JlElement } from '@syware/jlib';
 import { dedent } from '@syware/jlib/lib/text';
+import { setTriggerAria } from '@syware/jlib/lib/trigger';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
+import { richText } from '../lib/pattern-blocks';
 import styles from './site-example.css?inline';
 
 import type { Example } from '../types/docs.types';
@@ -56,7 +58,7 @@ export class SiteExample extends JlElement {
     this._refs.toggle.events.register('press', () => {
       const code = this._refs.code;
       code.hidden = !code.hidden;
-      this._refs.toggle.label.set(code.hidden ? 'Code' : 'Hide code');
+      setTriggerAria(this._refs.toggle, 'aria-expanded', String(!code.hidden));
     });
   }
 
@@ -67,7 +69,10 @@ export class SiteExample extends JlElement {
     }
     const html = dedent(example.html);
     this._refs.heading.textContent = example.title;
-    this._refs.description.textContent = example.description ?? '';
+    // A page has several of these buttons: each says whose code it shows.
+    this._refs.toggle.hint.set(`The code of “${example.title}”`);
+    setTriggerAria(this._refs.toggle, 'aria-expanded', String(!this._refs.code.hidden));
+    this._refs.description.replaceChildren(...richText(example.description ?? ''));
     this._refs.description.hidden = example.description === undefined;
     this._refs.html.code.set(html);
     this._refs.script.code.set(dedent(example.script ?? ''));

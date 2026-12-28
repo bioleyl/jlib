@@ -134,6 +134,8 @@ set pane to end when an item opens, and give the item a way back. stack fires wh
       title: 'Stacked on a phone',
     },
   ],
+  job: 'layout',
+  keywords: 'resize, panes, master detail, splitter',
   level: 'template',
   methods: [
     {

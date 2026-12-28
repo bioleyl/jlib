@@ -3,13 +3,12 @@ import { JlElement, JlIcon } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { PATTERNS, PATTERNS_SECTION, UX_PRINCIPLES } from '../../docs/patterns';
-import { sectionIntro } from '../../lib/design-blocks';
+import { pageIntro } from '../../lib/design-blocks';
 import { pageHref } from '../../services/navigation';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 import styles from './patterns-overview-page.css?inline';
 
 const CARD_ICON_SIZE = 18;
-const NUMBER_DIGITS = 2;
 
 /** The front page of the UX patterns: the principles, a card for each pattern, and how to use them. */
 export class PatternsOverviewPage extends JlElement {
@@ -18,8 +17,7 @@ export class PatternsOverviewPage extends JlElement {
   templateHtml(): Node {
     return (
       <article class="page">
-        {sectionIntro(
-          PATTERNS_SECTION,
+        {pageIntro(
           'How SyWare apps behave',
           'The design system says how the apps look; these patterns say how they behave: where things are, what happens when people act, and what the words mean. Every app follows them, so the next one feels familiar before it is opened.'
         )}
@@ -27,9 +25,8 @@ export class PatternsOverviewPage extends JlElement {
         <section>
           <h2>Principles</h2>
           <div class="cards">
-            {UX_PRINCIPLES.map((principle, index) => (
+            {UX_PRINCIPLES.map((principle) => (
               <div class="principle">
-                <span class="principle-number">{String(index + 1).padStart(NUMBER_DIGITS, '0')}</span>
                 <h3>{principle.title}</h3>
                 <p>{principle.text}</p>
               </div>

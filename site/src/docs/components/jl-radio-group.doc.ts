@@ -94,6 +94,8 @@ line of explanation.`,
       title: 'Listening',
     },
   ],
+  job: 'forms',
+  keywords: 'radio button, options, single choice, option cards',
   level: 'molecule',
   methods: [
     {
@@ -178,6 +180,14 @@ line of explanation.`,
       default: 'false',
       description: 'The form cannot be submitted until an option is chosen.',
       name: 'required',
+      type: 'boolean',
+    },
+    {
+      attribute: 'invalid',
+      control: { kind: 'boolean' },
+      default: 'false',
+      description: 'Drawn in the danger colour, for an error the page found.',
+      name: 'invalid',
       type: 'boolean',
     },
     {

@@ -92,6 +92,8 @@ accent while work runs; use the semantic tones for what a level means, such as a
       title: 'From code',
     },
   ],
+  job: 'feedback',
+  keywords: 'bar, percent, upload, loading',
   level: 'atom',
   name: 'Progress',
   playground: { attributes: { label: 'Uploading report.pdf', 'show-value': true, value: '64' } },

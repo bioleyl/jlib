@@ -111,6 +111,8 @@ summary under a heading. Narrower than 420 pixels, the labels go over their valu
       title: 'Values drawn by code',
     },
   ],
+  job: 'data',
+  keywords: 'description list, key value, details, properties, metadata',
   level: 'molecule',
   name: 'Facts',
   playground: {

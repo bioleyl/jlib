@@ -4,7 +4,7 @@ import { BASE_STYLES, TOKEN_STYLES } from '@syware/jlib/styles/shared';
 
 import { COLOUR_FAMILIES } from '../../docs/design';
 import { contrastLevel, contrastRatio, hexOf, parseColour } from '../../lib/contrast';
-import { designIntro, guideline } from '../../lib/design-blocks';
+import { guideline, pageIntro } from '../../lib/design-blocks';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 
 import type { Tone } from '@syware/jlib';
@@ -65,7 +65,7 @@ export class ColourPage extends JlElement {
   templateHtml(): Node {
     return (
       <article class="page">
-        {designIntro(
+        {pageIntro(
           'Colour',
           'Ink and white for nearly everything, one blue for what is live or selected, and three colours that each mean one thing. Each swatch shows its light value, then its dark one, with the contrast it is read at.'
         )}

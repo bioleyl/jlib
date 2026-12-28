@@ -3,7 +3,7 @@ import { JlElement } from '@syware/jlib';
 import { BASE_STYLES } from '@syware/jlib/styles/shared';
 
 import { WRITING_RULES } from '../../docs/design';
-import { designIntro, guideline } from '../../lib/design-blocks';
+import { guideline, pageIntro } from '../../lib/design-blocks';
 import { DESIGN_STYLES, PROSE_STYLES } from '../../styles/site-styles';
 
 const escapeHtml = (text: string): string =>
@@ -19,7 +19,7 @@ export class WritingPage extends JlElement {
   templateHtml(): Node {
     return (
       <article class="page">
-        {designIntro(
+        {pageIntro(
           'Writing',
           'The words are part of the interface. Plain, direct and calm: say what is there, what happens, and what to do next, in as few words as that takes.'
         )}

@@ -8,11 +8,13 @@
   border: 1px solid var(--jl-line);
   border-radius: var(--jl-radius-lg);
   background: var(--jl-surface);
-  overflow: hidden;
+  /* Not hidden, which would make it a scroller: the stage could not stay in view on a phone. */
+  overflow: clip;
 }
 
 .stage-area {
   position: relative;
+  border-inline-end: 1px solid var(--jl-line);
   border-bottom: 1px solid var(--jl-line);
   background-color: var(--jl-surface-2);
   background-image: radial-gradient(var(--jl-line-strong) 1px, transparent 1px);
@@ -50,7 +52,6 @@
   align-content: start;
   gap: 12px;
   padding: 16px;
-  border-left: 1px solid var(--jl-line);
   overflow-y: auto;
   max-height: 640px;
 }
@@ -71,6 +72,13 @@
 .field {
   display: grid;
   gap: 5px;
+}
+
+.field.boolean {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
 }
 
 .name {
@@ -96,6 +104,8 @@
   gap: 10px;
   min-width: 0;
   padding: 14px 16px 16px;
+  /* The line beside the properties, on this side: they may be shorter than the example and its code. */
+  border-inline-end: 1px solid var(--jl-line);
 }
 
 .tabs {
@@ -169,14 +179,28 @@ time {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .stage-area,
+  .code {
+    border-inline-end: none;
+  }
+
   .controls {
     grid-row: auto;
-    border-left: none;
     border-bottom: 1px solid var(--jl-line);
     max-height: none;
   }
 
   .stage {
+    min-height: 150px;
     padding: 40px 16px;
+  }
+
+  /* The component stays in view while the controls under it change it. */
+  :host(:not([tall])) .stage-area {
+    position: sticky;
+    top: calc(var(--site-top) + var(--site-places));
+    z-index: 2;
+    max-height: 45dvh;
+    overflow-y: auto;
   }
 }
