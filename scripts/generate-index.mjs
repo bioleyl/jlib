@@ -6,7 +6,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 
 import { COMPONENT_PATTERN } from './component-pattern.mjs';
-import { componentDocs, patternDocs, siteModule } from './doc-modules.mjs';
+import { componentDocs, formDocs, patternDocs, siteModule } from './doc-modules.mjs';
 import { componentPages, patternPages } from './doc-pages.mjs';
 import { searchIndex } from './search-index.mjs';
 import {
@@ -69,6 +69,7 @@ const index = [
   "export { JlFormControl } from './base/jl-form-control';",
   "export { clampedNumber, jsonOf, oneOf } from './lib/attributes';",
   "export { define } from './lib/define';",
+  "export { checkForm } from './lib/form-check';",
   "export { computePosition, followAnchor, PLACEMENTS, placeFloating } from './lib/floating';",
   "export { COMMON_ICONS } from './lib/icon-set';",
   "export { hasIcon, iconElement, iconNames, registerIcons } from './lib/icons';",
@@ -103,6 +104,7 @@ const componentIndex = componentPages(join(DOCS, 'components'));
 const patternIndex = patternPages(join(DOCS, 'patterns'), join(DOCS, 'patterns.ts'));
 const docs = sortedComponents(await componentDocs(join(DOCS, 'components')));
 const patterns = await patternDocs(join(DOCS, 'patterns'));
+const forms = await formDocs();
 const snippets = await siteModule('lib/snippets.ts');
 const anchors = await siteModule('lib/anchors.ts');
 const propsByTag = new Map(docs.map((doc) => [doc.tag, doc.props]));
@@ -121,11 +123,7 @@ const outputs = [
   {
     // One line: read by the search alone, and 2,000 names long.
     content: `${JSON.stringify(
-      searchIndex(
-        docs,
-        patternIndex.map((page) => patterns.get(page.slug)),
-        anchors
-      )
+      searchIndex({ docs, forms, patterns: patternIndex.map((page) => patterns.get(page.slug)) }, anchors)
     )}\n`,
     path: join(GENERATED, 'search.json'),
   },

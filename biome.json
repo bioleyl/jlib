@@ -152,5 +152,15 @@
         }
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "formatter": {
+        "lineWidth": 80
+      },
+      "includes": [
+        "site/src/docs/forms/demos/**"
+      ]
+    }
+  ]
 }

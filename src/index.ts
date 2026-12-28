@@ -4,6 +4,7 @@ export { JlElement } from './base/jl-element';
 export { JlFormControl } from './base/jl-form-control';
 export { clampedNumber, jsonOf, oneOf } from './lib/attributes';
 export { define } from './lib/define';
+export { checkForm } from './lib/form-check';
 export { computePosition, followAnchor, PLACEMENTS, placeFloating } from './lib/floating';
 export { COMMON_ICONS } from './lib/icon-set';
 export { hasIcon, iconElement, iconNames, registerIcons } from './lib/icons';
@@ -16,6 +17,7 @@ export { BASE_STYLES, CONTROL_STYLES, FLOATING_STYLES, TOKEN_STYLES } from './st
 export type * from './types/calendar.types';
 export type * from './types/files.types';
 export type * from './types/floating.types';
+export type * from './types/form-check.types';
 export type * from './types/fuzzy.types';
 export type * from './types/highlight.types';
 export type * from './types/hotkey.types';
