@@ -1,11 +1,11 @@
 {
   "all": {
-    "gzip": 126733,
-    "raw": 498644
+    "gzip": 127749,
+    "raw": 503846
   },
   "baseline": {
-    "gzip": 9458,
-    "raw": 27210
+    "gzip": 9583,
+    "raw": 27746
   },
   "components": [
     {
@@ -13,12 +13,12 @@
       "level": "atoms",
       "tag": "jl-app-icon",
       "added": {
-        "gzip": 2356,
+        "gzip": 2349,
         "raw": 6778
       },
       "total": {
-        "gzip": 11814,
-        "raw": 33988
+        "gzip": 11932,
+        "raw": 34524
       }
     },
     {
@@ -26,12 +26,12 @@
       "level": "atoms",
       "tag": "jl-avatar",
       "added": {
-        "gzip": 3615,
-        "raw": 10756
+        "gzip": 3621,
+        "raw": 10779
       },
       "total": {
-        "gzip": 13073,
-        "raw": 37966
+        "gzip": 13204,
+        "raw": 38525
       }
     },
     {
@@ -39,12 +39,12 @@
       "level": "atoms",
       "tag": "jl-badge",
       "added": {
-        "gzip": 2683,
-        "raw": 7803
+        "gzip": 2681,
+        "raw": 7807
       },
       "total": {
-        "gzip": 12141,
-        "raw": 35013
+        "gzip": 12264,
+        "raw": 35553
       }
     },
     {
@@ -52,12 +52,12 @@
       "level": "atoms",
       "tag": "jl-button",
       "added": {
-        "gzip": 4011,
-        "raw": 12414
+        "gzip": 3998,
+        "raw": 12442
       },
       "total": {
-        "gzip": 13469,
-        "raw": 39624
+        "gzip": 13581,
+        "raw": 40188
       }
     },
     {
@@ -65,12 +65,12 @@
       "level": "atoms",
       "tag": "jl-checkbox",
       "added": {
-        "gzip": 3773,
-        "raw": 11773
+        "gzip": 4003,
+        "raw": 12587
       },
       "total": {
-        "gzip": 13231,
-        "raw": 38983
+        "gzip": 13586,
+        "raw": 40333
       }
     },
     {
@@ -78,12 +78,12 @@
       "level": "atoms",
       "tag": "jl-chip",
       "added": {
-        "gzip": 3442,
-        "raw": 10962
+        "gzip": 3436,
+        "raw": 10990
       },
       "total": {
-        "gzip": 12900,
-        "raw": 38172
+        "gzip": 13019,
+        "raw": 38736
       }
     },
     {
@@ -91,12 +91,12 @@
       "level": "atoms",
       "tag": "jl-divider",
       "added": {
-        "gzip": 1612,
-        "raw": 4377
+        "gzip": 1611,
+        "raw": 4381
       },
       "total": {
-        "gzip": 11070,
-        "raw": 31587
+        "gzip": 11194,
+        "raw": 32127
       }
     },
     {
@@ -104,12 +104,12 @@
       "level": "atoms",
       "tag": "jl-icon",
       "added": {
-        "gzip": 1992,
+        "gzip": 1985,
         "raw": 5414
       },
       "total": {
-        "gzip": 11450,
-        "raw": 32624
+        "gzip": 11568,
+        "raw": 33160
       }
     },
     {
@@ -117,12 +117,12 @@
       "level": "atoms",
       "tag": "jl-input",
       "added": {
-        "gzip": 4575,
-        "raw": 14866
+        "gzip": 4761,
+        "raw": 15445
       },
       "total": {
-        "gzip": 14033,
-        "raw": 42076
+        "gzip": 14344,
+        "raw": 43191
       }
     },
     {
@@ -130,12 +130,12 @@
       "level": "atoms",
       "tag": "jl-kbd",
       "added": {
-        "gzip": 2104,
-        "raw": 5638
+        "gzip": 2105,
+        "raw": 5652
       },
       "total": {
-        "gzip": 11562,
-        "raw": 32848
+        "gzip": 11688,
+        "raw": 33398
       }
     },
     {
@@ -143,12 +143,12 @@
       "level": "atoms",
       "tag": "jl-link",
       "added": {
-        "gzip": 2953,
-        "raw": 8631
+        "gzip": 2960,
+        "raw": 8635
       },
       "total": {
-        "gzip": 12411,
-        "raw": 35841
+        "gzip": 12543,
+        "raw": 36381
       }
     },
     {
@@ -156,12 +156,12 @@
       "level": "atoms",
       "tag": "jl-loading-bar",
       "added": {
-        "gzip": 1743,
+        "gzip": 1746,
         "raw": 4881
       },
       "total": {
-        "gzip": 11201,
-        "raw": 32091
+        "gzip": 11329,
+        "raw": 32627
       }
     },
     {
@@ -169,12 +169,12 @@
       "level": "atoms",
       "tag": "jl-progress-ring",
       "added": {
-        "gzip": 2987,
+        "gzip": 2983,
         "raw": 9688
       },
       "total": {
-        "gzip": 12445,
-        "raw": 36898
+        "gzip": 12566,
+        "raw": 37434
       }
     },
     {
@@ -182,12 +182,12 @@
       "level": "atoms",
       "tag": "jl-progress",
       "added": {
-        "gzip": 2087,
+        "gzip": 2080,
         "raw": 6019
       },
       "total": {
-        "gzip": 11545,
-        "raw": 33229
+        "gzip": 11663,
+        "raw": 33765
       }
     },
     {
@@ -195,12 +195,12 @@
       "level": "atoms",
       "tag": "jl-rating",
       "added": {
-        "gzip": 3950,
-        "raw": 11489
+        "gzip": 4118,
+        "raw": 12038
       },
       "total": {
-        "gzip": 13408,
-        "raw": 38699
+        "gzip": 13701,
+        "raw": 39784
       }
     },
     {
@@ -208,12 +208,12 @@
       "level": "atoms",
       "tag": "jl-select",
       "added": {
-        "gzip": 5434,
-        "raw": 17174
+        "gzip": 5682,
+        "raw": 17888
       },
       "total": {
-        "gzip": 14892,
-        "raw": 44384
+        "gzip": 15265,
+        "raw": 45634
       }
     },
     {
@@ -221,12 +221,12 @@
       "level": "atoms",
       "tag": "jl-skeleton",
       "added": {
-        "gzip": 1747,
+        "gzip": 1750,
         "raw": 4689
       },
       "total": {
-        "gzip": 11205,
-        "raw": 31899
+        "gzip": 11333,
+        "raw": 32435
       }
     },
     {
@@ -234,12 +234,12 @@
       "level": "atoms",
       "tag": "jl-slider",
       "added": {
-        "gzip": 3314,
-        "raw": 10213
+        "gzip": 3534,
+        "raw": 10926
       },
       "total": {
-        "gzip": 12772,
-        "raw": 37423
+        "gzip": 13117,
+        "raw": 38672
       }
     },
     {
@@ -247,12 +247,12 @@
       "level": "atoms",
       "tag": "jl-spinner",
       "added": {
-        "gzip": 1291,
+        "gzip": 1288,
         "raw": 3560
       },
       "total": {
-        "gzip": 10749,
-        "raw": 30770
+        "gzip": 10871,
+        "raw": 31306
       }
     },
     {
@@ -260,12 +260,12 @@
       "level": "atoms",
       "tag": "jl-switch",
       "added": {
-        "gzip": 2828,
-        "raw": 8759
+        "gzip": 3082,
+        "raw": 9573
       },
       "total": {
-        "gzip": 12286,
-        "raw": 35969
+        "gzip": 12665,
+        "raw": 37319
       }
     },
     {
@@ -273,12 +273,12 @@
       "level": "atoms",
       "tag": "jl-textarea",
       "added": {
-        "gzip": 2942,
-        "raw": 9240
+        "gzip": 3129,
+        "raw": 9819
       },
       "total": {
-        "gzip": 12400,
-        "raw": 36450
+        "gzip": 12712,
+        "raw": 37565
       }
     },
     {
@@ -286,12 +286,12 @@
       "level": "molecules",
       "tag": "jl-accordion-item",
       "added": {
-        "gzip": 2985,
-        "raw": 8852
+        "gzip": 2978,
+        "raw": 8810
       },
       "total": {
-        "gzip": 12443,
-        "raw": 36062
+        "gzip": 12561,
+        "raw": 36556
       }
     },
     {
@@ -299,12 +299,12 @@
       "level": "molecules",
       "tag": "jl-accordion",
       "added": {
-        "gzip": 3361,
-        "raw": 10144
+        "gzip": 3344,
+        "raw": 10106
       },
       "total": {
-        "gzip": 12819,
-        "raw": 37354
+        "gzip": 12927,
+        "raw": 37852
       }
     },
     {
@@ -312,12 +312,12 @@
       "level": "molecules",
       "tag": "jl-account-button",
       "added": {
-        "gzip": 4369,
-        "raw": 13729
+        "gzip": 4377,
+        "raw": 13752
       },
       "total": {
-        "gzip": 13827,
-        "raw": 40939
+        "gzip": 13960,
+        "raw": 41498
       }
     },
     {
@@ -325,12 +325,12 @@
       "level": "molecules",
       "tag": "jl-alert",
       "added": {
-        "gzip": 5430,
-        "raw": 18094
+        "gzip": 5417,
+        "raw": 18122
       },
       "total": {
-        "gzip": 14888,
-        "raw": 45304
+        "gzip": 15000,
+        "raw": 45868
       }
     },
     {
@@ -338,12 +338,12 @@
       "level": "molecules",
       "tag": "jl-avatar-group",
       "added": {
-        "gzip": 4166,
-        "raw": 12575
+        "gzip": 4177,
+        "raw": 12598
       },
       "total": {
-        "gzip": 13624,
-        "raw": 39785
+        "gzip": 13760,
+        "raw": 40344
       }
     },
     {
@@ -351,12 +351,12 @@
       "level": "molecules",
       "tag": "jl-breadcrumb",
       "added": {
-        "gzip": 3323,
+        "gzip": 3320,
         "raw": 9796
       },
       "total": {
-        "gzip": 12781,
-        "raw": 37006
+        "gzip": 12903,
+        "raw": 37542
       }
     },
     {
@@ -364,12 +364,12 @@
       "level": "molecules",
       "tag": "jl-calendar",
       "added": {
-        "gzip": 6392,
-        "raw": 19107
+        "gzip": 6556,
+        "raw": 19693
       },
       "total": {
-        "gzip": 15850,
-        "raw": 46317
+        "gzip": 16139,
+        "raw": 47439
       }
     },
     {
@@ -377,12 +377,12 @@
       "level": "molecules",
       "tag": "jl-card",
       "added": {
-        "gzip": 2769,
-        "raw": 8294
+        "gzip": 2773,
+        "raw": 8298
       },
       "total": {
-        "gzip": 12227,
-        "raw": 35504
+        "gzip": 12356,
+        "raw": 36044
       }
     },
     {
@@ -390,12 +390,12 @@
       "level": "molecules",
       "tag": "jl-chip-group",
       "added": {
-        "gzip": 4737,
-        "raw": 14338
+        "gzip": 4957,
+        "raw": 15164
       },
       "total": {
-        "gzip": 14195,
-        "raw": 41548
+        "gzip": 14540,
+        "raw": 42910
       }
     },
     {
@@ -403,12 +403,12 @@
       "level": "molecules",
       "tag": "jl-code-block",
       "added": {
-        "gzip": 7454,
-        "raw": 22071
+        "gzip": 7602,
+        "raw": 22748
       },
       "total": {
-        "gzip": 16912,
-        "raw": 49281
+        "gzip": 17185,
+        "raw": 50494
       }
     },
     {
@@ -416,12 +416,12 @@
       "level": "molecules",
       "tag": "jl-combobox",
       "added": {
-        "gzip": 9519,
-        "raw": 29341
+        "gzip": 9710,
+        "raw": 29921
       },
       "total": {
-        "gzip": 18977,
-        "raw": 56551
+        "gzip": 19293,
+        "raw": 57667
       }
     },
     {
@@ -429,12 +429,12 @@
       "level": "molecules",
       "tag": "jl-copy-button",
       "added": {
-        "gzip": 4607,
-        "raw": 14708
+        "gzip": 4602,
+        "raw": 14736
       },
       "total": {
-        "gzip": 14065,
-        "raw": 41918
+        "gzip": 14185,
+        "raw": 42482
       }
     },
     {
@@ -442,12 +442,12 @@
       "level": "molecules",
       "tag": "jl-date-picker",
       "added": {
-        "gzip": 10216,
-        "raw": 32005
+        "gzip": 10402,
+        "raw": 32688
       },
       "total": {
-        "gzip": 19674,
-        "raw": 59215
+        "gzip": 19985,
+        "raw": 60434
       }
     },
     {
@@ -455,12 +455,12 @@
       "level": "molecules",
       "tag": "jl-empty",
       "added": {
-        "gzip": 2886,
+        "gzip": 2880,
         "raw": 8297
       },
       "total": {
-        "gzip": 12344,
-        "raw": 35507
+        "gzip": 12463,
+        "raw": 36043
       }
     },
     {
@@ -468,12 +468,12 @@
       "level": "molecules",
       "tag": "jl-facts",
       "added": {
-        "gzip": 1910,
-        "raw": 5271
+        "gzip": 1909,
+        "raw": 5275
       },
       "total": {
-        "gzip": 11368,
-        "raw": 32481
+        "gzip": 11492,
+        "raw": 33021
       }
     },
     {
@@ -481,12 +481,12 @@
       "level": "molecules",
       "tag": "jl-field",
       "added": {
-        "gzip": 3176,
-        "raw": 9267
+        "gzip": 3231,
+        "raw": 9485
       },
       "total": {
-        "gzip": 12634,
-        "raw": 36477
+        "gzip": 12814,
+        "raw": 37231
       }
     },
     {
@@ -494,12 +494,12 @@
       "level": "molecules",
       "tag": "jl-file-drop",
       "added": {
-        "gzip": 6209,
-        "raw": 19490
+        "gzip": 6376,
+        "raw": 20040
       },
       "total": {
-        "gzip": 15667,
-        "raw": 46700
+        "gzip": 15959,
+        "raw": 47786
       }
     },
     {
@@ -507,12 +507,12 @@
       "level": "molecules",
       "tag": "jl-input-list",
       "added": {
-        "gzip": 10490,
-        "raw": 37878
+        "gzip": 10730,
+        "raw": 38849
       },
       "total": {
-        "gzip": 19948,
-        "raw": 65088
+        "gzip": 20313,
+        "raw": 66595
       }
     },
     {
@@ -520,12 +520,12 @@
       "level": "molecules",
       "tag": "jl-list-item",
       "added": {
-        "gzip": 3654,
-        "raw": 11221
+        "gzip": 3645,
+        "raw": 11179
       },
       "total": {
-        "gzip": 13112,
-        "raw": 38431
+        "gzip": 13228,
+        "raw": 38925
       }
     },
     {
@@ -533,12 +533,12 @@
       "level": "molecules",
       "tag": "jl-load-more",
       "added": {
-        "gzip": 4367,
-        "raw": 13854
+        "gzip": 4358,
+        "raw": 13882
       },
       "total": {
-        "gzip": 13825,
-        "raw": 41064
+        "gzip": 13941,
+        "raw": 41628
       }
     },
     {
@@ -546,12 +546,12 @@
       "level": "molecules",
       "tag": "jl-load-state",
       "added": {
-        "gzip": 7281,
-        "raw": 22520
+        "gzip": 7283,
+        "raw": 22548
       },
       "total": {
-        "gzip": 16739,
-        "raw": 49730
+        "gzip": 16866,
+        "raw": 50294
       }
     },
     {
@@ -559,12 +559,12 @@
       "level": "molecules",
       "tag": "jl-menu",
       "added": {
-        "gzip": 5815,
-        "raw": 16891
+        "gzip": 5854,
+        "raw": 16905
       },
       "total": {
-        "gzip": 15273,
-        "raw": 44101
+        "gzip": 15437,
+        "raw": 44651
       }
     },
     {
@@ -572,12 +572,12 @@
       "level": "molecules",
       "tag": "jl-multi-combobox",
       "added": {
-        "gzip": 11285,
-        "raw": 36829
+        "gzip": 11478,
+        "raw": 37435
       },
       "total": {
-        "gzip": 20743,
-        "raw": 64039
+        "gzip": 21061,
+        "raw": 65181
       }
     },
     {
@@ -585,12 +585,12 @@
       "level": "molecules",
       "tag": "jl-number-input",
       "added": {
-        "gzip": 4576,
-        "raw": 14302
+        "gzip": 4763,
+        "raw": 14905
       },
       "total": {
-        "gzip": 14034,
-        "raw": 41512
+        "gzip": 14346,
+        "raw": 42651
       }
     },
     {
@@ -598,12 +598,12 @@
       "level": "molecules",
       "tag": "jl-outline",
       "added": {
-        "gzip": 2059,
-        "raw": 5711
+        "gzip": 2054,
+        "raw": 5715
       },
       "total": {
-        "gzip": 11517,
-        "raw": 32921
+        "gzip": 11637,
+        "raw": 33461
       }
     },
     {
@@ -611,12 +611,12 @@
       "level": "molecules",
       "tag": "jl-pagination",
       "added": {
-        "gzip": 4029,
-        "raw": 12158
+        "gzip": 4019,
+        "raw": 12186
       },
       "total": {
-        "gzip": 13487,
-        "raw": 39368
+        "gzip": 13602,
+        "raw": 39932
       }
     },
     {
@@ -624,12 +624,12 @@
       "level": "molecules",
       "tag": "jl-popover",
       "added": {
-        "gzip": 3602,
-        "raw": 9740
+        "gzip": 3626,
+        "raw": 9839
       },
       "total": {
-        "gzip": 13060,
-        "raw": 36950
+        "gzip": 13209,
+        "raw": 37585
       }
     },
     {
@@ -637,12 +637,12 @@
       "level": "molecules",
       "tag": "jl-radio-group",
       "added": {
-        "gzip": 3587,
-        "raw": 11049
+        "gzip": 3782,
+        "raw": 11854
       },
       "total": {
-        "gzip": 13045,
-        "raw": 38259
+        "gzip": 13365,
+        "raw": 39600
       }
     },
     {
@@ -650,12 +650,12 @@
       "level": "molecules",
       "tag": "jl-search-button",
       "added": {
-        "gzip": 4059,
-        "raw": 11836
+        "gzip": 4056,
+        "raw": 11850
       },
       "total": {
-        "gzip": 13517,
-        "raw": 39046
+        "gzip": 13639,
+        "raw": 39596
       }
     },
     {
@@ -663,12 +663,12 @@
       "level": "molecules",
       "tag": "jl-search",
       "added": {
-        "gzip": 5252,
-        "raw": 16300
+        "gzip": 5482,
+        "raw": 16879
       },
       "total": {
-        "gzip": 14710,
-        "raw": 43510
+        "gzip": 15065,
+        "raw": 44625
       }
     },
     {
@@ -676,12 +676,12 @@
       "level": "molecules",
       "tag": "jl-segmented",
       "added": {
-        "gzip": 4591,
-        "raw": 13740
+        "gzip": 4791,
+        "raw": 14439
       },
       "total": {
-        "gzip": 14049,
-        "raw": 40950
+        "gzip": 14374,
+        "raw": 42185
       }
     },
     {
@@ -689,12 +689,12 @@
       "level": "molecules",
       "tag": "jl-stat",
       "added": {
-        "gzip": 3784,
+        "gzip": 3779,
         "raw": 11244
       },
       "total": {
-        "gzip": 13242,
-        "raw": 38454
+        "gzip": 13362,
+        "raw": 38990
       }
     },
     {
@@ -702,12 +702,12 @@
       "level": "molecules",
       "tag": "jl-steps",
       "added": {
-        "gzip": 3888,
-        "raw": 12206
+        "gzip": 3884,
+        "raw": 12210
       },
       "total": {
-        "gzip": 13346,
-        "raw": 39416
+        "gzip": 13467,
+        "raw": 39956
       }
     },
     {
@@ -715,12 +715,12 @@
       "level": "molecules",
       "tag": "jl-tab-panel",
       "added": {
-        "gzip": 1247,
+        "gzip": 1243,
         "raw": 3541
       },
       "total": {
-        "gzip": 10705,
-        "raw": 30751
+        "gzip": 10826,
+        "raw": 31287
       }
     },
     {
@@ -728,12 +728,12 @@
       "level": "molecules",
       "tag": "jl-tab-strip",
       "added": {
-        "gzip": 3414,
-        "raw": 10201
+        "gzip": 3408,
+        "raw": 10205
       },
       "total": {
-        "gzip": 12872,
-        "raw": 37411
+        "gzip": 12991,
+        "raw": 37951
       }
     },
     {
@@ -741,12 +741,12 @@
       "level": "molecules",
       "tag": "jl-tabs",
       "added": {
-        "gzip": 4400,
-        "raw": 13121
+        "gzip": 4389,
+        "raw": 13099
       },
       "total": {
-        "gzip": 13858,
-        "raw": 40331
+        "gzip": 13972,
+        "raw": 40845
       }
     },
     {
@@ -754,12 +754,12 @@
       "level": "molecules",
       "tag": "jl-tag-input",
       "added": {
-        "gzip": 8810,
-        "raw": 25659
+        "gzip": 9009,
+        "raw": 26239
       },
       "total": {
-        "gzip": 18268,
-        "raw": 52869
+        "gzip": 18592,
+        "raw": 53985
       }
     },
     {
@@ -767,12 +767,12 @@
       "level": "molecules",
       "tag": "jl-timeline",
       "added": {
-        "gzip": 2962,
-        "raw": 9018
+        "gzip": 2980,
+        "raw": 9022
       },
       "total": {
-        "gzip": 12420,
-        "raw": 36228
+        "gzip": 12563,
+        "raw": 36768
       }
     },
     {
@@ -780,12 +780,12 @@
       "level": "molecules",
       "tag": "jl-toast",
       "added": {
-        "gzip": 7501,
-        "raw": 24077
+        "gzip": 7498,
+        "raw": 24105
       },
       "total": {
-        "gzip": 16959,
-        "raw": 51287
+        "gzip": 17081,
+        "raw": 51851
       }
     },
     {
@@ -793,12 +793,12 @@
       "level": "molecules",
       "tag": "jl-tooltip",
       "added": {
-        "gzip": 4093,
+        "gzip": 4083,
         "raw": 11907
       },
       "total": {
-        "gzip": 13551,
-        "raw": 39117
+        "gzip": 13666,
+        "raw": 39653
       }
     },
     {
@@ -806,12 +806,12 @@
       "level": "organisms",
       "tag": "jl-command-palette",
       "added": {
-        "gzip": 6960,
-        "raw": 20887
+        "gzip": 7351,
+        "raw": 20952
       },
       "total": {
-        "gzip": 16418,
-        "raw": 48097
+        "gzip": 16934,
+        "raw": 48698
       }
     },
     {
@@ -819,12 +819,12 @@
       "level": "organisms",
       "tag": "jl-confirm",
       "added": {
-        "gzip": 5765,
-        "raw": 18789
+        "gzip": 6144,
+        "raw": 19848
       },
       "total": {
-        "gzip": 15223,
-        "raw": 45999
+        "gzip": 15727,
+        "raw": 47594
       }
     },
     {
@@ -832,12 +832,12 @@
       "level": "organisms",
       "tag": "jl-dialog",
       "added": {
-        "gzip": 5230,
-        "raw": 16685
+        "gzip": 5666,
+        "raw": 17744
       },
       "total": {
-        "gzip": 14688,
-        "raw": 43895
+        "gzip": 15249,
+        "raw": 45490
       }
     },
     {
@@ -845,12 +845,12 @@
       "level": "organisms",
       "tag": "jl-drawer",
       "added": {
-        "gzip": 5605,
-        "raw": 18269
+        "gzip": 5984,
+        "raw": 19348
       },
       "total": {
-        "gzip": 15063,
-        "raw": 45479
+        "gzip": 15567,
+        "raw": 47094
       }
     },
     {
@@ -858,12 +858,12 @@
       "level": "organisms",
       "tag": "jl-flow",
       "added": {
-        "gzip": 11049,
-        "raw": 34394
+        "gzip": 11046,
+        "raw": 34398
       },
       "total": {
-        "gzip": 20507,
-        "raw": 61604
+        "gzip": 20629,
+        "raw": 62144
       }
     },
     {
@@ -871,12 +871,12 @@
       "level": "organisms",
       "tag": "jl-navbar",
       "added": {
-        "gzip": 3359,
+        "gzip": 3354,
         "raw": 10307
       },
       "total": {
-        "gzip": 12817,
-        "raw": 37517
+        "gzip": 12937,
+        "raw": 38053
       }
     },
     {
@@ -884,12 +884,12 @@
       "level": "organisms",
       "tag": "jl-page-header",
       "added": {
-        "gzip": 1719,
+        "gzip": 1717,
         "raw": 5071
       },
       "total": {
-        "gzip": 11177,
-        "raw": 32281
+        "gzip": 11300,
+        "raw": 32817
       }
     },
     {
@@ -897,12 +897,12 @@
       "level": "organisms",
       "tag": "jl-page-outlet",
       "added": {
-        "gzip": 8422,
-        "raw": 26427
+        "gzip": 8402,
+        "raw": 26455
       },
       "total": {
-        "gzip": 17880,
-        "raw": 53637
+        "gzip": 17985,
+        "raw": 54201
       }
     },
     {
@@ -910,12 +910,12 @@
       "level": "organisms",
       "tag": "jl-side-nav",
       "added": {
-        "gzip": 9827,
-        "raw": 32842
+        "gzip": 9854,
+        "raw": 33090
       },
       "total": {
-        "gzip": 19285,
-        "raw": 60052
+        "gzip": 19437,
+        "raw": 60836
       }
     },
     {
@@ -923,12 +923,12 @@
       "level": "organisms",
       "tag": "jl-tab-bar",
       "added": {
-        "gzip": 3236,
-        "raw": 9492
+        "gzip": 3235,
+        "raw": 9524
       },
       "total": {
-        "gzip": 12694,
-        "raw": 36702
+        "gzip": 12818,
+        "raw": 37270
       }
     },
     {
@@ -936,12 +936,12 @@
       "level": "organisms",
       "tag": "jl-table",
       "added": {
-        "gzip": 16466,
-        "raw": 56462
+        "gzip": 16761,
+        "raw": 57308
       },
       "total": {
-        "gzip": 25924,
-        "raw": 83672
+        "gzip": 26344,
+        "raw": 85054
       }
     },
     {
@@ -949,12 +949,12 @@
       "level": "organisms",
       "tag": "jl-toaster",
       "added": {
-        "gzip": 8850,
-        "raw": 28628
+        "gzip": 8836,
+        "raw": 28656
       },
       "total": {
-        "gzip": 18308,
-        "raw": 55838
+        "gzip": 18419,
+        "raw": 56402
       }
     },
     {
@@ -962,12 +962,12 @@
       "level": "organisms",
       "tag": "jl-tree",
       "added": {
-        "gzip": 8557,
-        "raw": 26731
+        "gzip": 8548,
+        "raw": 26735
       },
       "total": {
-        "gzip": 18015,
-        "raw": 53941
+        "gzip": 18131,
+        "raw": 54481
       }
     },
     {
@@ -975,12 +975,12 @@
       "level": "templates",
       "tag": "jl-app-shell",
       "added": {
-        "gzip": 4161,
+        "gzip": 4151,
         "raw": 13277
       },
       "total": {
-        "gzip": 13619,
-        "raw": 40487
+        "gzip": 13734,
+        "raw": 41023
       }
     },
     {
@@ -988,12 +988,12 @@
       "level": "templates",
       "tag": "jl-auth-layout",
       "added": {
-        "gzip": 4225,
+        "gzip": 4218,
         "raw": 11105
       },
       "total": {
-        "gzip": 13683,
-        "raw": 38315
+        "gzip": 13801,
+        "raw": 38851
       }
     },
     {
@@ -1001,12 +1001,12 @@
       "level": "templates",
       "tag": "jl-page",
       "added": {
-        "gzip": 5311,
-        "raw": 17419
+        "gzip": 5302,
+        "raw": 17447
       },
       "total": {
-        "gzip": 14769,
-        "raw": 44629
+        "gzip": 14885,
+        "raw": 45193
       }
     },
     {
@@ -1014,12 +1014,12 @@
       "level": "templates",
       "tag": "jl-split-view",
       "added": {
-        "gzip": 2853,
+        "gzip": 2850,
         "raw": 8508
       },
       "total": {
-        "gzip": 12311,
-        "raw": 35718
+        "gzip": 12433,
+        "raw": 36254
       }
     },
     {
@@ -1027,12 +1027,12 @@
       "level": "templates",
       "tag": "jl-stack",
       "added": {
-        "gzip": 1188,
+        "gzip": 1185,
         "raw": 3193
       },
       "total": {
-        "gzip": 10646,
-        "raw": 30403
+        "gzip": 10768,
+        "raw": 30939
       }
     }
   ]
