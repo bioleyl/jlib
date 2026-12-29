@@ -1,7 +1,7 @@
 {
   "all": {
-    "gzip": 127749,
-    "raw": 503846
+    "gzip": 127965,
+    "raw": 504374
   },
   "baseline": {
     "gzip": 9583,
@@ -481,12 +481,12 @@
       "level": "molecules",
       "tag": "jl-field",
       "added": {
-        "gzip": 3231,
-        "raw": 9485
+        "gzip": 3445,
+        "raw": 10316
       },
       "total": {
-        "gzip": 12814,
-        "raw": 37231
+        "gzip": 13028,
+        "raw": 38062
       }
     },
     {
