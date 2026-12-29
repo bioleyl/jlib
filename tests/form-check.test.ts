@@ -16,6 +16,8 @@ import {
   JlInput,
   JlInputList,
   JlNumberInput,
+  JlTabPanel,
+  JlTabs,
   JlTagInput,
 } from '../src/index';
 import { fillBrowserGaps, settle } from './support/jsdom';
@@ -72,6 +74,8 @@ beforeAll(() => {
     JlInput,
     JlInputList,
     JlNumberInput,
+    JlTabPanel,
+    JlTabs,
     JlTagInput
   );
 });
@@ -189,6 +193,18 @@ describe('checkForm and what has no field', () => {
     expect(alert.hidden).toBe(true);
   });
 
+  it('lists several there in the order the schema gives them, the first of each name', async () => {
+    const form = await mountForm(datesHtml);
+    const alert = document.querySelector('jl-alert') as JlAlert;
+    const Hidden = z.object({
+      code: z.string('No code.').min(9, 'Too short.'),
+      place: z.string('No place.'),
+    });
+    checkForm(form, { alert, schema: Hidden, signal: guard.controller.signal, submit: () => undefined });
+    await submit(form);
+    expect(alert.description.get()).toBe('No code. No place.');
+  });
+
   it('fails when there is no alert either', async () => {
     const form = await mountForm(datesHtml);
     const check = checkForm(form, { schema: Dates, signal: guard.controller.signal, submit: () => undefined });
@@ -241,6 +257,53 @@ describe('checkForm and closed sections', () => {
     expect([isOpen('.right'), isOpen('.wrong')]).toEqual([false, true]);
     expect([...form.querySelectorAll('details')].map((section) => section.open)).toEqual([true, true]);
     expect(document.activeElement).toBe(controlOf('one'));
+  });
+
+  it('shows the tab of a wrong field, around the component that holds the form too', async () => {
+    document.body.innerHTML = `
+      <jl-tabs value="links">
+        <jl-tab-panel name="fields" label="Fields"><div class="view"></div></jl-tab-panel>
+        <jl-tab-panel name="links" label="Links"></jl-tab-panel>
+      </jl-tabs>`;
+    const view = document.querySelector('.view')?.attachShadow({ mode: 'open' }) as ShadowRoot;
+    view.innerHTML = `<form>${field('one')}</form>`;
+    await settle();
+    const form = view.querySelector('form') as HTMLFormElement;
+    checkForm(form, {
+      schema: Both.pick({ one: true }),
+      signal: guard.controller.signal,
+      submit: () => undefined,
+    });
+    await submit(form);
+    expect(document.querySelector<JlTabs>('jl-tabs')?.value.get()).toBe('fields');
+    expect(view.activeElement).toBe(view.querySelector('[name="one"]'));
+  });
+});
+
+describe('checkForm submitted from outside the form', () => {
+  it('resolves once the submission is over: refused, or saved', async () => {
+    const form = await mountForm(FIELDS);
+    const steps: string[] = [];
+    const saving = Promise.withResolvers<void>();
+    const check = checkForm(form, {
+      schema: Order,
+      signal: guard.controller.signal,
+      submit: async () => {
+        await saving.promise;
+        steps.push('saved');
+      },
+    });
+    await check.submit();
+    expect([errors()[0], steps]).toEqual(['Enter the customer.', []]);
+
+    await answer('customer', 'Ada');
+    controlOf<JlNumberInput>('total').value.set(3);
+    const both = Promise.all([check.submit(), check.submit()]).then(() => steps.push('over'));
+    await settle();
+    expect(steps).toEqual([]);
+    saving.resolve();
+    await both;
+    expect(steps).toEqual(['saved', 'over']);
   });
 });
 

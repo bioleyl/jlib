@@ -64,4 +64,9 @@ export type FormCheck<Name extends string = string> = {
    * first. Each goes when its field changes.
    */
   showErrors(errors: Partial<Record<Name, string>>): void;
+  /**
+   * Submits the form as its button does, for a **Save** outside of it, and resolves once that is over: refused, or
+   * `submit` done. While a submission runs, it waits for that one.
+   */
+  submit(): Promise<void>;
 };

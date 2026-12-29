@@ -109,6 +109,8 @@ export class JlDatePicker extends JlFormControl {
   private readonly _popupId = uniqueId('jl-date-picker-popup');
 
   private readonly _state = {
+    /** Whether the text typed is no date: the field is wrong until it is corrected. */
+    isUnread: false,
     opening: new AbortController(),
     /** Whether a press on the button should open: read before the press closes the calendar by light dismiss. */
     openOnPress: null as boolean | null,
@@ -219,6 +221,7 @@ export class JlDatePicker extends JlFormControl {
 
   protected resetValue(): void {
     this.value.set(this.getAttribute('value') ?? '');
+    this.renderValue();
   }
 
   private isOpen(): boolean {
@@ -326,12 +329,13 @@ export class JlDatePicker extends JlFormControl {
 
   /**
    * The typed text: a date in the locale's order (any separators, or none) or year first sets the value, an empty
-   * field clears it, anything else goes back to the date there was.
+   * field clears it. Anything else stays as it was typed, and makes the field wrong: the value is still the date
+   * there was.
    */
   private commitText(): void {
     const native = this._refs.native;
     const text = native.value.trim();
-    if (text === this.display(this.value.get())) {
+    if (text === this.display(this.value.get()) && !this._state.isUnread) {
       return;
     }
     if (text === '') {
@@ -340,16 +344,20 @@ export class JlDatePicker extends JlFormControl {
     }
     const date = parseTypedDate(text, dateOrder(pageLocale(this.locale.get())));
     if (date === null) {
-      this.renderValue();
+      this._state.isUnread = true;
+      this.renderValidity();
+      this.renderClear();
       return;
     }
     this.commit(toIsoDate(date));
   }
 
-  /** Sets the value as people chose it, and says so when it changed. */
+  /** Sets the value as people chose it, and says so when it changed or came after a text that is no date. */
   private commit(iso: string): void {
-    const changed = iso !== this.value.get();
+    const changed = iso !== this.value.get() || this._state.isUnread;
     this.value.set(iso);
+    // The same date again leaves the text to write: it may be one that could not be read.
+    this.renderValue();
     if (changed) {
       this.events.emit('change', iso);
     }
@@ -380,6 +388,7 @@ export class JlDatePicker extends JlFormControl {
     this._refs.native.value = this.display(value);
     this.shownCalendar()?.value.set(value);
     this.internals.setFormValue(value);
+    this._state.isUnread = false;
     this.renderValidity();
     this.renderClear();
   }
@@ -393,6 +402,10 @@ export class JlDatePicker extends JlFormControl {
   private renderValidity(): void {
     const date = parseIsoDate(this.value.get());
     const anchor = this._refs.native;
+    if (this._state.isUnread) {
+      this.internals.setValidity({ badInput: true }, jlText('dateUnread'), anchor);
+      return;
+    }
     if (date === null) {
       this.renderMissing(anchor);
       return;

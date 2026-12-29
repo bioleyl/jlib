@@ -152,7 +152,8 @@ checkForm(this._refs.form, {
   browser's words or jlib's. With one, they still count, after the schema's messages.
 - Every control goes in a `JlField`, a checkbox too (a field without a label). A message with no field of its name goes
   in `alert`; without an `alert`, `checkForm` throws rather than refuse in silence.
-- A wrong field in a closed `JlAccordionItem` or `<details>` has its section opened.
+- A wrong field in a closed `JlAccordionItem`, `<details>` or tab has its section opened, one around the form too.
+- A **Save** outside the form: `const check = checkForm(…)`, then `await check.submit()`, which resolves once refused or done.
 - A control of the app's own is checked too once it extends `JlFormControl`, with its answer in a `value`, `values`, `checked` or
   `files`, a `name`, and an `invalid` input that its field sets. One inside another component's shadow root is not seen: keep
   the form and its named controls in one view.

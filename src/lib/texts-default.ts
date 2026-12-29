@@ -43,6 +43,7 @@ export const DEFAULT_TEXTS = defineTranslations({
   copied: 'Copied',
   copy: 'Copy',
   copyFailed: 'Could not copy',
+  dateUnread: 'This is not a date. Type it like the example, or choose it in the calendar.',
   decrease: 'Decrease',
   details: 'Details',
   detailsOf: 'Details of {name}',

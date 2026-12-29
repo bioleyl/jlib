@@ -39,6 +39,7 @@ export default defineTranslations(DEFAULT_TEXTS, {
   copied: 'Copié',
   copy: 'Copier',
   copyFailed: 'Copie impossible',
+  dateUnread: "Ce n'est pas une date. Saisissez-la comme dans l'exemple, ou choisissez-la dans le calendrier.",
   decrease: 'Diminuer',
   details: 'Détails',
   detailsOf: 'Détails de {name}',

@@ -46,7 +46,7 @@ const isFormComponent = (element: Element): boolean =>
 const isDrawn = (element: Element): boolean => element.shadowRoot?.childNodes.length !== 0;
 
 /** jsdom has no `checkVisibility`: everything shows there, as an app's test that opens a dialog expects. */
-const isShown = (element: Element): boolean =>
+export const isShown = (element: Element): boolean =>
   typeof element.checkVisibility !== 'function' || element.checkVisibility();
 
 const canFocus = (element: Element): element is HTMLElement =>

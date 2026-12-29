@@ -10,9 +10,18 @@ and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 - **`jl-input-list` is a control of its form**: `name`, `required`, an entry in `FormData` for each value, a reset, a
   disabled fieldset, and `focus()` on its first row. Enter in a row of one line submits the form, as in the other fields.
   `checkForm()` checks it as it does the others, and gives its values as a list.
-- **`checkForm()` opens the closed section of a wrong field**, a `jl-accordion-item` or a `<details>`: its error showed
-  nowhere, and the field did not take the focus.
+- **`checkForm()` opens the closed section of a wrong field**, a `jl-accordion-item`, a `<details>` or a tab, around the
+  form too: its error showed nowhere, and the field did not take the focus.
+- **`submit()` on what `checkForm()` returns**: submits the form as its button does, for a Save outside of it, and
+  resolves once that is over: refused, or `submit` done.
 - **`checkForm()` reads the `values` of a control that has no `value`**, an app's own included.
+
+### Changed
+
+- **`jl-date-picker` refuses a text that is no date**, as a native date field does: it stays as typed and the field is
+  wrong until it is corrected or a day is chosen. It went back to the date there was without a word. The value is still
+  that date meanwhile, and `change` fires once the text is a date again.
+- **`checkForm()` lists what it says in its `alert` in the order it was found**, no longer the last first.
 
 ## 0.23.0 (2026-12-29)
 

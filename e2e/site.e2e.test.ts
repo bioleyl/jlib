@@ -703,6 +703,14 @@ describe('the date picker', () => {
     await page.keyboard.press('Enter');
     expect(await picker.evaluate((element) => (element as JlDatePicker).value.get())).toBe('2030-01-01');
     expect(await field.inputValue()).toBe('01/01/2030');
+    await field.fill('45/99');
+    await page.keyboard.press('Enter');
+    const wrong = (): Promise<boolean> =>
+      picker.evaluate((element) => (element as JlDatePicker).validationMessage !== '');
+    expect([await field.inputValue(), await wrong()]).toEqual(['45/99', true]);
+    await field.fill('01/01/2030');
+    await page.keyboard.press('Enter');
+    expect(await wrong()).toBe(false);
     expect(state.errors).toEqual([]);
   });
 });

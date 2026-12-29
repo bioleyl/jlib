@@ -1,4 +1,5 @@
-import type { JlAccordionItem } from '../molecules/jl-accordion-item';
+import { focusOnceShown, openSections } from './form-sections';
+
 import type { JlField } from '../molecules/jl-field';
 import type {
   FormCheck,
@@ -23,12 +24,6 @@ type AnyOptions = FormCheckOptions | SchemaCheckOptions<StandardSchema>;
 
 // Named, and able to say what is wrong with their value, but not answers.
 const NOT_ANSWERS = 'button, fieldset, output, object';
-
-// What hides the fields it holds while closed.
-const SECTIONS = 'details, jl-accordion-item';
-
-// How long the focus waits for a section that opens to show its fields: it takes two or three.
-const SHOWN_FRAMES = 10;
 
 const isControl = (element: Element): element is Control =>
   'validationMessage' in element && !element.matches(NOT_ANSWERS);
@@ -108,9 +103,9 @@ function issueName({ path }: SchemaIssue): string {
   return String(typeof first === 'object' ? first.key : (first ?? ''));
 }
 
-/** The errors by their name, the first of each: what a field has room for. */
+/** The errors by their name, in the order they were found, the first of each: what a field has room for. */
 const errorsOf = (problems: readonly Problem[]): Errors =>
-  new Map(problems.toReversed().map(({ name, message }) => [name, message]));
+  new Map([...Map.groupBy(problems, ({ name }) => name)].map(([name, [first]]) => [name, first?.message ?? '']));
 
 /** What the controls' own constraints say, in the words of the browser or of jlib. */
 const ownProblems = (form: HTMLFormElement): Problem[] =>
@@ -125,32 +120,6 @@ function writeErrors(controls: readonly Control[], errors: Errors): void {
   }
 }
 
-const sectionOf = (element: Element): HTMLDetailsElement | JlAccordionItem | null | undefined =>
-  element.parentElement?.closest<HTMLDetailsElement | JlAccordionItem>(SECTIONS);
-
-/** Opens the closed sections a control is in: an error in one shows nowhere, and the control takes no focus. */
-function openSections(control: Element): void {
-  const section = sectionOf(control);
-  if (!section) {
-    return;
-  }
-  if (section instanceof HTMLDetailsElement) {
-    section.open = true;
-  } else {
-    section.open.set(true);
-  }
-  openSections(section);
-}
-
-/** Focuses a control, once it shows: what a section holds cannot take the focus until its opening has begun. */
-function focusOnceShown(control: HTMLElement, frames = SHOWN_FRAMES): void {
-  if (!sectionOf(control) || frames === 0 || control.checkVisibility()) {
-    control.focus();
-    return;
-  }
-  requestAnimationFrame(() => focusOnceShown(control, frames - 1));
-}
-
 const showsError = (control: Control): boolean => (fieldOf(control)?.error.get() ?? '') !== '';
 
 class FormChecker implements FormCheck {
@@ -158,7 +127,7 @@ class FormChecker implements FormCheck {
   private _refused = new Set<string>();
   // The last check asked for: a slow schema (one that asks the server) may answer after the next one.
   private _asked = 0;
-  private _submitting = false;
+  private _submission: Promise<void> | null = null;
 
   constructor(
     private readonly _form: HTMLFormElement,
@@ -184,15 +153,20 @@ class FormChecker implements FormCheck {
     this.show(shown);
   }
 
+  async submit(): Promise<void> {
+    this._form.requestSubmit();
+    await this._submission;
+  }
+
   private async onSubmit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (this._submitting) {
+    if (this._submission !== null) {
       return;
     }
-    this._submitting = true;
-    await this.send().finally(() => {
-      this._submitting = false;
+    this._submission = this.send().finally(() => {
+      this._submission = null;
     });
+    await this._submission;
   }
 
   private async send(): Promise<void> {
@@ -215,7 +189,7 @@ class FormChecker implements FormCheck {
     if (changed instanceof Element) {
       this._refused.delete(nameOf(changed));
     }
-    if (this._submitting || !controlsOf(this._form).some(showsError)) {
+    if (this._submission !== null || !controlsOf(this._form).some(showsError)) {
       return;
     }
     this._asked += 1;
