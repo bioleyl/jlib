@@ -28,9 +28,13 @@ a switch, which show their own).
 
 Set error to say what is wrong: it shows in the danger colour, is announced politely, and draws the control as
 invalid until the error is cleared. Screen readers say the error, or else the hint, each time the control takes the
-focus; for a control of your own, extend JlFormControl or give it a describe(text) method. checkForm(form, …) sets the
+focus, with the warning before the hint; for a control of your own, extend JlFormControl or give it a describe(text) method. checkForm(form, …) sets the
 errors of a whole form, from a schema (Zod, Valibot, ArkType, any Standard Schema)
 or from the controls' own checks: see Forms, Showing errors.
+
+Set warning to remark on a value that is accepted: it shows under the hint, which stays, and is announced politely, but
+the control stays valid and the form can be sent. One message shows at a time: an error takes the warning's place until
+it is cleared.
 
 required only adds the asterisk; put required on the control too, so the form checks it.
 orientation="horizontal" puts the label beside the control, and goes back to a column in narrow places.`,
@@ -76,6 +80,36 @@ orientation="horizontal" puts the label beside the control, and goes back to a c
         check(input.value.get());
       },
       title: 'Error',
+    },
+    {
+      description: 'The name is accepted, with a remark while another project has it. The hint stays.',
+      html: `
+        <div class="narrow">
+          <jl-field class="demo-name" label="Project name" hint="Shown in the list of projects.">
+            <jl-input value="Website"></jl-input>
+          </jl-field>
+        </div>`,
+      script: `
+        const field = root.querySelector('.demo-name');
+        const input = field.querySelector('jl-input');
+        const remark = (name) => {
+          field.warning.set(name.trim() === 'Website' ? 'Another project has this name.' : '');
+        };
+        input.events.register('input', remark);
+        remark(input.value.get());`,
+      setup: (root) => {
+        const field = root.querySelector<JlField>('.demo-name');
+        const input = field?.querySelector<JlInput>('jl-input');
+        if (field === null || field === undefined || input === null || input === undefined) {
+          return;
+        }
+        const remark = (name: string): void => {
+          field.warning.set(name.trim() === 'Website' ? 'Another project has this name.' : '');
+        };
+        input.events.register('input', remark);
+        remark(input.value.get());
+      },
+      title: 'Warning',
     },
     {
       html: `
@@ -156,7 +190,7 @@ to go back to the values written in the HTML. The required fields stop the submi
     },
   ],
   job: 'forms',
-  keywords: 'label, hint, error, validation, checkForm, form group, helper text',
+  keywords: 'label, hint, error, warning, validation, checkForm, form group, helper text',
   level: 'molecule',
   name: 'Field',
   playground: {
@@ -189,6 +223,15 @@ to go back to the values written in the HTML. The required fields stop the submi
       type: 'string',
     },
     {
+      attribute: 'warning',
+      control: { kind: 'text' },
+      default: "''",
+      description:
+        'A remark on a value that is accepted, under the hint; the control stays valid. An error hides it.',
+      name: 'warning',
+      type: 'string',
+    },
+    {
       attribute: 'required',
       control: { kind: 'boolean' },
       default: 'false',
@@ -210,6 +253,6 @@ to go back to the values written in the HTML. The required fields stop the submi
     { description: 'The grid holding the label, the control and the messages.', name: 'base' },
     { description: 'The width of the label column when horizontal (160px).', name: '--label-width' },
   ],
-  summary: 'A control with its label, a hint and an error message.',
+  summary: 'A control with its label, a hint, and an error or a warning.',
   tag: 'jl-field',
 };

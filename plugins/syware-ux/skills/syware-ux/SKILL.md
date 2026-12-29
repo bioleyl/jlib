@@ -122,7 +122,8 @@ Each rule has a short name; use the name when you cite it in a review.
     thing), autosave (work done over time), or at once (one setting). Never two of them in one form.
 15. **Errors where they are.** Checked on submit first, then as people fix them; under their field, saying how to put
     it right; what the server refuses under its field or in an alert at the top of the form (above a dialog's
-    buttons); never in a toast. The focus goes to the first wrong field.
+    buttons); never in a toast. The focus goes to the first wrong field. An answer that is taken but worth a remark gets
+    its field's `warning`, never an error.
 16. **Leaving asks.** A page with changes not saved asks before it is left (`guardLeave`); a dialog with changes asks
     before it closes; what people typed survives a failed save.
 17. **Placeholders ask, hints show.** A placeholder says what to do ("Choose a category", "Search orders"); an example of

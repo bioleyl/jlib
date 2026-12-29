@@ -45,6 +45,9 @@ export const doc: FormDoc = {
       ),
       note(
         'It works with every control of a form but `jl-search`. A checkbox or a switch shows its own label: put it in a `jl-field` without a label, for its error.'
+      ),
+      text(
+        "A value you accept but want to remark on, such as a name already used, takes the field's `warning` instead: the control stays valid, the form can be sent, and the hint stays. An error shows in its place."
       )
     ),
     formSection(

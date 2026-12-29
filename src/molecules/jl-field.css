@@ -35,16 +35,20 @@
   line-height: 18px;
 }
 
-.error {
+.message {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  color: var(--jl-danger);
+  color: var(--jl-warn);
   font-size: var(--jl-font-sm);
   line-height: 18px;
 }
 
-.error jl-icon {
+:host([has-error]) .message {
+  color: var(--jl-danger);
+}
+
+.message jl-icon {
   flex: none;
   margin-top: 2px;
 }
@@ -56,12 +60,12 @@
   display: none;
 }
 
-/* Without an error, the region takes no room, and the error made at the first one hides. */
-:host(:not([has-error])) .error-region {
+/* Without a message, the region takes no room, and the paragraph made at the first one hides. */
+:host(:not([has-error], [has-warning])) .message-region {
   display: contents;
 }
 
-:host(:not([has-error])) .error {
+:host(:not([has-error], [has-warning])) .message {
   display: none;
 }
 

@@ -141,9 +141,11 @@ documentation site that shows and tests every component.
   keep that state separate, and never reflect `disabled` from the form callback. The e2e test "a disabled control"
   asks it of every control: add a new one to its list. Style with `:host(:disabled)`, true in a disabled fieldset too.
 - **A form control has an `invalid` input and can be described**: `jl-field` gives it `label`, `invalid` and, through
-  `describe(text)`, its hint or error, which `describeElement` (`lib/dom.ts`) copies into the control's shadow root (an
-  id does not reach out of it). It goes on `.native`, or on what `describedElement()` returns. The e2e test "an invalid
-  control" asks it of every control: add a new one to its list. `jl-search` has no `invalid`.
+  `describe(text)`, its error, or else its `warning` and its hint, which `describeElement` (`lib/dom.ts`) copies into
+  the control's shadow root (an id does not reach out of it). It goes on `.native`, or on what `describedElement()`
+  returns. A `warning` never touches `invalid`; its text and the error's share one paragraph of the live region,
+  written only when it changes. The e2e test "an invalid control" asks it of every control: add a new one to its list.
+  `jl-search` has no `invalid`.
 - **A press on a row or an item the page should hear of** (`jl-table`, `jl-tree`) is a `press` event told with
   `lib/press.ts`: `PRESS_EVENTS` are the browser's events it comes as, `pressButtonOf` names the button (`main`,
   `auxiliary`, `secondary`: the `contextmenu` event, which the keyboard's menu key and a long press fire too), and

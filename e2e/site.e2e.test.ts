@@ -350,7 +350,7 @@ describe('the forms section', () => {
     const page = await open('/forms/errors');
     const form = page.locator('form', { has: page.locator('[name="guests"]') });
     const errors = async (): Promise<string[]> =>
-      (await form.locator('.error-text').allTextContents()).filter((text) => text !== '');
+      (await form.locator('.message-text').allTextContents()).filter((text) => text !== '');
     await form.getByRole('button', { name: 'Book' }).click();
     await page.waitForTimeout(SETTLE_MS);
     expect(await errors()).toEqual([
@@ -400,7 +400,7 @@ describe('the forms section', () => {
       await form.getByRole('button', { name: 'Create project' }).click();
     };
     await create('Alpine');
-    await form.locator('.error-text', { hasText: 'A project already has this name.' }).waitFor();
+    await form.locator('.message-text', { hasText: 'A project already has this name.' }).waitFor();
     await create('Fail');
     await form.getByText('the server does not answer').waitFor();
     await create('Lakeside');
@@ -414,7 +414,7 @@ describe('the forms section', () => {
     const form = page.locator('app-new-category');
     await form.getByRole('button', { name: 'New category' }).click();
     await form.getByRole('button', { exact: true, name: 'Create' }).click();
-    await form.locator('.error-text', { hasText: 'Enter a name.' }).waitFor();
+    await form.locator('.message-text', { hasText: 'Enter a name.' }).waitFor();
     await form.locator('[name="name"] input').fill('Bearings');
     await form.getByRole('button', { exact: true, name: 'Create' }).click();
     await page.getByText('Bearings created').first().waitFor();
@@ -1429,20 +1429,25 @@ describe('the field', () => {
       const named = { label: nativeInput?.getAttribute('aria-label'), namings: counted.namings };
       field.error.set('Required');
       await wait(0);
-      const error = root?.querySelector('.error');
+      const error = root?.querySelector('.message');
       const said = () => input.shadowRoot?.getElementById('field-note')?.textContent;
       const withError = {
-        error: shown('.error'),
+        error: shown('.message'),
         hint: shown('.hint'),
         invalid: input.invalid.get(),
         said: said(),
       };
       field.error.set('Too short');
       await wait(0);
-      const changed = { sameError: root?.querySelector('.error') === error, text: error?.textContent };
+      const changed = { sameError: root?.querySelector('.message') === error, text: error?.textContent };
       field.error.set('');
       await wait(0);
-      const cleared = { error: shown('.error'), hint: shown('.hint'), invalid: input.invalid.get(), said: said() };
+      const cleared = {
+        error: shown('.message'),
+        hint: shown('.hint'),
+        invalid: input.invalid.get(),
+        said: said(),
+      };
       field.label.set('');
       await wait(0);
       const unlabelled = shown('.label-row');
@@ -1457,6 +1462,41 @@ describe('the field', () => {
       unlabelled: false,
       withError: { error: true, hint: false, invalid: true, said: 'Required' },
     });
+  });
+
+  it('shows a warning under the hint, which stays, and an error in the place of both', async () => {
+    const page = await open('/components/field');
+    const result = await page.evaluate(async () => {
+      const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+      const field = document.createElement('jl-field') as JlField;
+      field.append(document.createElement('jl-input'));
+      field.hint.set('Shown in the list');
+      field.warning.set('Already used');
+      document.body.append(field);
+      await wait(50);
+      const look = () => {
+        const message = field.shadowRoot?.querySelector<HTMLElement>('.message');
+        return {
+          colour: message ? getComputedStyle(message).color : '',
+          hint: field.shadowRoot?.querySelector('.hint')?.checkVisibility(),
+          text: message?.checkVisibility() ? message.textContent : '',
+        };
+      };
+      const warned = look();
+      field.error.set('Required');
+      const refused = look();
+      field.error.set('');
+      const warnedAgain = look();
+      field.warning.set('');
+      const cleared = look();
+      field.remove();
+      return { cleared, refused, warned, warnedAgain };
+    });
+    expect(result.warned).toMatchObject({ hint: true, text: 'Already used' });
+    expect(result.refused).toMatchObject({ hint: false, text: 'Required' });
+    expect(result.refused.colour).not.toBe(result.warned.colour);
+    expect(result.warnedAgain).toEqual(result.warned);
+    expect(result.cleared).toMatchObject({ hint: true, text: '' });
   });
 });
 

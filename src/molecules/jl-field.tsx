@@ -1,5 +1,5 @@
 import { css } from '@jadis/core';
-import { CircleAlert } from 'lucide';
+import { CircleAlert, TriangleAlert } from 'lucide';
 
 import { JlIcon } from '../atoms/jl-icon';
 import { JlElement } from '../base/jl-element';
@@ -11,11 +11,13 @@ import styles from './jl-field.css?inline';
 import type { FieldOrientation } from '../types/jl-field.types';
 
 // The icons it draws itself: a page registers only the names it writes.
-registerIcons({ 'circle-alert': CircleAlert });
+registerIcons({ 'circle-alert': CircleAlert, 'triangle-alert': TriangleAlert });
 
 export const FIELD_ORIENTATIONS: readonly FieldOrientation[] = ['vertical', 'horizontal'];
 
-const ERROR_ICON_SIZE = 14;
+const ERROR_ICON = 'circle-alert';
+const WARNING_ICON = 'triangle-alert';
+const MESSAGE_ICON_SIZE = 14;
 // Their label is the text drawn beside them, not a name for screen readers: the field leaves it alone.
 const VISIBLE_LABEL_TAGS: readonly string[] = ['jl-checkbox', 'jl-switch'];
 
@@ -35,9 +37,17 @@ function inputOf<Value>(element: Element, name: string): Settable<Value> | null 
   return settable ? (candidate as Settable<Value>) : null;
 }
 
+/** Writes a text of the live region only when it changed: screen readers would say the same one again. */
+function changeText(element: Element, text: string): void {
+  if (element.textContent !== text) {
+    element.textContent = text;
+  }
+}
+
 /**
  * A control with its label, a hint under it, and an error that replaces the hint. Pressing the label focuses the
- * control; an `error` draws the control as invalid. The control goes in the default slot.
+ * control; an `error` draws the control as invalid, a `warning` remarks on a value that stands. The control goes in
+ * the default slot.
  */
 export class JlField extends JlElement {
   static readonly selector = 'jl-field';
@@ -65,13 +75,27 @@ export class JlField extends JlElement {
   readonly error = this.useChange(
     '',
     (value) => {
-      this.renderError(value);
+      this.reflect('has-error', value !== '');
+      this.renderMessage();
       this.withControl((control) => {
         this.syncInvalid(control);
         this.syncDescription(control);
       });
     },
     { attribute: 'error' }
+  );
+  /**
+   * A remark on a value that is accepted, under the hint: the control stays valid. An error shows in its place, and
+   * the warning comes back once the error is cleared.
+   */
+  readonly warning = this.useChange(
+    '',
+    (value) => {
+      this.reflect('has-warning', value !== '');
+      this.renderMessage();
+      this.withControl((control) => this.syncDescription(control));
+    },
+    { attribute: 'warning' }
   );
   /** Adds an asterisk to the label. Set `required` on the control too, for the form to check it. */
   readonly required = this.useChange(
@@ -95,10 +119,10 @@ export class JlField extends JlElement {
 
   private readonly _refs = this.useRefs((ref) => ({
     asterisk: ref('.asterisk'),
-    errorRegion: ref('.error-region'),
     hint: ref('.hint'),
     label: ref('.label'),
     labelRow: ref('.label-row'),
+    messageRegion: ref('.message-region'),
     slot: ref('slot'),
   }));
 
@@ -114,7 +138,7 @@ export class JlField extends JlElement {
         <div class="body">
           <slot />
           <p class="hint" />
-          <div class="error-region" aria-live="polite" />
+          <div class="message-region" aria-live="polite" />
         </div>
       </div>
     );
@@ -142,24 +166,28 @@ export class JlField extends JlElement {
   }
 
   /**
-   * Shows the error, which the CSS hides with the field's `has-error`: its paragraph is made at the first error, then
-   * only its text changes. A field that never has one makes no icon.
+   * Shows the error, or else the warning, which the CSS colours and hides with the field's `has-error` and
+   * `has-warning`: the paragraph is made at the first message, then only its icon and text change. A field that never
+   * has one makes no icon.
    */
-  private renderError(error: string): void {
-    this.reflect('has-error', error !== '');
-    const region = this._refs.errorRegion;
-    const text = region.querySelector('.error-text');
+  private renderMessage(): void {
+    const error = this.error.get();
+    const message = error || this.warning.get();
+    const icon = error === '' ? WARNING_ICON : ERROR_ICON;
+    const region = this._refs.messageRegion;
+    const text = region.querySelector('.message-text');
     if (text !== null) {
-      text.textContent = error;
+      region.querySelector<JlIcon>(JlIcon.selector)?.name.set(icon);
+      changeText(text, message);
       return;
     }
-    if (error === '') {
+    if (message === '') {
       return;
     }
     region.append(
-      <p class="error">
-        <JlIcon name="circle-alert" size={ERROR_ICON_SIZE} />
-        <span class="error-text">{error}</span>
+      <p class="message">
+        <JlIcon name={icon} size={MESSAGE_ICON_SIZE} />
+        <span class="message-text">{message}</span>
       </p>
     );
   }
@@ -206,8 +234,13 @@ export class JlField extends JlElement {
   /** Tells the control the text under it, for screen readers to say with its name: the live region says it only once. */
   private syncDescription(control: HTMLElement): void {
     if (isDescribable(control)) {
-      control.describe(this.error.get() || this.hint.get());
+      control.describe(this.error.get() || this.remarks());
     }
+  }
+
+  /** What is said of a value without an error: the warning first, then the hint, which still helps. */
+  private remarks(): string {
+    return [this.warning.get(), this.hint.get()].filter((text) => text !== '').join(' ');
   }
 
   /** Marks the control invalid, remembering it unless the page had marked it already. */

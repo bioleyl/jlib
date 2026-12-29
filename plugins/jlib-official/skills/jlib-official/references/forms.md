@@ -96,6 +96,8 @@ among options are a multi-combobox's.
 - `JlField` gives the control its label (pressing it focuses the control, and it names the control for screen
   readers), a `hint` under it, and an `error` that replaces the hint and draws the control invalid, whichever jl-*
   control it is (but a `JlSearch`). Screen readers say the hint or the error with the control: write no `aria-describedby`.
+- A value the app accepts but remarks on ("Another project has this name.") takes the field's `warning`: the control
+  stays valid, the form can be sent, and the hint stays. An `error` shows in its place until it is cleared.
 - A `placeholder` says what to do ("Choose a category"); an example of an answer goes in the `hint`, or it looks like one
   already given. A disabled control shows none.
 - `required` on the field draws the asterisk; `required` on the control makes the form check it.

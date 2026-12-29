@@ -123,7 +123,7 @@ export class JlInputList extends JlElement {
     return filledOrigins(this._state.rows);
   }
 
-  /** Says more about each row to screen readers: `jl-field` calls it with its hint or its error. */
+  /** Says more about each row to screen readers: `jl-field` calls it with the text it shows. */
   describe(text: string): void {
     this._state.description = text;
     this.whenRendered(() => this.drawRows());

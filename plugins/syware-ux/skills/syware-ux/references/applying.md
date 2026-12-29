@@ -172,6 +172,7 @@ const STATUS_OPTIONS: ChipGroupOption<StatusFilter>[] = [
 | What failed | Component |
 |---|---|
 | An answer | `JlField`'s `error` |
+| Nothing: an answer taken, but worth a remark | `JlField`'s `warning`; the form can still be sent |
 | Saving a form or a dialog | `JlAlert tone="danger"` at the top of the form, or above the dialog's buttons |
 | An action from a row, a switch, a menu | `toast({ heading: 'The order was not cancelled', text: why, tone: 'danger' })` |
 | Loading | `JlLoadState`'s error, with its `errorHeading` ("The orders could not be loaded") and **Try again** |

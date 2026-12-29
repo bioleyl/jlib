@@ -47,7 +47,7 @@ examples. In an app, the declarations of the installed version are the last word
 - **Date picker** ([`JlDatePicker`, `jl-date-picker`](components/jl-date-picker.md)): A date field that shows the date for people and opens a calendar to pick it.
 - **Empty state** ([`JlEmpty`, `jl-empty`](components/jl-empty.md)): What a list, a table or a page shows when it has nothing yet, and the way to fill it.
 - **Facts** ([`JlFacts`, `jl-facts`](components/jl-facts.md)): The facts about one thing, label and value, the ones without a value left out.
-- **Field** ([`JlField`, `jl-field`](components/jl-field.md)): A control with its label, a hint and an error message.
+- **Field** ([`JlField`, `jl-field`](components/jl-field.md)): A control with its label, a hint, and an error or a warning.
 - **File drop** ([`JlFileDrop`, `jl-file-drop`](components/jl-file-drop.md)): A zone to drop files on or browse for them, with the chosen files listed under it.
 - **Input list** ([`JlInputList`, `jl-input-list`](components/jl-input-list.md)): A field with several values, each in its own row, added and removed.
 - **List item** ([`JlListItem`, `jl-list-item`](components/jl-list-item.md)): A row of a list: icon or avatar, heading, description, a note and trailing controls.

@@ -95,6 +95,7 @@ export const pattern: PatternDoc = {
         '**Then as they fix it.** A field that shows an error checks again on each change, and the error goes as soon as the answer is right.',
         '**Formats when leaving a field**: an email address, a date, a number out of its range.',
         '**Which, and how**: the error under its field says how to put it right, "Enter the job number, like CH-2026-0160", never "Some fields are missing or wrong."',
+        '**A remark is not an error.** An answer the app takes but people may not have meant, a date in the past, a name already used, gets the `warning` of its field: it says what will happen, and the form can still be sent.',
         'A submit with errors moves the focus to the first wrong field. A long form also lists the errors in a `jl-alert` at its top.',
         "What the server refuses goes under its field when it is about one; anything else in a `jl-alert` at the top of the form, or above a dialog's buttons. Not in a toast: the toast goes, the form stays."
       ),

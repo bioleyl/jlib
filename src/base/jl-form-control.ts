@@ -56,8 +56,8 @@ export abstract class JlFormControl extends JlElement {
   }
 
   /**
-   * Says more about the field to screen readers, each time it takes the focus: its hint, or what is wrong with it.
-   * `jl-field` calls it with the text it shows; an empty text says nothing more.
+   * Says more about the field to screen readers, each time it takes the focus: its hint, a remark on its value, or
+   * what is wrong with it. `jl-field` calls it with the text it shows; an empty text says nothing more.
    */
   describe(text: string): void {
     this.whenRendered(() => {

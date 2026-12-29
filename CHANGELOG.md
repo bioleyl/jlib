@@ -3,6 +3,19 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
+## Unreleased
+
+### Added
+
+- **`warning` on `jl-field`**: a remark on a value that is accepted, in the warning colour, under the hint, which stays.
+  The control is not marked invalid, and screen readers say it as they say an error. An `error` shows in its place, and
+  the warning comes back once the error is cleared.
+
+### Changed
+
+- **`jl-field` announces an error once**: the same `error` set again, as a check at each keystroke does, is no longer
+  written again for screen readers to repeat.
+
 ## 0.22.0 (2026-12-28)
 
 ### Added

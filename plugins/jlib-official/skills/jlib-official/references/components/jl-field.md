@@ -2,7 +2,7 @@
 
 # Field: `jl-field`
 
-A control with its label, a hint and an error message.
+A control with its label, a hint, and an error or a warning.
 
 - Class `JlField`, a molecule: `import { JlField } from '@syware/jlib';`
 - On the site: https://bioleyl.github.io/jlib/components/field
@@ -14,9 +14,13 @@ a switch, which show their own).
 
 Set error to say what is wrong: it shows in the danger colour, is announced politely, and draws the control as
 invalid until the error is cleared. Screen readers say the error, or else the hint, each time the control takes the
-focus; for a control of your own, extend JlFormControl or give it a describe(text) method. checkForm(form, …) sets the
+focus, with the warning before the hint; for a control of your own, extend JlFormControl or give it a describe(text) method. checkForm(form, …) sets the
 errors of a whole form, from a schema (Zod, Valibot, ArkType, any Standard Schema)
 or from the controls' own checks: see Forms, Showing errors.
+
+Set warning to remark on a value that is accepted: it shows under the hint, which stays, and is announced politely, but
+the control stays valid and the form can be sent. One message shows at a time: an error takes the warning's place until
+it is cleared.
 
 required only adds the asterisk; put required on the control too, so the form checks it.
 orientation="horizontal" puts the label beside the control, and goes back to a column in narrow places.
@@ -46,6 +50,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `label` (attribute `label`): `string`, default `''`. The label over the control; also the control's accessible name when it has none.
 - `hint` (attribute `hint`): `string`, default `''`. Help under the control, hidden while there is an error.
 - `error` (attribute `error`): `string`, default `''`. What is wrong, in the danger colour; the control is drawn as invalid meanwhile.
+- `warning` (attribute `warning`): `string`, default `''`. A remark on a value that is accepted, under the hint; the control stays valid. An error hides it.
 - `required` (attribute `required`): `boolean`, default `false`. Adds an asterisk to the label.
 - `orientation` (attribute `orientation`): `'vertical' | 'horizontal'`, default `'vertical'`. The label over the control, or beside it.
 
@@ -95,6 +100,28 @@ const check = (value) => {
 };
 input.events.register('input', check);
 check(input.value.get());
+```
+
+### Warning
+
+The name is accepted, with a remark while another project has it. The hint stays.
+
+```html
+<div class="narrow">
+  <jl-field class="demo-name" label="Project name" hint="Shown in the list of projects.">
+    <jl-input value="Website"></jl-input>
+  </jl-field>
+</div>
+```
+
+```js
+const field = root.querySelector('.demo-name');
+const input = field.querySelector('jl-input');
+const remark = (name) => {
+  field.warning.set(name.trim() === 'Website' ? 'Another project has this name.' : '');
+};
+input.events.register('input', remark);
+remark(input.value.get());
 ```
 
 ### Horizontal
