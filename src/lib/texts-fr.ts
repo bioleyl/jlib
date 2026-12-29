@@ -52,6 +52,7 @@ export default defineTranslations(DEFAULT_TEXTS, {
   dragToConnect: 'Glissez vers un autre nœud pour les relier',
   dropFile: 'Déposez un fichier ici',
   dropFiles: 'Déposez des fichiers ici',
+  enterValue: 'Saisissez au moins une valeur.',
   expandMenu: 'Déplier le menu',
   failedStep: ', en échec',
   fileTooLarge: 'dépasse {size}',

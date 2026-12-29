@@ -56,6 +56,7 @@ export const DEFAULT_TEXTS = defineTranslations({
   dragToConnect: 'Drag to another node to connect',
   dropFile: 'Drop a file here',
   dropFiles: 'Drop files here',
+  enterValue: 'Enter at least one value.',
   expandMenu: 'Expand the menu',
   failedStep: ', failed',
   fileTooLarge: 'is larger than {size}',

@@ -155,8 +155,8 @@ documentation site that shows and tests every component.
 - **`checkForm`** (`lib/form-check.ts`) reads the controls by their `name` at each check, so what a form holds may change. It
   depends on no schema library: `StandardSchema` in `types/form-check.types.ts` is the interface they share, and Zod,
   Valibot and ArkType are dev dependencies for the tests and the site (`docs/forms/demos/schemas/`, one schema in each). It does not use `:disabled` nor `form.elements`, which jsdom gets wrong, and hears
-  the controls' events in the capture phase, since they do not bubble. A new form control needs `name`, and `value`, `checked`
-  or `files`; add it to the e2e test "a form checked by checkForm" and to the table of `/forms/values`.
+  the controls' events in the capture phase, since they do not bubble. A new form control needs `name`, and `value`, `values`,
+  `checked` or `files`; add it to the e2e test "a form checked by checkForm" and to the table of `/forms/values`.
 - **A modal** (a `<dialog>` shown with `showModal()`) goes through `lib/modal.ts`: `modalOpened`/`modalClosed`
   around its opening (the toaster moves into the modal on top, where its toasts can be pressed: everything outside
   a modal is inert), `focusModal` after it (the browser would focus the close button), `onBackdropPress` for the click outside (a selection dragged out of a field ends its click on
@@ -246,6 +246,8 @@ there on a component alone: `mount(page, html)` puts it in the page of its own d
   pointerdown or the click reopens it.
 - `setFormValue(FormData)` uses the entries' own names: write them again when `name` changes.
 - `::details-content` is not matched by `*`: give it `box-sizing: inherit` inside details.
+- What a `jl-accordion-item` holds takes no focus in the task that opens it: its `content-visibility` turns with the opening
+  transition, two or three frames later (`focusOnceShown` in `lib/form-check.ts` waits for `checkVisibility()`).
 - `child.events.register(…)` stops when the child disconnects. Registered in `onConnect`, it comes back with the
   parent; registered where the child is built (a row of `jl-input-list`), it is gone after the parent was taken out
   and put back: listen with `addEventListener` for as long as the child lives.

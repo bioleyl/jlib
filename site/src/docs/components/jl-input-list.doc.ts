@@ -9,7 +9,7 @@ value from options; Add a value adds a row and each row has its remove button. m
 values holds the rows filled in, in their order, and change fires with them. origins() tells, for each value, the row
 it started from in the values last set from outside, so a form keeps the rest of a record when a row is corrected,
 removed or added. It goes in a jl-field, which gives it
-its label, hint and error. For short words people pick or type, such as keywords, a jl-tag-input is lighter.`,
+its label, hint and error. In a form it is a control like the others: the form gets each value under its name. For short words people pick or type, such as keywords, a jl-tag-input is lighter.`,
   events: [{ description: 'A value was typed, picked, added or removed.', detail: 'string[]', name: 'change' }],
   examples: [
     {
@@ -162,6 +162,22 @@ list?.addEventListener('change', () => {
       description: "The name of each row for screen readers: the field's label.",
       name: 'label',
       type: 'string',
+    },
+    {
+      attribute: 'name',
+      control: { kind: 'text' },
+      default: "''",
+      description: "The field's name in the form's data, which gets an entry for each value.",
+      name: 'name',
+      type: 'string',
+    },
+    {
+      attribute: 'required',
+      control: { kind: 'boolean' },
+      default: 'false',
+      description: 'The form asks for one value at least.',
+      name: 'required',
+      type: 'boolean',
     },
     {
       attribute: 'invalid',

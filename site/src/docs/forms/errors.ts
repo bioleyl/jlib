@@ -121,6 +121,7 @@ export const doc: FormDoc = {
       'When it checks',
       list(
         '**On submit, first.** Every wrong field gets its error, and the first one the focus. Nothing says "Required" before people have tried.',
+        '**In a closed section too.** A `jl-accordion-item` or a `<details>` that holds a wrong field opens, so its error shows.',
         '**Then as they fix it.** While fields show errors, each change checks them again. No other field gets an error before the next submission.',
         '**Once every answer is right**, `submit` runs. Another submission waits until it is done, so a double press saves once.',
         '**A reset** takes every error away.'

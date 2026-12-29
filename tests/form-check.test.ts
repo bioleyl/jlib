@@ -5,7 +5,19 @@ import { z } from 'zod';
 import { Order as ArktypeOrder } from '../site/src/docs/forms/demos/schemas/arktype';
 import { Order as ValibotOrder } from '../site/src/docs/forms/demos/schemas/valibot';
 import { Order as ZodOrder } from '../site/src/docs/forms/demos/schemas/zod';
-import { checkForm, define, JlAlert, JlCheckbox, JlField, JlInput, JlNumberInput, JlTagInput } from '../src/index';
+import {
+  checkForm,
+  define,
+  JlAccordion,
+  JlAccordionItem,
+  JlAlert,
+  JlCheckbox,
+  JlField,
+  JlInput,
+  JlInputList,
+  JlNumberInput,
+  JlTagInput,
+} from '../src/index';
 import { fillBrowserGaps, settle } from './support/jsdom';
 
 import type { FormCheck, FormValues } from '../src/index';
@@ -51,7 +63,17 @@ async function answer(name: string, value: string | number): Promise<void> {
 
 beforeAll(() => {
   fillBrowserGaps();
-  define(JlAlert, JlCheckbox, JlField, JlInput, JlNumberInput, JlTagInput);
+  define(
+    JlAccordion,
+    JlAccordionItem,
+    JlAlert,
+    JlCheckbox,
+    JlField,
+    JlInput,
+    JlInputList,
+    JlNumberInput,
+    JlTagInput
+  );
 });
 
 afterEach(() => {
@@ -176,6 +198,52 @@ describe('checkForm and what has no field', () => {
   });
 });
 
+describe('checkForm and a field with several values', () => {
+  const Record = z.object({
+    titles: z.array(z.string().max(5, 'Five letters at most.')).min(1, 'Enter a title.'),
+  });
+
+  it('puts what is wrong under it, and gives its values once they are right', async () => {
+    const save = vi.fn();
+    const form = await mountForm(
+      '<jl-field label="Titles"><jl-input-list name="titles"></jl-input-list></jl-field>'
+    );
+    checkForm(form, { schema: Record, signal: guard.controller.signal, submit: save });
+    const list = controlOf<JlInputList>('titles');
+    await submit(form);
+    expect(errorOf('titles')).toBe('Enter a title.');
+    expect(list.invalid.get()).toBe(true);
+    expect(document.activeElement).toBe(list);
+    list.values.set(['short', 'too long']);
+    list.events.emit('change', list.values.get());
+    await settle();
+    expect(errorOf('titles')).toBe('Five letters at most.');
+    list.values.set(['short', 'long']);
+    await submit(form);
+    expect(errorOf('titles')).toBe('');
+    expect(save.mock.calls[0]?.[0]).toEqual({ titles: ['short', 'long'] });
+  });
+});
+
+describe('checkForm and closed sections', () => {
+  const field = (name: string): string => `<jl-field label="A"><jl-input name="${name}"></jl-input></jl-field>`;
+  const Both = z.object({ one: z.string().min(1, 'Enter one.'), two: z.string().min(1, 'Enter two.') });
+
+  it('opens those that hold a wrong field, and only those', async () => {
+    const form = await mountForm(`
+      <jl-accordion-item class="right" heading="Right">${field('fine')}</jl-accordion-item>
+      <jl-accordion-item class="wrong" heading="Wrong"><details>${field('one')}</details></jl-accordion-item>
+      <details class="other">${field('two')}</details>`);
+    checkForm(form, { schema: Both, signal: guard.controller.signal, submit: () => undefined });
+    await submit(form);
+    const isOpen = (selector: string): boolean | undefined =>
+      form.querySelector<JlAccordionItem>(selector)?.open.get();
+    expect([isOpen('.right'), isOpen('.wrong')]).toEqual([false, true]);
+    expect([...form.querySelectorAll('details')].map((section) => section.open)).toEqual([true, true]);
+    expect(document.activeElement).toBe(controlOf('one'));
+  });
+});
+
 describe('checkForm with a slow schema', () => {
   it('keeps the answer to the last change', async () => {
     // Zod asks an async rule twice: as a sync one first.
@@ -221,6 +289,14 @@ describe('the values of a form', () => {
         <jl-checkbox name="days" value="tue"></jl-checkbox>
         <jl-checkbox name="days" value="wed" checked></jl-checkbox>`)
     ).toEqual({ days: ['mon', 'wed'], terms: true });
+  });
+
+  it('are null for a number left empty, and a list for a field with several values', async () => {
+    const list = `<jl-input-list name="titles" values='["a","b"]'></jl-input-list>`;
+    expect(await read(`<jl-number-input name="total"></jl-number-input>${list}`)).toEqual({
+      titles: ['a', 'b'],
+      total: null,
+    });
   });
 
   it('leave out what is disabled or has no name', async () => {

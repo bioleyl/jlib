@@ -3,6 +3,17 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
+## Unreleased
+
+### Added
+
+- **`jl-input-list` is a control of its form**: `name`, `required`, an entry in `FormData` for each value, a reset, a
+  disabled fieldset, and `focus()` on its first row. Enter in a row of one line submits the form, as in the other fields.
+  `checkForm()` checks it as it does the others, and gives its values as a list.
+- **`checkForm()` opens the closed section of a wrong field**, a `jl-accordion-item` or a `<details>`: its error showed
+  nowhere, and the field did not take the focus.
+- **`checkForm()` reads the `values` of a control that has no `value`**, an app's own included.
+
 ## 0.23.0 (2026-12-29)
 
 ### Added

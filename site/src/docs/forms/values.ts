@@ -1,5 +1,5 @@
 import { formExample, formSection, shownValues } from '../form-kit';
-import { code, list, note, table, text } from '../pattern-kit';
+import { code, list, table, text } from '../pattern-kit';
 import { CustomerForm } from './demos/start';
 import startCode from './demos/start.tsx?raw';
 import { ProfileForm } from './demos/values';
@@ -23,7 +23,7 @@ export const doc: FormDoc = {
         ['`jl-radio-group`, `jl-chip-group`', "the option's `value`", "`''`", 'the value, no entry while empty'],
         ['`jl-segmented`', "the option's `value`", 'never: it starts on the first', 'the value'],
         [
-          '`jl-chip-group multiple`, `jl-multi-combobox`, `jl-tag-input`',
+          '`jl-chip-group multiple`, `jl-multi-combobox`, `jl-tag-input`, `jl-input-list`',
           'a list of texts',
           '`[]`',
           'an entry for each, none while empty',
@@ -52,8 +52,8 @@ export const doc: FormDoc = {
         },
         valuesCode
       ),
-      note(
-        '`jl-input-list` is not a control of the form: neither gives its values. Read its `values.get()` beside the others.'
+      text(
+        'A control of your own takes part too, once it extends `JlFormControl`: `checkForm()` reads its `value`, `values`, `checked` or `files`, and its `jl-field` marks it when it has an `invalid` input.'
       )
     ),
     formSection(

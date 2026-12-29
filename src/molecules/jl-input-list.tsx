@@ -5,7 +5,7 @@ import { JlButton } from '../atoms/jl-button';
 import { INPUT_TYPES, JlInput } from '../atoms/jl-input';
 import { JlSelect } from '../atoms/jl-select';
 import { JlTextarea } from '../atoms/jl-textarea';
-import { JlElement } from '../base/jl-element';
+import { JlFormControl } from '../base/jl-form-control';
 import { clampedNumber, jsonOf, oneOf, stringList } from '../lib/attributes';
 import { registerIcons } from '../lib/icons';
 import {
@@ -47,9 +47,10 @@ function hear<Detail = string>(element: HTMLElement, name: string, heard: (detai
 /**
  * A field with several values, each in its own row: typed in an input (or a text area when `multiline`), or picked
  * from `options`. People add a row and remove one; `max` caps how many. `values` holds those filled in, in their
- * order, and `change` fires with them. Put it in a `jl-field` for its label, hint and error.
+ * order, and `change` fires with them. Put it in a `jl-field` for its label, hint and error. The form gets each value
+ * under the field's name.
  */
-export class JlInputList extends JlElement {
+export class JlInputList extends JlFormControl {
   static readonly selector = 'jl-input-list';
 
   readonly events = this.useEvents<{ change: string[] }>();
@@ -80,6 +81,16 @@ export class JlInputList extends JlElement {
   readonly placeholder = this.useChange('', () => this.drawRows(), { attribute: 'placeholder' });
   /** The name of each row for screen readers: the field's label. */
   readonly label = this.useChange('', () => this.drawRows(), { attribute: 'label' });
+  /** Asks for one value at least. */
+  readonly required = this.useChange(
+    false,
+    (value) => {
+      this.reflect('required', value);
+      this.drawRows();
+      this.renderValidity();
+    },
+    { attribute: 'required' }
+  );
   /** Draws every row in the danger colour, for an error the page found. */
   readonly invalid = this.useChange(false, () => this.drawRows(), { attribute: 'invalid' });
   readonly disabled = this.useChange(false, (value) => this.renderDisabled(value), { attribute: 'disabled' });
@@ -97,7 +108,15 @@ export class JlInputList extends JlElement {
   // Set around the list's own `values.set`, so `follow` knows the rows need no work.
   private readonly _publishing = { on: false };
 
+  // The form's entries carry the field's name: they are written again when it changes.
+  private readonly _nameWatch = new MutationObserver(() => this.renderFormValue());
+
   private readonly _refs = this.useRefs((ref) => ({ add: ref<JlButton>('.add'), rows: ref('.rows') }));
+
+  /** Focuses the first row. */
+  override focus(options?: FocusOptions): void {
+    this._drawn.rows[0]?.control.focus(options);
+  }
 
   templateHtml(): Node {
     return (
@@ -124,13 +143,31 @@ export class JlInputList extends JlElement {
   }
 
   /** Says more about each row to screen readers: `jl-field` calls it with the text it shows. */
-  describe(text: string): void {
+  override describe(text: string): void {
     this._state.description = text;
     this.whenRendered(() => this.drawRows());
   }
 
   onConnect(): void {
+    this._nameWatch.observe(this, { attributeFilter: ['name'], attributes: true });
+    this.renderFormValue();
     this._refs.add.events.register('press', () => this.addRow());
+    this.on(this._refs.rows, 'keydown', (event) => this.onRowKey(event));
+  }
+
+  onDisconnect(): void {
+    this._nameWatch.disconnect();
+  }
+
+  protected resetValue(): void {
+    this.values.set(stringList(this.getAttribute('values')));
+  }
+
+  /** A row of one line belongs to no form, being in this shadow root: its Enter submits the list's. */
+  private onRowKey(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && event.target instanceof JlInput) {
+      this.submitImplicitly(event);
+    }
   }
 
   /**
@@ -149,6 +186,7 @@ export class JlInputList extends JlElement {
 
   protected drawTexts(): void {
     this.drawRows();
+    this.renderValidity();
   }
 
   /**
@@ -179,6 +217,8 @@ export class JlInputList extends JlElement {
       ))
     );
     this.renderAdd();
+    // The first row is where the browser points at a missing value.
+    this.renderValidity();
   }
 
   /** The add button: its text, and hidden at `max`; the CSS hides it in a disabled list. */
@@ -190,7 +230,38 @@ export class JlInputList extends JlElement {
 
   private renderDisabled(disabled: boolean): void {
     this.reflect('disabled', disabled);
+    this.drawDisabled();
+  }
+
+  /** Without the attribute: the form says its state before the `disabled` input has taken the attribute's change. */
+  protected drawDisabled(): void {
     this.drawRows();
+  }
+
+  private renderFormValue(): void {
+    const name = this.getAttribute('name') ?? '';
+    if (name === '') {
+      this.internals.setFormValue(null);
+      return;
+    }
+    const data = new FormData();
+    for (const value of this.values.get()) {
+      data.append(name, value);
+    }
+    this.internals.setFormValue(data);
+  }
+
+  /** What the browser focuses to say the list is missing: a native field, since a component takes no focus itself. */
+  private firstNative(): HTMLElement | undefined {
+    return this._drawn.rows[0]?.control.shadowRoot?.querySelector<HTMLElement>('.native') ?? undefined;
+  }
+
+  private renderValidity(): void {
+    if (this.required.get() && this.values.get().length === 0) {
+      this.internals.setValidity({ valueMissing: true }, jlText('enterValue'), this.firstNative());
+      return;
+    }
+    this.internals.setValidity({});
   }
 
   private row(value: string, index: number): DrawnRow {
@@ -205,7 +276,7 @@ export class JlInputList extends JlElement {
   /** Gives a row the list's label, placeholder, type, options and state; the CSS shows or hides its remove button. */
   private drawRow({ control, remove }: DrawnRow): void {
     control.label.set(this.label.get());
-    control.disabled.set(this.disabled.get());
+    control.disabled.set(this.isOff(this.disabled.get()));
     control.invalid.set(this.invalid.get());
     control.describe(this._state.description);
     remove.hint.set(this.removeLabel.get() || jlText('removeValue'));
@@ -283,6 +354,8 @@ export class JlInputList extends JlElement {
     this._publishing.on = true;
     this.values.set(values);
     this._publishing.on = false;
+    this.renderFormValue();
+    this.renderValidity();
   }
 }
 

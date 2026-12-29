@@ -1,3 +1,4 @@
+import type { JlAccordionItem } from '../molecules/jl-accordion-item';
 import type { JlField } from '../molecules/jl-field';
 import type {
   FormCheck,
@@ -22,6 +23,12 @@ type AnyOptions = FormCheckOptions | SchemaCheckOptions<StandardSchema>;
 
 // Named, and able to say what is wrong with their value, but not answers.
 const NOT_ANSWERS = 'button, fieldset, output, object';
+
+// What hides the fields it holds while closed.
+const SECTIONS = 'details, jl-accordion-item';
+
+// How long the focus waits for a section that opens to show its fields: it takes two or three.
+const SHOWN_FRAMES = 10;
 
 const isControl = (element: Element): element is Control =>
   'validationMessage' in element && !element.matches(NOT_ANSWERS);
@@ -60,7 +67,9 @@ function answerOf(control: Control, sent: FormData): unknown {
   if (Array.isArray(files)) {
     return files;
   }
-  const value = inputValue(control, 'value');
+  const single = inputValue(control, 'value');
+  // Not `??`: an empty number input answers null.
+  const value = single === undefined ? inputValue(control, 'values') : single;
   // A text is the one the form sends: a select without a placeholder shows its first option, and its value stays ''.
   return typeof value === 'string' || value === undefined ? (sent.get(nameOf(control)) ?? value) : value;
 }
@@ -114,6 +123,32 @@ function writeErrors(controls: readonly Control[], errors: Errors): void {
   for (const control of controls) {
     fieldOf(control)?.error.set(errors.get(nameOf(control)) ?? '');
   }
+}
+
+const sectionOf = (element: Element): HTMLDetailsElement | JlAccordionItem | null | undefined =>
+  element.parentElement?.closest<HTMLDetailsElement | JlAccordionItem>(SECTIONS);
+
+/** Opens the closed sections a control is in: an error in one shows nowhere, and the control takes no focus. */
+function openSections(control: Element): void {
+  const section = sectionOf(control);
+  if (!section) {
+    return;
+  }
+  if (section instanceof HTMLDetailsElement) {
+    section.open = true;
+  } else {
+    section.open.set(true);
+  }
+  openSections(section);
+}
+
+/** Focuses a control, once it shows: what a section holds cannot take the focus until its opening has begun. */
+function focusOnceShown(control: HTMLElement, frames = SHOWN_FRAMES): void {
+  if (!sectionOf(control) || frames === 0 || control.checkVisibility()) {
+    control.focus();
+    return;
+  }
+  requestAnimationFrame(() => focusOnceShown(control, frames - 1));
 }
 
 const showsError = (control: Control): boolean => (fieldOf(control)?.error.get() ?? '') !== '';
@@ -217,7 +252,14 @@ class FormChecker implements FormCheck {
   private show(errors: Errors): void {
     const wrong = controlsOf(this._form).filter((control) => errors.has(nameOf(control)));
     writeErrors(wrong, errors);
-    wrong[0]?.focus();
+    // The first again, last: among sections that open one at a time, it is the one left open.
+    const first = wrong.slice(0, 1);
+    for (const control of [...wrong, ...first]) {
+      openSections(control);
+    }
+    for (const control of first) {
+      focusOnceShown(control);
+    }
     const placed = new Set(wrong.filter((control) => fieldOf(control) !== null).map(nameOf));
     this.showOthers([...errors].filter(([name]) => !placed.has(name)));
   }

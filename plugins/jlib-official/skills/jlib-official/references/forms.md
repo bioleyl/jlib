@@ -108,7 +108,7 @@ among options are a multi-combobox's.
 ## Reading the values
 
 - `new FormData(form)` holds every named control's value, like native fields: a `JlChipGroup multiple`, a
-  `JlMultiCombobox`, a `JlTagInput` or a `JlFileDrop` gives several entries of one name (`data.getAll('tags')`).
+  `JlMultiCombobox`, a `JlTagInput`, a `JlInputList` or a `JlFileDrop` gives several entries of one name (`data.getAll('tags')`).
 - Or read each control: `input.value.get()`, `number.value.get()` (a number, or `null`), `chips.value.get()`.
 - `reset` brings back the values written as attributes (see [Traps](#traps)); a disabled `<fieldset>` disables the
   controls in it and leaves them out of the data.
@@ -152,6 +152,10 @@ checkForm(this._refs.form, {
   browser's words or jlib's. With one, they still count, after the schema's messages.
 - Every control goes in a `JlField`, a checkbox too (a field without a label). A message with no field of its name goes
   in `alert`; without an `alert`, `checkForm` throws rather than refuse in silence.
+- A wrong field in a closed `JlAccordionItem` or `<details>` has its section opened.
+- A control of the app's own is checked too once it extends `JlFormControl`, with its answer in a `value`, `values`, `checked` or
+  `files`, a `name`, and an `invalid` input that its field sets. One inside another component's shadow root is not seen: keep
+  the form and its named controls in one view.
 - It sets `noValidate`, takes no second submission while `submit` runs, and clears its errors at a reset.
 - By hand: `field.error.set('…')`, and `''` to clear. A form in a `JlDialog` or a `JlDrawer` opens with the focus on its
   first control: focus nothing yourself, or write `autofocus` on another one (`<JlInput name="total" autofocus />`).
@@ -310,7 +314,6 @@ The whole page is in [recipes.md](recipes.md#a-settings-form-that-guards-its-cha
   `JlSearch`, and `JlCombobox` or `JlTagInput` when Enter chose or added nothing (a `JlInput` fires `enter` first). In
   jlib 0.11.1 and before it did not, and apps wrote `onEnter={() => form.requestSubmit()}` on their fields: remove it
   when updating, or the form submits twice.
-- `JlInputList` is no control of the form: `FormData` and `checkForm` leave it out. Read its `values.get()` beside them.
 - A `JlSelect` without a `placeholder` counts as answered: it shows and sends its first option.
 - `JlField` names its control: don't give the control a `label` of its own as well.
 - jsdom keeps no form value for form-associated elements: test what the view reads from the controls, and the

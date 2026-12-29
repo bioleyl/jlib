@@ -13,7 +13,7 @@ value from options; Add a value adds a row and each row has its remove button. m
 values holds the rows filled in, in their order, and change fires with them. origins() tells, for each value, the row
 it started from in the values last set from outside, so a form keeps the rest of a record when a row is corrected,
 removed or added. It goes in a jl-field, which gives it
-its label, hint and error. For short words people pick or type, such as keywords, a jl-tag-input is lighter.
+its label, hint and error. In a form it is a control like the others: the form gets each value under its name. For short words people pick or type, such as keywords, a jl-tag-input is lighter.
 
 ## Use
 
@@ -40,6 +40,8 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `max` (attribute `max`): `number`, default `0`. How many values it takes at most; 0 takes any number.
 - `placeholder` (attribute `placeholder`): `string`, default `''`. What an empty row shows.
 - `label` (attribute `label`): `string`, default `''`. The name of each row for screen readers: the field's label.
+- `name` (attribute `name`): `string`, default `''`. The field's name in the form's data, which gets an entry for each value.
+- `required` (attribute `required`): `boolean`, default `false`. The form asks for one value at least.
 - `invalid` (attribute `invalid`): `boolean`, default `false`. Every row drawn in the danger colour, for an error the page found.
 - `disabled` (attribute `disabled`): `boolean`, default `false`. Locked: the values show, nothing can be added or removed.
 - `addLabel` (attribute `add-label`): `string`, default `''`. The add button's text. Empty: jlib's own text, in the language shown.

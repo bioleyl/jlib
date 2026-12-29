@@ -317,6 +317,7 @@ describe('the forms section', () => {
       about: '',
       city: '',
       email: 'ada@example.com',
+      languages: ['English', 'French'],
       name: 'Ada Lovelace',
       newsletter: true,
       offices: ['zrh'],
@@ -333,7 +334,14 @@ describe('the forms section', () => {
       `[...new FormData(${VALUES_FORM})].map(([name, value]) => name + '=' + value)`
     );
     expect(sent).toEqual(
-      expect.arrayContaining(['name=Ada Lovelace', 'seats=3', 'offices=zrh', 'start=2026-12-28', 'terms=on'])
+      expect.arrayContaining([
+        'name=Ada Lovelace',
+        'seats=3',
+        'languages=French',
+        'offices=zrh',
+        'start=2026-12-28',
+        'terms=on',
+      ])
     );
     expect(state.errors).toEqual([]);
   });
@@ -455,6 +463,7 @@ describe('a form checked by checkForm', () => {
     ],
     ['jl-checkbox', 'label="Yes"', (page) => page.locator('[name="answer"]').getByText('Yes').click(), true],
     ['jl-tag-input', '', (page) => typeAndEnter(page, 'x'), ['x']],
+    ['jl-input-list', '', (page) => page.locator('[name="answer"] input').fill('x'), ['x']],
     ['jl-date-picker', '', (page) => typeAndEnter(page, '12/28/2026'), '2026-12-28'],
     ['jl-rating', '', (page) => page.locator('[name="answer"]').getByRole('slider').press('ArrowRight'), 1],
     [
@@ -493,6 +502,77 @@ describe('a form checked by checkForm', () => {
     await page.waitForTimeout(SETTLE_MS);
     expect(await errorOf()).toBe('');
     expect(await submittedValues(page)).toEqual({ answer: value });
+    expect(state.errors).toEqual([]);
+  });
+});
+
+describe('a list of values in a form', () => {
+  const mountList = async (attributes: string, around = (list: string): string => list): Promise<Page> => {
+    const page = await open('/components/input-list');
+    const list = `<jl-input-list name="titles" label="Title" ${attributes}></jl-input-list>`;
+    await mount(page, `<form>${around(list)}</form>`);
+    return page;
+  };
+  const sent = (page: Page): Promise<unknown> =>
+    page.evaluate(() =>
+      new FormData(document.querySelector('#test-area form') as HTMLFormElement).getAll('titles')
+    );
+
+  it('sends each value, and goes back to its first ones with a reset', async () => {
+    const page = await mountList(`values='["a","b"]'`);
+    await page.locator('#test-area jl-input-list input').first().fill('c');
+    expect(await sent(page)).toEqual(['c', 'b']);
+    await page.evaluate(() => (document.querySelector('#test-area form') as HTMLFormElement).reset());
+    expect(await sent(page)).toEqual(['a', 'b']);
+    expect(await page.locator('#test-area jl-input-list input').first().inputValue()).toBe('a');
+    expect(state.errors).toEqual([]);
+  });
+
+  it('is off, and left out, in a disabled fieldset', async () => {
+    const page = await mountList(`values='["a","b"]'`, (list) => `<fieldset disabled>${list}</fieldset>`);
+    expect(await sent(page)).toEqual([]);
+    expect(await page.locator('#test-area jl-input-list input').first().isDisabled()).toBe(true);
+    expect(await page.locator('#test-area jl-input-list .add').isVisible()).toBe(false);
+    await page.evaluate(() => document.querySelector('#test-area fieldset')?.removeAttribute('disabled'));
+    expect(await sent(page)).toEqual(['a', 'b']);
+    expect(await page.locator('#test-area jl-input-list .add').isVisible()).toBe(true);
+    expect(state.errors).toEqual([]);
+  });
+
+  it('submits the form with Enter in a row, and adds a row with Enter on its button', async () => {
+    const page = await mountList(`values='["a"]'`);
+    await page.evaluate(() => {
+      Object.assign(window, { submits: 0 });
+      document.querySelector('#test-area form')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        (window as unknown as { submits: number }).submits += 1;
+      });
+    });
+    await page.locator('#test-area jl-input-list .add button').press('Enter');
+    expect(await page.locator('#test-area jl-input-list input').count()).toBe(2);
+    expect(await page.evaluate('window.submits')).toBe(0);
+    await page.locator('#test-area jl-input-list input').first().press('Enter');
+    expect(await page.evaluate('window.submits')).toBe(1);
+    expect(state.errors).toEqual([]);
+  });
+
+  it('opens the closed section it is in when it is wrong, one at a time in an accordion', async () => {
+    // Each page of the site loads its own components: the accordion's are kept while the site goes to the form's page.
+    const page = await open('/components/accordion');
+    await page.locator('site-nav a[data-path="/forms/values"]').dispatchEvent('click');
+    await page.locator('app-profile-form').waitFor();
+    const section = (name: string): string => `<jl-accordion-item heading="${name}">
+      <jl-field label="${name}"><jl-input-list name="${name}" required></jl-input-list></jl-field></jl-accordion-item>`;
+    const sections = `<jl-accordion>${section('first')}${section('second')}</jl-accordion>`;
+    await page.evaluate(`${VALUES_FORM}.innerHTML = ${JSON.stringify(sections)}`);
+    await page.waitForTimeout(SETTLE_MS);
+    await page.evaluate(`${VALUES_FORM}.requestSubmit()`);
+    await page.waitForTimeout(SETTLE_MS);
+    const opened = `[...${VALUES_FORM}.querySelectorAll('jl-accordion-item')].map((item) => item.open.get())`;
+    expect(await page.evaluate(opened)).toEqual([true, false]);
+    expect(await page.evaluate(`${VALUES_FORM}.querySelector('[name="first"]').matches(':focus-within')`)).toBe(
+      true
+    );
     expect(state.errors).toEqual([]);
   });
 });
@@ -3484,6 +3564,7 @@ describe('a disabled control', () => {
     'date-picker',
     'file-drop',
     'input',
+    'input-list',
     'multi-combobox',
     'number-input',
     'radio-group',

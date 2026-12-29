@@ -8,6 +8,7 @@ import {
   JlDatePicker,
   JlField,
   JlInput,
+  JlInputList,
   JlMultiCombobox,
   JlNumberInput,
   JlRadioGroup,
@@ -99,6 +100,9 @@ export class ProfileForm extends Jadis {
               value={['maths']}
               placeholder="Add a skill"
             />
+          </JlField>
+          <JlField label="Languages">
+            <JlInputList name="languages" values={['English', 'French']} />
           </JlField>
           <JlField label="First day">
             <JlDatePicker name="start" value="2026-12-28" />

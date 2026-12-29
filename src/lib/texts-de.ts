@@ -52,6 +52,7 @@ export default defineTranslations(DEFAULT_TEXTS, {
   dragToConnect: 'Auf einen anderen Knoten ziehen, um sie zu verbinden',
   dropFile: 'Datei hier ablegen',
   dropFiles: 'Dateien hier ablegen',
+  enterValue: 'Geben Sie mindestens einen Wert ein.',
   expandMenu: 'Menü ausklappen',
   failedStep: ', fehlgeschlagen',
   fileTooLarge: 'ist größer als {size}',
