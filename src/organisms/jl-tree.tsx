@@ -31,6 +31,7 @@ import styles from './jl-tree.css?inline';
 import type {
   TreeAction,
   TreeItem,
+  TreeItemContent,
   TreeLevel,
   TreeLevelEnd,
   TreeLoader,
@@ -87,6 +88,7 @@ const rowsIn = (nodes: readonly Node[]): Rows =>
  * arrow takes the range from `value`, and Ctrl+A every item that shows. Emits `select`, `selection`, `focused`
  * and `toggle`; an item with an `href` is a link instead. `marked` rows show the page's mark (a cut). A press on an item fires `press` first, with
  * the item, the button and the browser's event, which a page cancels to refuse it: its own menu on a right click.
+ * `itemContent` lets the page draw what an item's row shows after its chevron.
  */
 export class JlTree extends JlElement {
   static readonly selector = 'jl-tree';
@@ -151,7 +153,10 @@ export class JlTree extends JlElement {
   readonly retryLabel = this.useChange('', () => this.drawLevelEnds(), { attribute: 'retry-label' });
 
   // A function cannot be a useChange input: its set() would call it as an updater.
-  private readonly _source: { loader: TreeLoader | null } = { loader: null };
+  private readonly _source: { itemContent: TreeItemContent | null; loader: TreeLoader | null } = {
+    itemContent: null,
+    loader: null,
+  };
   private readonly _rows: Rows = new Map();
   // `told`: the item the page last heard had the focus.
   private readonly _focus = { id: '', told: '' };
@@ -170,6 +175,23 @@ export class JlTree extends JlElement {
   set loader(loader: TreeLoader | null) {
     this._source.loader = loader;
     this.whenRendered(() => void this.reload());
+  }
+
+  /**
+   * Draws what an item's row shows after its chevron, in place of the item's icon, code, label, secondary text and
+   * badge; null keeps those for that item. Its text names the item for screen readers. It is called each time the row
+   * is built; setting it builds every row again.
+   */
+  get itemContent(): TreeItemContent | null {
+    return this._source.itemContent;
+  }
+
+  set itemContent(itemContent: TreeItemContent | null) {
+    this._source.itemContent = itemContent;
+    // Rows not drawn yet get theirs as they are.
+    if (this._rows.size > 0) {
+      this.renderItems();
+    }
   }
 
   /** Opens or closes a folder, as a press on its chevron would. */
@@ -698,19 +720,18 @@ export class JlTree extends JlElement {
   private itemNode(item: TreeItem): HTMLElement {
     const folder = isFolder(item);
     const labelId = uniqueId('tree-label');
-    // A folder's own icon stays; the default one opens and closes with it.
-    const iconClass = item.icon === undefined && folder ? 'icon auto' : 'icon';
+    const own = this.itemContent?.(item) ?? null;
     const content = [
       <span class="chevron" aria-hidden="true">
         {folder ? <JlIcon name="chevron-right" size={CHEVRON_SIZE} /> : null}
       </span>,
-      <JlIcon class={iconClass} size={ICON_SIZE} name={item.icon ?? (folder ? FOLDER_ICON : FILE_ICON)} />,
-      item.code === undefined ? null : <span class="code">{item.code}</span>,
-      <span class="label" id={labelId}>
-        {item.label}
-      </span>,
-      item.secondary === undefined ? null : <span class="secondary">{item.secondary}</span>,
-      item.badge === undefined ? null : <span class="badge">{String(item.badge)}</span>,
+      ...(own === null
+        ? this.partNodes(item, labelId)
+        : [
+            <div class="content" id={labelId}>
+              {own}
+            </div>,
+          ]),
     ];
     // A link's row is the link, out of the Tab order: the item holds the focus, and Enter follows it.
     const row =
@@ -746,6 +767,22 @@ export class JlTree extends JlElement {
       node.append(group);
     }
     return node;
+  }
+
+  /** The parts of an item the page does not draw itself: its icon, code, label, secondary text and badge. */
+  private partNodes(item: TreeItem, labelId: string): (Node | null)[] {
+    const folder = isFolder(item);
+    // A folder's own icon stays; the default one opens and closes with it.
+    const iconClass = item.icon === undefined && folder ? 'icon auto' : 'icon';
+    return [
+      <JlIcon class={iconClass} size={ICON_SIZE} name={item.icon ?? (folder ? FOLDER_ICON : FILE_ICON)} />,
+      item.code === undefined ? null : <span class="code">{item.code}</span>,
+      <span class="label" id={labelId}>
+        {item.label}
+      </span>,
+      item.secondary === undefined ? null : <span class="secondary">{item.secondary}</span>,
+      item.badge === undefined ? null : <span class="badge">{String(item.badge)}</span>,
+    ];
   }
 
   /** The row that ends a level, if it has one. */

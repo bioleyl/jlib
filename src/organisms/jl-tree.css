@@ -111,6 +111,14 @@
   color: var(--jl-accent);
 }
 
+/* What the page draws itself, up to the row's end: the item's own parts are not there. */
+.content {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
 /* A code before the label: a reference, a status. */
 .code {
   flex: none;
