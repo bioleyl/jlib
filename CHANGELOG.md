@@ -3,6 +3,13 @@
 What changed in each version of [@syware/jlib](https://www.npmjs.com/package/@syware/jlib). Every component is shown
 and documented on [the documentation site](https://bioleyl.github.io/jlib/).
 
+## Unreleased
+
+### Added
+
+- **`itemContent` on `jl-tree`**: a function that draws what an item's row shows after its chevron, in place of its icon,
+  code, label, secondary text and badge; null keeps those. Its text names the item for screen readers.
+
 ## 0.24.0 (2026-12-29)
 
 ### Added

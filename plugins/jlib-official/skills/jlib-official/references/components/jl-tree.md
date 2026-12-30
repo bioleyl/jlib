@@ -42,8 +42,9 @@ when the focus moves to another item, with the arrows, a press or Tab.
 
 A row's line is made of parts: an icon, whose colour an iconTone gives, a code in monospace before the label, the
 label, a secondary text after it (a date, a path), which gives way first when the row is narrow, and the count at
-its end. The page marks rows apart from the selection, a cut for instance: marked lists them, drawn with a dashed
-outline, a faded icon and muted text.
+its end. A page that needs another line draws it itself: itemContent answers what a row shows after its chevron, or
+null to keep the item's own parts. The page marks rows apart from the selection, a cut for instance: marked lists
+them, drawn with a dashed outline, a faded icon and muted text.
 
 ## Use
 
@@ -82,6 +83,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `focused` (attribute `focused`): `string`, default `''`. The item that holds the Tab stop, and the focus while the tree has it; set it to move it there. Empty: the selected item, else the first.
 - `label` (attribute `label`): `string`, default `''`. The name of the tree for screen readers.
 - `loader` (property only): `TreeLoader | null`, default `null`. Loads a page of a level: (parent, offset) => Promise<{ items, total }>, the roots when parent is null. Setting it loads the roots.
+- `itemContent` (property only): `TreeItemContent | null`, default `null`. Draws what the row of an item shows after its chevron, in place of its icon, code, label, secondary text and badge: (item) => Node | null, null keeping those. Its text names the item for screen readers. Setting it draws the rows again.
 - `emptyText` (attribute `empty-text`): `string`, default `''`. What an empty tree says; nothing by default.
 - `loadingText` (attribute `loading-text`): `string`, default `''`. Said while a page loads. Empty: jlib's own text, in the language shown.
 - `moreText` (attribute `more-text`): `string`, default `''`. The row that loads the next page of a level; {count} is how many items are left. Empty: jlib's own text, in the language shown.
@@ -238,6 +240,31 @@ Items with an href are links: the address follows them, and a middle click opens
 ```html
 <jl-tree class="narrow" label="Documents" expanded='["reports"]'
   items='[{"id":"reports","label":"Reports","children":[{"id":"q3","label":"Q3 report.pdf","href":"#q3","hint":"Reports/Q3 report.pdf"},{"id":"q4","label":"Q4 report.pdf","href":"#q4","hint":"Reports/Q4 report.pdf"}]}]'></jl-tree>
+```
+
+### A line of the page’s own
+
+itemContent: the page draws the line itself, after the chevron, a status dot here. Null keeps the parts of an item. Set it again to draw the rows again.
+
+```html
+<jl-tree class="narrow own" label="Servers" expanded='["eu"]'
+  items='[{"id":"eu","label":"Europe","badge":2,"children":[{"id":"zrh","label":"Zurich"},{"id":"par","label":"Paris"}]}]'></jl-tree>
+```
+
+```js
+const tree = root.querySelector('jl-tree.own');
+const down = new Set(['par']);
+tree.itemContent = (item) => {
+  if (item.children) {
+    return null; // its own icon, label and badge
+  }
+  const line = document.createElement('span');
+  const status = document.createElement('jl-badge');
+  status.tone.set(down.has(item.id) ? 'danger' : 'ok');
+  status.label.set(down.has(item.id) ? 'Down' : 'Up');
+  line.append(item.label, ' ', status);
+  return line;
+};
 ```
 
 ### A press on an item

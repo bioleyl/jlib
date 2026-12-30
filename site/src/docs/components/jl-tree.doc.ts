@@ -1,4 +1,4 @@
-import type { JlButton, JlMenu, JlTree, TreeItem, TreePage } from '@syware/jlib';
+import type { JlBadge, JlButton, JlMenu, JlTree, TreeItem, TreePage } from '@syware/jlib';
 import type { ComponentDoc } from '../../types/docs.types';
 
 const PROJECT: TreeItem[] = [
@@ -95,8 +95,9 @@ when the focus moves to another item, with the arrows, a press or Tab.
 
 A row's line is made of parts: an icon, whose colour an iconTone gives, a code in monospace before the label, the
 label, a secondary text after it (a date, a path), which gives way first when the row is narrow, and the count at
-its end. The page marks rows apart from the selection, a cut for instance: marked lists them, drawn with a dashed
-outline, a faded icon and muted text.`,
+its end. A page that needs another line draws it itself: itemContent answers what a row shows after its chevron, or
+null to keep the item's own parts. The page marks rows apart from the selection, a cut for instance: marked lists
+them, drawn with a dashed outline, a faded icon and muted text.`,
   events: [
     {
       description: 'An item was chosen alone, by a plain press or Enter: its id. A link does not fire it.',
@@ -276,6 +277,46 @@ outline, a faded icon and muted text.`,
     },
     {
       description:
+        'itemContent: the page draws the line itself, after the chevron, a status dot here. Null keeps the parts of an item. Set it again to draw the rows again.',
+      html: `
+        <jl-tree class="narrow own" label="Servers" expanded='["eu"]'
+          items='[{"id":"eu","label":"Europe","badge":2,"children":[{"id":"zrh","label":"Zurich"},{"id":"par","label":"Paris"}]}]'></jl-tree>`,
+      script: `
+        const tree = root.querySelector('jl-tree.own');
+        const down = new Set(['par']);
+        tree.itemContent = (item) => {
+          if (item.children) {
+            return null; // its own icon, label and badge
+          }
+          const line = document.createElement('span');
+          const status = document.createElement('jl-badge');
+          status.tone.set(down.has(item.id) ? 'danger' : 'ok');
+          status.label.set(down.has(item.id) ? 'Down' : 'Up');
+          line.append(item.label, ' ', status);
+          return line;
+        };`,
+      setup: (root) => {
+        const tree = root.querySelector<JlTree>('jl-tree.own');
+        const down = new Set(['par']);
+        if (tree === null) {
+          return;
+        }
+        tree.itemContent = (item) => {
+          if (item.children) {
+            return null;
+          }
+          const line = document.createElement('span');
+          const status = document.createElement('jl-badge') as JlBadge;
+          status.tone.set(down.has(item.id) ? 'danger' : 'ok');
+          status.label.set(down.has(item.id) ? 'Down' : 'Up');
+          line.append(item.label, ' ', status);
+          return line;
+        };
+      },
+      title: 'A line of the page’s own',
+    },
+    {
+      description:
         "press says which item was pressed and with which button, before the tree acts on it. A right click, the keyboard's menu key or a long press asks for the item's menu: cancel the event and open a jl-menu where the pointer is, with showAt. A press the page refuses selects nothing: here the archive cannot be chosen.",
       html: `
         <div class="stack">
@@ -433,6 +474,13 @@ outline, a faded icon and muted text.`,
         'Loads a page of a level: (parent, offset) => Promise<{ items, total }>, the roots when parent is null. Setting it loads the roots.',
       name: 'loader',
       type: 'TreeLoader | null',
+    },
+    {
+      default: 'null',
+      description:
+        'Draws what the row of an item shows after its chevron, in place of its icon, code, label, secondary text and badge: (item) => Node | null, null keeping those. Its text names the item for screen readers. Setting it draws the rows again.',
+      name: 'itemContent',
+      type: 'TreeItemContent | null',
     },
     {
       attribute: 'empty-text',

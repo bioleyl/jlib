@@ -70,6 +70,53 @@ describe('jl-tree', () => {
     expect(folder.querySelector('.badge')?.textContent).toBe('2');
   });
 
+  it('draws the content the page gives an item, which names it, and the parts of the items it leaves', async () => {
+    const { root, tree } = await mount();
+    tree.itemContent = (item) => {
+      if (item.id !== 'atoms') {
+        return null;
+      }
+      const line = document.createElement('em');
+      line.textContent = `Our own ${item.label}`;
+      return line;
+    };
+    const row = rowOf(root, 'atoms');
+    const name = row.getAttribute('aria-labelledby') ?? '';
+    expect(row.querySelector('.chevron')).not.toBeNull();
+    expect(row.querySelector(`#${name}`)?.textContent).toBe('Our own jl-button.tsx');
+    expect(row.querySelector('.label, .code, .secondary, .icon')).toBeNull();
+    expect(rowOf(root, 'readme').querySelector('.label')?.textContent).toBe('README.md');
+    expect(tree.expanded.get()).toEqual(['src']);
+  });
+
+  it('keeps the selection and the focus when the content changes, and draws the parts again without it', async () => {
+    const { root, tree } = await mount();
+    press(root, 'icon');
+    tree.itemContent = () => document.createElement('em');
+    expect(selectedRows(root)).toEqual(['icon']);
+    expect(root.activeElement).toBe(rowOf(root, 'icon'));
+    rowOf(root, 'atoms')
+      .querySelector('em')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }));
+    expect(tree.selection.get()).toEqual(['atoms']);
+    tree.itemContent = null;
+    expect(rowOf(root, 'icon').querySelector('.label')?.textContent).toBe('jl-icon.tsx');
+  });
+
+  it('draws the content of the rows a loader brings', async () => {
+    const { root, tree } = await mount();
+    const drawn: string[] = [];
+    tree.itemContent = (item) => {
+      drawn.push(item.id);
+      return document.createElement('em');
+    };
+    drawn.length = 0;
+    tree.loader = async () => ({ items: [{ id: 'one', label: 'One' }], total: 1 });
+    await settle();
+    expect(drawn).toEqual(['one']);
+    expect(rowOf(root, 'one').querySelector('.content em')).not.toBeNull();
+  });
+
   it('holds one item without multiple: a Ctrl or Shift press selects it alone', async () => {
     const { root, tree } = await mount();
     press(root, 'readme');

@@ -24,6 +24,9 @@ export type TreeItem = {
   badge?: string | number;
 };
 
+/** What the page draws in an item's row, after its chevron; null for the item's own parts. */
+export type TreeItemContent = (item: TreeItem) => Node | null;
+
 /**
  * A press on an item: which one, with which button, and the browser's event. The main button is a pointer's or the
  * keyboard's (Enter, Space); the others are always a pointer's event, which says where it is (`clientX`,
