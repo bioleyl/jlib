@@ -4597,6 +4597,41 @@ describe("a press on a tree's item", () => {
   });
 });
 
+describe("a tree's line drawn by the page", () => {
+  it("stays on one line in a narrow tree, and its icon fades with the mark as an item's own does", async () => {
+    const page = await open('/components/tree');
+    await mount(page, '<jl-tree label="Servers" style="width: 200px"></jl-tree>');
+    const drawn = await page.evaluate(() => {
+      const tree = document.querySelector('#test-area jl-tree') as JlTree;
+      const label = 'A server whose name is much longer than the line of a narrow tree';
+      tree.items.set([
+        { id: 'own', label },
+        { id: 'parts', label },
+      ]);
+      tree.itemContent = (item) => {
+        if (item.id === 'parts') {
+          return null;
+        }
+        const line = document.createElement('span');
+        line.append(document.createElement('jl-icon'), item.label);
+        return line;
+      };
+      tree.marked.set(['own', 'parts']);
+      const inRow = (id: string, selector: string) =>
+        tree.shadowRoot?.querySelector<HTMLElement>(`[data-id="${id}"] > .row ${selector}`) as HTMLElement;
+      const content = inRow('own', '.content');
+      const rowHeight = content.parentElement?.offsetHeight ?? 0;
+      return {
+        cut: content.scrollWidth > content.clientWidth,
+        fits: content.offsetHeight <= rowHeight,
+        opacities: ['own', 'parts'].map((id) => getComputedStyle(inRow(id, 'jl-icon')).opacity),
+      };
+    });
+    expect(drawn).toEqual({ cut: true, fits: true, opacities: ['0.5', '0.5'] });
+    expect(state.errors).toEqual([]);
+  });
+});
+
 describe('a menu opened at a point', () => {
   /** A menu without a trigger, and a button that has the focus when it opens. */
   const menuAndButton = async (): Promise<Page> => {

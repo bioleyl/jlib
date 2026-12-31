@@ -233,7 +233,9 @@ tree.loader = async (parent, offset) => fetchLevel(parent, offset, this.killSign
 - `items` for a tree held whole; `loader` for a large one, loaded a level and a page at a time (`lazy` folders, a row
   that loads the next page). A row's parts are fields of its item: `icon` and `iconTone`, `code` (monospace, before
   the label), `secondary` (a date, a path, after it), `badge` (the count at its end). For another line, the page draws
-  it: `tree.itemContent = (item) => node`, or `null` for the item's own parts; set again, it draws the rows again.
+  it: `tree.itemContent = (item) => node`, or `null` for the item's own parts; set again, it draws the rows again. It
+  lives in the tree's shadow root (use `jl-*` components or inline styles: the page's classes do not reach it), and is
+  for showing: no button or field in it, since the tree takes the keys.
 - `value` is the selected item; `select` fires for a plain press on an item without `href`; `reveal(path)` opens the
   folders down to an item and selects it; `reload()` loads the roots again.
 - `multiple` lets people hold several items (Ctrl/Cmd adds or removes, Shift takes the range from `value`, Ctrl+A

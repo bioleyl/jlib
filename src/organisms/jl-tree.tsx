@@ -179,8 +179,9 @@ export class JlTree extends JlElement {
 
   /**
    * Draws what an item's row shows after its chevron, in place of the item's icon, code, label, secondary text and
-   * badge; null keeps those for that item. Its text names the item for screen readers. It is called each time the row
-   * is built; setting it builds every row again.
+   * badge; null keeps those for that item. Its text names the item for screen readers. It is for showing, on one line: the
+   * keys are the tree's, so a button in it would not work with the keyboard. It lives in the tree's shadow root, out
+   * of reach of the page's styles. It is called each time the row is built; setting it builds every row again.
    */
   get itemContent(): TreeItemContent | null {
     return this._source.itemContent;

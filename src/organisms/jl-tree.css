@@ -111,12 +111,16 @@
   color: var(--jl-accent);
 }
 
-/* What the page draws itself, up to the row's end: the item's own parts are not there. */
+/*
+ * What the page draws itself, up to the row's end: the item's own parts are not there. One line, cut as a label is: a
+ * row has one height, and a second line would cover its neighbours. Only its width is clipped.
+ */
 .content {
-  display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A code before the label: a reference, a status. */
@@ -213,6 +217,7 @@ a.row {
   outline-offset: -1px;
 }
 
-.item[data-marked] > .row > jl-icon {
+.item[data-marked] > .row > jl-icon,
+.item[data-marked] > .row > .content jl-icon {
   opacity: 0.5;
 }
