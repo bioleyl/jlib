@@ -277,7 +277,7 @@ them, drawn with a dashed outline, a faded icon and muted text.`,
     },
     {
       description:
-        'itemContent: the page draws the line itself, after the chevron, a status dot here. Null keeps the parts of an item. Set it again to draw the rows again.',
+        "itemContent: the page draws the line itself, after the chevron, a status badge here. Null keeps the parts of an item. Set it again to draw the rows again. The line lives in the tree's shadow root, out of reach of the page's styles: draw it with jl-* components, or style it inline. It is for showing: a button in it would not work with the keyboard, whose keys are the tree's.",
       html: `
         <jl-tree class="narrow own" label="Servers" expanded='["eu"]'
           items='[{"id":"eu","label":"Europe","badge":2,"children":[{"id":"zrh","label":"Zurich"},{"id":"par","label":"Paris"}]}]'></jl-tree>`,
@@ -478,7 +478,7 @@ them, drawn with a dashed outline, a faded icon and muted text.`,
     {
       default: 'null',
       description:
-        'Draws what the row of an item shows after its chevron, in place of its icon, code, label, secondary text and badge: (item) => Node | null, null keeping those. Its text names the item for screen readers. Setting it draws the rows again.',
+        'Draws what the row of an item shows after its chevron, in place of its icon, code, label, secondary text and badge: (item) => Node | null, null keeping those. Its text names the item for screen readers. One line, cut when the row is narrow, for showing only (no button or field in it). Setting it draws the rows again.',
       name: 'itemContent',
       type: 'TreeItemContent | null',
     },

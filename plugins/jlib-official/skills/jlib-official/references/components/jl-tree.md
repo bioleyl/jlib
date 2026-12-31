@@ -83,7 +83,7 @@ Inputs: a JSX prop sets one, code calls `.set(value)` and `.get()`, HTML writes 
 - `focused` (attribute `focused`): `string`, default `''`. The item that holds the Tab stop, and the focus while the tree has it; set it to move it there. Empty: the selected item, else the first.
 - `label` (attribute `label`): `string`, default `''`. The name of the tree for screen readers.
 - `loader` (property only): `TreeLoader | null`, default `null`. Loads a page of a level: (parent, offset) => Promise<{ items, total }>, the roots when parent is null. Setting it loads the roots.
-- `itemContent` (property only): `TreeItemContent | null`, default `null`. Draws what the row of an item shows after its chevron, in place of its icon, code, label, secondary text and badge: (item) => Node | null, null keeping those. Its text names the item for screen readers. Setting it draws the rows again.
+- `itemContent` (property only): `TreeItemContent | null`, default `null`. Draws what the row of an item shows after its chevron, in place of its icon, code, label, secondary text and badge: (item) => Node | null, null keeping those. Its text names the item for screen readers. One line, cut when the row is narrow, for showing only (no button or field in it). Setting it draws the rows again.
 - `emptyText` (attribute `empty-text`): `string`, default `''`. What an empty tree says; nothing by default.
 - `loadingText` (attribute `loading-text`): `string`, default `''`. Said while a page loads. Empty: jlib's own text, in the language shown.
 - `moreText` (attribute `more-text`): `string`, default `''`. The row that loads the next page of a level; {count} is how many items are left. Empty: jlib's own text, in the language shown.
@@ -244,7 +244,7 @@ Items with an href are links: the address follows them, and a middle click opens
 
 ### A line of the page’s own
 
-itemContent: the page draws the line itself, after the chevron, a status dot here. Null keeps the parts of an item. Set it again to draw the rows again.
+itemContent: the page draws the line itself, after the chevron, a status badge here. Null keeps the parts of an item. Set it again to draw the rows again. The line lives in the tree's shadow root, out of reach of the page's styles: draw it with jl-* components, or style it inline. It is for showing: a button in it would not work with the keyboard, whose keys are the tree's.
 
 ```html
 <jl-tree class="narrow own" label="Servers" expanded='["eu"]'
